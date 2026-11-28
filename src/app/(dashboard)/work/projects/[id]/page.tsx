@@ -5,6 +5,8 @@ import { ActionForm } from "@/components/common/ActionForm";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { formatThaiDate } from "@/lib/datetime/format";
+import { ProjectPlanningSections } from "@/modules/project-budget/components/ProjectPlanningSections";
+import { getProjectPlanning } from "@/modules/project-budget/project-planning-service";
 import { loadOrNotFound } from "@/lib/http/load-or-not-found";
 import { can } from "@/modules/work-management/access";
 import {
@@ -49,6 +51,7 @@ export default async function ProjectDetailPage({
   const { project, rollup, tasks, activity, canManage } = await loadOrNotFound(id, () =>
     getProjectDetail(id, context),
   );
+  const planning = await getProjectPlanning(id, context);
   const open = OPEN_PROJECT_STATUSES.includes(project.status);
   const editing =
     canManage && open
@@ -201,6 +204,8 @@ export default async function ProjectDetailPage({
           </div>
         </Col>
       </Row>
+
+      <ProjectPlanningSections projectId={project.id} planning={planning} />
 
       <div style={{ marginTop: 16 }}>
         <SectionCard title={`งานในโครงการที่คุณมีสิทธิ์ดู (${tasks.length})`}>

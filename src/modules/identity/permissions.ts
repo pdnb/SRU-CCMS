@@ -488,6 +488,62 @@ export const PERMISSIONS = [
     module: "infrastructure.incidents",
     action: "manage",
   },
+  {
+    code: "budget.plans.read",
+    name: "ดูงบประมาณ",
+    description: "ดูแผนงบประมาณ รายการ และสรุปยอดในขอบเขตข้อมูล",
+    module: "budget.plans",
+    action: "read",
+  },
+  {
+    code: "budget.plans.manage",
+    name: "จัดการแผนงบประมาณ",
+    description: "วางแผน จัดสรร โอน เปลี่ยนสถานะ และยกเลิกการเบิกจ่าย",
+    module: "budget.plans",
+    action: "manage",
+  },
+  {
+    code: "budget.expenditures.record",
+    name: "บันทึกการเบิกจ่าย",
+    description: "บันทึกรายการเบิกจ่ายงบประมาณ",
+    module: "budget.expenditures",
+    action: "record",
+  },
+  {
+    code: "budget.categories.manage",
+    name: "ตั้งค่าหมวดรายจ่าย",
+    description: "จัดการหมวดรายจ่ายงบประมาณ",
+    module: "budget.categories",
+    action: "manage",
+  },
+  {
+    code: "workload.records.record",
+    name: "บันทึกภาระงานของตนเอง",
+    description: "บันทึก แนบหลักฐาน และส่งภาระงานของตนเอง",
+    module: "workload.records",
+    action: "record",
+  },
+  {
+    code: "workload.records.read",
+    name: "ดูภาระงานของผู้อื่น",
+    description: "ดูบันทึกและรายงานภาระงานในขอบเขตข้อมูล",
+    module: "workload.records",
+    action: "read",
+  },
+  {
+    code: "workload.records.verify",
+    name: "ตรวจรับภาระงาน",
+    description: "ตรวจหลักฐานและรับรองภาระงานในขอบเขตข้อมูล",
+    module: "workload.records",
+    action: "verify",
+  },
+  {
+    code: "workload.config.manage",
+    name: "ตั้งค่าเกณฑ์และรอบประเมินภาระงาน",
+    description: "จัดการลำดับชั้นภาระงานและรอบประเมิน",
+    module: "workload.config",
+    action: "manage",
+  },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionCode = (typeof PERMISSIONS)[number]["code"];

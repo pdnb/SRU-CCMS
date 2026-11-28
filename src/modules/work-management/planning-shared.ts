@@ -57,6 +57,11 @@ const ACTIVITY_LABELS: Readonly<Record<string, string>> = {
   "work.project.created": "สร้างโครงการ",
   "work.project.updated": "แก้ไขข้อมูลโครงการ",
   "work.project.status_changed": "เปลี่ยนสถานะโครงการ",
+  "work.project.objective_updated": "แก้ไขวัตถุประสงค์",
+  "work.project.milestone_added": "เพิ่มเป้าหมายโครงการ",
+  "work.project.milestone_updated": "ปรับปรุงเป้าหมายโครงการ",
+  "work.project.milestone_removed": "ลบเป้าหมายโครงการ",
+  "work.project.result_saved": "บันทึกผลโครงการ",
 };
 
 export async function listRecordActivity(entityType: "work_plan" | "project", entityId: string) {

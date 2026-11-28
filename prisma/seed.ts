@@ -349,6 +349,31 @@ async function seedSlaPolicies(): Promise<void> {
   console.log(`Seeded ${defaultSlaPolicies.length} default SLA policies.`);
 }
 
+/**
+ * The standard expenditure categories of Thai government budgets; created only
+ * when none exist, then left to administrators. Workload criteria are not seeded
+ * because they are specific to the university's regulations.
+ */
+const defaultBudgetCategories = [
+  { code: "PERSONNEL", name: "งบบุคลากร", sortOrder: 1 },
+  { code: "OPERATING", name: "งบดำเนินงาน", sortOrder: 2 },
+  { code: "INVESTMENT", name: "งบลงทุน", sortOrder: 3 },
+  { code: "SUBSIDY", name: "งบเงินอุดหนุน", sortOrder: 4 },
+  { code: "OTHER_EXPENSE", name: "งบรายจ่ายอื่น", sortOrder: 5 },
+];
+
+async function seedBudgetCategories(): Promise<void> {
+  const existing = await prisma.budgetCategory.count();
+
+  if (existing > 0) {
+    console.log("Budget categories already configured; leaving them untouched.");
+    return;
+  }
+
+  await prisma.budgetCategory.createMany({ data: defaultBudgetCategories });
+  console.log(`Seeded ${defaultBudgetCategories.length} default budget categories.`);
+}
+
 async function main(): Promise<void> {
   await seedSettings();
   const permissionIds = await seedPermissions();
@@ -358,6 +383,7 @@ async function main(): Promise<void> {
   await seedMasterData();
   await seedApprovalWorkflow();
   await seedSlaPolicies();
+  await seedBudgetCategories();
 }
 
 main()

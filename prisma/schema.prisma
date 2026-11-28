@@ -133,6 +133,14 @@ model User {
   infraWorkCreated    InfrastructureMaintenance[]    @relation("InfraWorkCreatedBy")
   infraWorkClosed     InfrastructureMaintenance[]    @relation("InfraWorkClosedBy")
 
+  createdBudgetPlans     BudgetPlan[]
+  budgetTransactions     BudgetTransaction[]
+  recordedProjectResults ProjectResult[]
+  workloadSubmissions    WorkloadApproval[]  @relation("WorkloadSubmittedBy")
+  workloadDecisions      WorkloadApproval[]  @relation("WorkloadDecidedBy")
+  workloadFilesUploaded  WorkloadEvidence[]  @relation("WorkloadFileUploadedBy")
+  workloadFilesDeleted   WorkloadEvidence[]  @relation("WorkloadFileDeletedBy")
+
   @@index([status])
   @@index([lockedUntil])
   @@map("users")
@@ -328,6 +336,8 @@ model Department {
   laboratories     Laboratory[]
   systems          InfrastructureSystem[]
   subnets          IpSubnet[]
+  budgetPlans      BudgetPlan[]
+  workloadRecords  WorkloadRecord[]
 
   @@index([parentId])
   @@index([isActive])
@@ -401,6 +411,7 @@ model Personnel {
   caredLabs         Laboratory[]
   ownedSystems      InfrastructureSystem[]
   ownedIncidents    InfrastructureIncident[]
+  workloadRecords   WorkloadRecord[]
 
   @@index([status])
   @@index([displayName])
@@ -461,7 +472,9 @@ model FiscalYear {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  workPlans WorkPlan[]
+  workPlans       WorkPlan[]
+  budgetPlans     BudgetPlan[]
+  workloadPeriods WorkloadPeriod[]
 
   @@index([isCurrent])
   @@map("fiscal_years")
@@ -598,6 +611,7 @@ model Project {
   code               String        @unique @db.VarChar(32)
   name               String        @db.VarChar(200)
   description        String?       @db.VarChar(2000)
+  objective          String?       @db.VarChar(2000)
   workPlanId         String?       @map("work_plan_id") @db.Uuid
   departmentId       String        @map("department_id") @db.Uuid
   managerPersonnelId String?       @map("manager_personnel_id") @db.Uuid
@@ -608,11 +622,14 @@ model Project {
   createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  workPlan   WorkPlan?  @relation(fields: [workPlanId], references: [id], onDelete: Restrict)
-  department Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
-  manager    Personnel? @relation(fields: [managerPersonnelId], references: [id], onDelete: Restrict)
-  createdBy  User       @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  tasks      Task[]
+  workPlan    WorkPlan?          @relation(fields: [workPlanId], references: [id], onDelete: Restrict)
+  department  Department         @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  manager     Personnel?         @relation(fields: [managerPersonnelId], references: [id], onDelete: Restrict)
+  createdBy   User               @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  tasks       Task[]
+  milestones  ProjectMilestone[]
+  result      ProjectResult?
+  budgetItems BudgetItem[]
 
   @@index([workPlanId])
   @@index([departmentId])
@@ -1575,4 +1592,345 @@ model InfrastructureMaintenance {
   @@index([incidentId])
   @@index([status])
   @@map("infrastructure_maintenance")
+}
+
+// ---------------------------------------------------------------------------
+// Phase 6 — Project planning, budget and personnel workload (ADR-0008)
+// ---------------------------------------------------------------------------
+
+model ProjectMilestone {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  projectId   String    @map("project_id") @db.Uuid
+  name        String    @db.VarChar(200)
+  dueDate     DateTime  @map("due_date") @db.Date
+  completedOn DateTime? @map("completed_on") @db.Date
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  @@index([projectId, dueDate])
+  @@map("project_milestones")
+}
+
+model ProjectResult {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  projectId       String   @unique @map("project_id") @db.Uuid
+  summary         String   @db.VarChar(5000)
+  outputs         String?  @db.VarChar(5000)
+  problems        String?  @db.VarChar(5000)
+  recommendations String?  @db.VarChar(5000)
+  recordedById    String   @map("recorded_by_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project    Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  recordedBy User    @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+
+  @@map("project_results")
+}
+
+enum FundingSource {
+  GOVERNMENT
+  REVENUE
+  OTHER
+
+  @@map("funding_source")
+}
+
+enum BudgetPlanStatus {
+  DRAFT
+  ACTIVE
+  CLOSED
+  CANCELLED
+
+  @@map("budget_plan_status")
+}
+
+enum BudgetTransactionType {
+  ALLOCATION
+  REDUCTION
+  TRANSFER_IN
+  TRANSFER_OUT
+  EXPENDITURE
+  REVERSAL
+
+  @@map("budget_transaction_type")
+}
+
+model BudgetCategory {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  code      String   @unique @db.VarChar(32)
+  name      String   @db.VarChar(160)
+  sortOrder Int      @default(0) @map("sort_order")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  items BudgetItem[]
+
+  @@map("budget_categories")
+}
+
+model BudgetPlan {
+  id                String           @id @default(uuid(7)) @db.Uuid
+  code              String           @unique @db.VarChar(32)
+  name              String           @db.VarChar(200)
+  fiscalYearId      String           @map("fiscal_year_id") @db.Uuid
+  departmentId      String           @map("department_id") @db.Uuid
+  fundingSource     FundingSource    @map("funding_source")
+  /// Required when the funding source is OTHER.
+  fundingSourceName String?          @map("funding_source_name") @db.VarChar(160)
+  totalAmount       Decimal          @map("total_amount") @db.Decimal(14, 2)
+  status            BudgetPlanStatus @default(DRAFT)
+  note              String?          @db.VarChar(2000)
+  createdById       String           @map("created_by_id") @db.Uuid
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  fiscalYear FiscalYear   @relation(fields: [fiscalYearId], references: [id], onDelete: Restrict)
+  department Department   @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  createdBy  User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  items      BudgetItem[]
+
+  @@index([fiscalYearId, fundingSource])
+  @@index([departmentId])
+  @@index([status])
+  @@map("budget_plans")
+}
+
+/// The two balance columns are maintained by a database trigger from the
+/// transaction ledger and cannot be written directly.
+model BudgetItem {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  planId          String   @map("plan_id") @db.Uuid
+  categoryId      String   @map("category_id") @db.Uuid
+  projectId       String?  @map("project_id") @db.Uuid
+  name            String   @db.VarChar(200)
+  allocatedAmount Decimal  @default(0) @map("allocated_amount") @db.Decimal(14, 2)
+  spentAmount     Decimal  @default(0) @map("spent_amount") @db.Decimal(14, 2)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  plan         BudgetPlan          @relation(fields: [planId], references: [id], onDelete: Restrict)
+  category     BudgetCategory      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  project      Project?            @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  transactions BudgetTransaction[]
+
+  @@unique([planId, name])
+  @@index([categoryId])
+  @@index([projectId])
+  @@map("budget_items")
+}
+
+/// Append-only ledger. Mistakes are corrected with a REVERSAL.
+model BudgetTransaction {
+  id              String                @id @default(uuid(7)) @db.Uuid
+  itemId          String                @map("item_id") @db.Uuid
+  type            BudgetTransactionType
+  amount          Decimal               @db.Decimal(14, 2)
+  transactionDate DateTime              @map("transaction_date") @db.Date
+  documentNo      String?               @map("document_no") @db.VarChar(64)
+  description     String                @db.VarChar(500)
+  /// Set on both legs of a transfer.
+  transferId      String?               @map("transfer_id") @db.Uuid
+  /// The expenditure a REVERSAL cancels.
+  reversesId      String?               @unique @map("reverses_id") @db.Uuid
+  createdById     String                @map("created_by_id") @db.Uuid
+  createdAt       DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  item       BudgetItem         @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  reverses   BudgetTransaction? @relation("BudgetReversal", fields: [reversesId], references: [id], onDelete: Restrict)
+  reversedBy BudgetTransaction? @relation("BudgetReversal")
+  createdBy  User               @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([itemId, createdAt])
+  @@index([transferId])
+  @@index([transactionDate])
+  @@map("budget_transactions")
+}
+
+enum WorkloadPeriodStatus {
+  DRAFT
+  OPEN
+  CLOSED
+
+  @@map("workload_period_status")
+}
+
+enum WorkloadRecordStatus {
+  DRAFT
+  SUBMITTED
+  RETURNED
+  VERIFIED
+  REJECTED
+  CANCELLED
+
+  @@map("workload_record_status")
+}
+
+enum WorkloadDecision {
+  PENDING
+  VERIFIED
+  RETURNED
+  REJECTED
+
+  @@map("workload_decision")
+}
+
+model WorkloadCategory {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  code      String   @unique @db.VarChar(32)
+  name      String   @db.VarChar(200)
+  sortOrder Int      @default(0) @map("sort_order")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  groups WorkloadGroup[]
+
+  @@map("workload_categories")
+}
+
+model WorkloadGroup {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  categoryId String   @map("category_id") @db.Uuid
+  code       String   @unique @db.VarChar(32)
+  name       String   @db.VarChar(200)
+  sortOrder  Int      @default(0) @map("sort_order")
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  category WorkloadCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  items    WorkloadItem[]
+
+  @@index([categoryId])
+  @@map("workload_groups")
+}
+
+model WorkloadItem {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  groupId          String   @map("group_id") @db.Uuid
+  code             String   @unique @db.VarChar(32)
+  name             String   @db.VarChar(200)
+  description      String?  @db.VarChar(1000)
+  unitName         String   @map("unit_name") @db.VarChar(64)
+  scorePerUnit     Decimal  @map("score_per_unit") @db.Decimal(8, 2)
+  minEvidenceCount Int      @default(0) @map("min_evidence_count")
+  sortOrder        Int      @default(0) @map("sort_order")
+  isActive         Boolean  @default(true) @map("is_active")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  group   WorkloadGroup    @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  records WorkloadRecord[]
+
+  @@index([groupId])
+  @@map("workload_items")
+}
+
+model WorkloadPeriod {
+  id           String               @id @default(uuid(7)) @db.Uuid
+  code         String               @unique @db.VarChar(32)
+  name         String               @db.VarChar(200)
+  fiscalYearId String               @map("fiscal_year_id") @db.Uuid
+  startDate    DateTime             @map("start_date") @db.Date
+  endDate      DateTime             @map("end_date") @db.Date
+  status       WorkloadPeriodStatus @default(DRAFT)
+  createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  fiscalYear FiscalYear       @relation(fields: [fiscalYearId], references: [id], onDelete: Restrict)
+  records    WorkloadRecord[]
+
+  @@index([fiscalYearId])
+  @@index([status])
+  @@map("workload_periods")
+}
+
+model WorkloadRecord {
+  id              String               @id @default(uuid(7)) @db.Uuid
+  periodId        String               @map("period_id") @db.Uuid
+  personnelId     String               @map("personnel_id") @db.Uuid
+  itemId          String               @map("item_id") @db.Uuid
+  /// The person's department on the activity date.
+  departmentId    String               @map("department_id") @db.Uuid
+  activityDate    DateTime             @map("activity_date") @db.Date
+  title           String               @db.VarChar(200)
+  description     String?              @db.VarChar(2000)
+  quantity        Decimal              @db.Decimal(10, 2)
+  // Snapshots of the criteria, refreshed on submission.
+  categoryName    String               @map("category_name") @db.VarChar(200)
+  groupName       String               @map("group_name") @db.VarChar(200)
+  itemName        String               @map("item_name") @db.VarChar(200)
+  unitName        String               @map("unit_name") @db.VarChar(64)
+  scorePerUnit    Decimal              @map("score_per_unit") @db.Decimal(8, 2)
+  totalScore      Decimal              @map("total_score") @db.Decimal(14, 2)
+  status          WorkloadRecordStatus @default(DRAFT)
+  submissionRound Int                  @default(0) @map("submission_round")
+  submittedAt     DateTime?            @map("submitted_at") @db.Timestamptz(3)
+  verifiedAt      DateTime?            @map("verified_at") @db.Timestamptz(3)
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  period     WorkloadPeriod     @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  personnel  Personnel          @relation(fields: [personnelId], references: [id], onDelete: Restrict)
+  item       WorkloadItem       @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  department Department         @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  evidences  WorkloadEvidence[]
+  approvals  WorkloadApproval[]
+
+  @@index([periodId, personnelId])
+  @@index([personnelId, activityDate])
+  @@index([departmentId])
+  @@index([itemId])
+  @@index([status, submittedAt])
+  @@map("workload_records")
+}
+
+model WorkloadEvidence {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  recordId     String    @map("record_id") @db.Uuid
+  originalName String    @map("original_name") @db.VarChar(255)
+  storageKey   String    @unique @map("storage_key") @db.VarChar(255)
+  mimeType     String    @map("mime_type") @db.VarChar(127)
+  sizeBytes    Int       @map("size_bytes")
+  sha256       String    @db.Char(64)
+  uploadedById String    @map("uploaded_by_id") @db.Uuid
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedById  String?   @map("deleted_by_id") @db.Uuid
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  record     WorkloadRecord @relation(fields: [recordId], references: [id], onDelete: Restrict)
+  uploadedBy User           @relation("WorkloadFileUploadedBy", fields: [uploadedById], references: [id], onDelete: Restrict)
+  deletedBy  User?          @relation("WorkloadFileDeletedBy", fields: [deletedById], references: [id], onDelete: Restrict)
+
+  @@index([recordId])
+  @@map("workload_evidences")
+}
+
+/// One row per submission; immutable once decided.
+model WorkloadApproval {
+  id            String           @id @default(uuid(7)) @db.Uuid
+  recordId      String           @map("record_id") @db.Uuid
+  round         Int
+  status        WorkloadDecision @default(PENDING)
+  submittedById String           @map("submitted_by_id") @db.Uuid
+  submittedAt   DateTime         @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  /// What was claimed in this round.
+  quantity      Decimal          @db.Decimal(10, 2)
+  totalScore    Decimal          @map("total_score") @db.Decimal(14, 2)
+  evidenceCount Int              @map("evidence_count")
+  decidedById   String?          @map("decided_by_id") @db.Uuid
+  decidedAt     DateTime?        @map("decided_at") @db.Timestamptz(3)
+  comment       String?          @db.VarChar(2000)
+
+  record      WorkloadRecord @relation(fields: [recordId], references: [id], onDelete: Restrict)
+  submittedBy User           @relation("WorkloadSubmittedBy", fields: [submittedById], references: [id], onDelete: Restrict)
+  decidedBy   User?          @relation("WorkloadDecidedBy", fields: [decidedById], references: [id], onDelete: Restrict)
+
+  @@unique([recordId, round])
+  @@index([decidedById])
+  @@map("workload_approvals")
 }

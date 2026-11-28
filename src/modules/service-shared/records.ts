@@ -153,3 +153,14 @@ export function reachableDepartmentFilter(
     personnelId: context.personnelId ?? NO_MATCH_ID,
   };
 }
+
+/** Shared lock: the year cannot be closed while a change is being made. */
+export async function requireOpenFiscalYear(tx: Tx, fiscalYearId: string) {
+  await tx.$queryRaw`SELECT id FROM fiscal_years WHERE id = ${fiscalYearId}::uuid FOR SHARE`;
+  const year = await tx.fiscalYear.findUnique({ where: { id: fiscalYearId } });
+  if (!year) throw conflict("FISCAL_YEAR_NOT_FOUND", "ไม่พบปีงบประมาณที่เลือก");
+  if (year.isClosed) {
+    throw conflict("FISCAL_YEAR_CLOSED", "ปีงบประมาณนี้ปิดแล้ว จึงเปลี่ยนแปลงข้อมูลไม่ได้");
+  }
+  return year;
+}

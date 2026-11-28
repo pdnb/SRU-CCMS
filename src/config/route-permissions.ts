@@ -8,6 +8,12 @@ const HELPDESK_PAGES: readonly PermissionCode[] = [
   "helpdesk.tickets.read",
 ];
 
+const WORKLOAD_PAGES: readonly PermissionCode[] = [
+  "workload.records.record",
+  "workload.records.read",
+  "workload.records.verify",
+];
+
 /**
  * Page path → permission used by the proxy to deny early. Order matters: the
  * first match wins, so `/new` routes come before their module prefix. Pages and
@@ -48,6 +54,13 @@ const PAGE_PERMISSIONS: ReadonlyArray<readonly [RegExp, PageRequirement]> = [
   [/^\/infrastructure\/(?:systems|subnets)\/new$/, "infrastructure.systems.manage"],
   [/^\/infrastructure\/incidents\/new$/, "infrastructure.incidents.report"],
   [/^\/infrastructure(?:\/|$)/, "infrastructure.systems.read"],
+  [/^\/budget\/plans\/new$/, "budget.plans.manage"],
+  [/^\/budget\/(?:plans|reports)(?:\/|$)/, "budget.plans.read"],
+  [/^\/budget\/categories(?:\/|$)/, "budget.categories.manage"],
+  [/^\/workload\/records\/new$/, "workload.records.record"],
+  [/^\/workload\/(?:records|reports)(?:\/|$)/, WORKLOAD_PAGES],
+  [/^\/workload\/review(?:\/|$)/, "workload.records.verify"],
+  [/^\/workload\/settings(?:\/|$)/, "workload.config.manage"],
   [/^\/dashboard(?:\/|$)/, "dashboard.view"],
 ];
 

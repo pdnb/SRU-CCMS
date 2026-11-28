@@ -7,6 +7,9 @@ import { prisma } from "@/lib/db/prisma";
 export async function resetDatabaseRows(): Promise<void> {
   await prisma.$executeRawUnsafe(`
     TRUNCATE TABLE
+      workload_approvals, workload_evidences, workload_records, workload_periods,
+      workload_items, workload_groups, workload_categories, budget_transactions, budget_items,
+      budget_plans, budget_categories, project_results, project_milestones,
       infrastructure_maintenance, infrastructure_incident_updates, infrastructure_incidents,
       ip_addresses, ip_subnets, infrastructure_systems, lab_usages, lab_inspections,
       lab_devices, laboratories, asset_maintenance, asset_status_history, asset_transfers,

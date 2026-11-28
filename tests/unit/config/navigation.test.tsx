@@ -36,10 +36,10 @@ describe("navigation", () => {
     const keys = visible.flatMap((group) => group.items).map((item) => item.key);
 
     // Future modules have no permission gate, so they remain visible as disabled.
-    expect(keys).toContain("budget");
-    expect(
-      navigation.flatMap((group) => group.items).find((i) => i.key === "budget")?.enabled,
-    ).toBe(false);
+    expect(keys).toContain("kpi");
+    expect(navigation.flatMap((group) => group.items).find((i) => i.key === "kpi")?.enabled).toBe(
+      false,
+    );
   });
 });
 

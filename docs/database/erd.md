@@ -1,7 +1,7 @@
 # Database ERD — SRU-CCMS
 
 > เอกสารนี้อัปเดตตาม Phase ที่ implement จริง
-> ปัจจุบัน: **Phase 4** — เพิ่มโดเมน work management
+> ปัจจุบัน: **Phase 6** — เพิ่มโดเมนงบประมาณและภาระงานบุคลากร
 
 ## Phase 1 — Implemented
 
@@ -508,6 +508,134 @@ erDiagram
 - trigger: รหัสทรัพย์สินแก้ไม่ได้, IP ต้องอยู่ในเครือข่าย, ประวัติ append-only,
   ticket/incident/งานบำรุงรักษาที่สิ้นสุดแล้วแก้และลบไม่ได้
 
+## Phase 6 — Implemented (Project planning, budget, personnel workload)
+
+`projects` ของ Phase 4 ได้คอลัมน์ `objective` เพิ่ม
+
+```mermaid
+erDiagram
+    projects ||--o{ project_milestones : plans
+    projects ||--o| project_results : "has result"
+    projects ||--o{ budget_items : "funded by"
+    fiscal_years ||--o{ budget_plans : covers
+    departments ||--o{ budget_plans : owns
+    budget_plans ||--o{ budget_items : contains
+    budget_categories ||--o{ budget_items : classifies
+    budget_items ||--o{ budget_transactions : ledger
+    budget_transactions ||--o| budget_transactions : "reversed by"
+
+    budget_plans {
+        uuid id PK
+        text code UK
+        uuid fiscal_year_id FK
+        uuid department_id FK
+        enum funding_source "GOVERNMENT REVENUE OTHER"
+        text funding_source_name "required when OTHER"
+        numeric total_amount "NUMERIC(14,2) > 0"
+        enum status "DRAFT ACTIVE CLOSED CANCELLED"
+    }
+    budget_items {
+        uuid id PK
+        uuid plan_id FK
+        uuid category_id FK
+        uuid project_id FK "nullable"
+        text name "unique per plan"
+        numeric allocated_amount "maintained by ledger trigger"
+        numeric spent_amount "0 <= spent <= allocated"
+    }
+    budget_transactions {
+        uuid id PK
+        uuid item_id FK
+        enum type "ALLOCATION REDUCTION TRANSFER_IN TRANSFER_OUT EXPENDITURE REVERSAL"
+        numeric amount "> 0"
+        date transaction_date
+        text document_no "required for EXPENDITURE"
+        uuid transfer_id "pairs the two legs"
+        uuid reverses_id FK "unique"
+        uuid created_by_id FK
+    }
+```
+
+```mermaid
+erDiagram
+    workload_categories ||--o{ workload_groups : contains
+    workload_groups ||--o{ workload_items : contains
+    fiscal_years ||--o{ workload_periods : contains
+    workload_periods ||--o{ workload_records : collects
+    workload_items ||--o{ workload_records : classifies
+    personnel ||--o{ workload_records : performs
+    departments ||--o{ workload_records : "unit on activity date"
+    workload_records ||--o{ workload_evidences : supports
+    workload_records ||--o{ workload_approvals : "one per submission"
+
+    workload_items {
+        uuid id PK
+        uuid group_id FK
+        text code UK
+        text unit_name
+        numeric score_per_unit "NUMERIC(8,2)"
+        int min_evidence_count "0-10"
+        boolean is_active
+    }
+    workload_periods {
+        uuid id PK
+        text code UK
+        uuid fiscal_year_id FK
+        date start_date
+        date end_date
+        enum status "DRAFT OPEN CLOSED"
+    }
+    workload_records {
+        uuid id PK
+        uuid period_id FK
+        uuid personnel_id FK
+        uuid item_id FK
+        uuid department_id FK
+        date activity_date
+        numeric quantity "> 0"
+        text item_name "snapshot with category, group, unit"
+        numeric score_per_unit "snapshot"
+        numeric total_score "round(quantity * score, 2)"
+        enum status "DRAFT SUBMITTED RETURNED VERIFIED REJECTED CANCELLED"
+        int submission_round
+    }
+    workload_approvals {
+        uuid id PK
+        uuid record_id FK
+        int round "unique per record"
+        enum status "PENDING VERIFIED RETURNED REJECTED"
+        uuid submitted_by_id FK
+        uuid decided_by_id FK "must differ from submitter"
+        numeric total_score "claim of this round"
+        int evidence_count
+        text comment "required when RETURNED or REJECTED"
+    }
+    workload_evidences {
+        uuid id PK
+        uuid record_id FK
+        text storage_key UK
+        text sha256
+        timestamptz deleted_at "soft delete only"
+    }
+```
+
+### ข้อรับประกันระดับฐานข้อมูล
+
+| กติกา | กลไก |
+|---|---|
+| ยอดของรายการงบเปลี่ยนได้จากสมุดรายการเท่านั้น | trigger `budget_items_guard`, `budget_transactions_apply` |
+| `0 ≤ เบิกจ่าย ≤ จัดสรร` | check `budget_items_balance` |
+| จัดสรรรวมไม่เกินวงเงิน และลดวงเงินต่ำกว่ายอดจัดสรรไม่ได้ | trigger พร้อมล็อกแถวแผน |
+| เบิกจ่ายเฉพาะแผน ACTIVE; แผนที่มียอดเบิกยกเลิกไม่ได้ | trigger |
+| สมุดรายการแก้/ลบไม่ได้ | trigger append-only |
+| โอนต้องมีสองขาเท่ากันในแผนเดียว | deferred constraint trigger |
+| การยกเลิกต้องตรงกับรายการเบิกเดิมเต็มจำนวน และครั้งเดียว | trigger + unique `reverses_id` |
+| คะแนนตรงตามสูตร | check `workload_records_score` |
+| บันทึกที่สิ้นสุดแล้วแก้ไม่ได้ และไม่มีการลบบันทึก | trigger `workload_records_immutable` |
+| ผลตรวจที่ตัดสินแล้วแก้/ลบไม่ได้; หนึ่งบันทึกมีรอตรวจได้หนึ่งรายการ | trigger + partial unique index |
+| ผู้ส่งตรวจตัดสินเองไม่ได้ | check `workload_approvals_not_self` |
+| หลักฐานเปลี่ยนได้เฉพาะ DRAFT/RETURNED และทำได้เพียง soft delete | trigger `workload_evidences_guard` |
+
 ## Planned domain model (Conceptual)
 
 ```mermaid
@@ -579,7 +707,7 @@ erDiagram
 | 3 | `departments`, `positions`, `teams`, `personnel`, `personnel_assignments`, `team_members`, `fiscal_years`, `master_data_categories`, `master_data_items` |
 | 4 | `work_plans`, `projects`, `tasks`, `task_assignees`, `task_comments`, `task_updates`, `task_approvals`, `attachments`, `task_status_history`, `task_dependencies`, `task_number_sequences`, `approval_workflows`, `approval_workflow_steps` |
 | 5 | `tickets`, `ticket_categories`, `ticket_assignments`, `ticket_histories`, `ticket_comments`, `ticket_attachments`, `sla_policies`, `assets`, `asset_categories`, `asset_locations`, `asset_transfers`, `asset_status_history`, `asset_maintenance`, `laboratories`, `lab_devices`, `lab_inspections`, `lab_usages`, `infrastructure_systems`, `ip_subnets`, `ip_addresses`, `infrastructure_incidents`, `infrastructure_incident_updates`, `infrastructure_maintenance`, `document_number_sequences` |
-| 6 | `budget_plans`, `budget_items`, `budget_transactions`, `workload_categories`, `workload_groups`, `workload_items`, `workload_periods`, `workload_records`, `workload_evidences`, `workload_approvals` |
+| 6 | `project_milestones`, `project_results`, `budget_categories`, `budget_plans`, `budget_items`, `budget_transactions`, `workload_categories`, `workload_groups`, `workload_items`, `workload_periods`, `workload_records`, `workload_evidences`, `workload_approvals` |
 | 7 | `calendar_events`, `maintenance_schedules`, `duty_schedules`, `kpi_definitions`, `kpi_periods`, `kpi_targets`, `kpi_reports` |
 | 8 | `notifications`, `jobs` (ถ้าจำเป็น), ตาราง supporting ของ integration |
 
