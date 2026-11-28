@@ -11,6 +11,25 @@ export const as = async (userId: string) =>
 /** A fixed "today" inside fiscal year 2569 (1 Oct 2025 – 30 Sep 2026). */
 export const TODAY = day("2026-03-15");
 
+/** A user holding one administrator-defined role with exactly these permissions. */
+export async function makeCustomUser(
+  code: string,
+  permissions: string[],
+  scope: "ALL" | "DEPARTMENT",
+  departmentId: string,
+): Promise<Member> {
+  const rows = await prisma.permission.findMany({ where: { code: { in: permissions } } });
+  await prisma.role.deleteMany({ where: { code } });
+  await prisma.role.create({
+    data: {
+      code,
+      name: code,
+      permissions: { create: rows.map((row) => ({ permissionId: row.id })) },
+    },
+  });
+  return makeUser([[code, scope]], { departmentId });
+}
+
 export interface Phase6World extends WorkWorld {
   fiscalYear: string;
   /** Budget category. */

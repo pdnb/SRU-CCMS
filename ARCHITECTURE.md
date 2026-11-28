@@ -118,6 +118,18 @@ page / Server Action / Route Handler
   `asset-management/custody.ts` ซึ่งสร้างประวัติการโอนเสมอ
 - ตัวกรอง Prisma: `{}` ภายใน `OR` ถูกตัดทิ้ง กรณี "ไม่จำกัด" ต้องจัดการก่อนประกอบ `OR`
 
+### งบประมาณและภาระงาน (Phase 6)
+
+โมดูล `project-budget` และ `personnel-workload` — กติกาใน
+[ADR-0008](docs/architecture/adr/0008-project-budget-workload.md)
+
+- ใช้ตาราง `projects` ของ Phase 4 ต่อยอดด้วยเป้าหมาย ผลโครงการ และรายการงบ
+- เงินทุกการเคลื่อนไหวเป็นแถวใน `budget_transactions`; ยอดของรายการเปลี่ยนโดย trigger เท่านั้น
+  mutation ทุกตัวล็อกแถวแผนผ่าน `lockBudgetPlan`
+- บันทึกภาระงานคัดลอกเกณฑ์และสังกัด ณ วันปฏิบัติ การแก้เกณฑ์หรือย้ายหน่วยงานภายหลัง
+  ไม่เปลี่ยนผลที่ส่งแล้ว; mutation ใช้ `withLockedRecord`
+- รายงานคำนวณจากบันทึกที่ผู้ดูมีสิทธิ์เห็น และนับผลเฉพาะ `VERIFIED`
+
 ### กติกาของ Server Component
 
 - ห้ามใช้ `<Typography.Text>` หรือ compound component อื่นของ Ant Design ใน Server Component
@@ -214,8 +226,8 @@ Migration ใช้ one-shot job (`prisma migrate deploy`) ก่อนเปิ
 | 2 | Auth.js, RBAC/permissions, user admin, audit/login logs | ✅ เสร็จ |
 | 3 | Organization, personnel, fiscal year, master data | ✅ เสร็จ |
 | 4 | Work plans, projects, tasks, approvals, attachments | ✅ เสร็จ |
-| 5 | Helpdesk, assets, laboratories, infrastructure | ✅ เสร็จ (รอตรวจรับ) |
-| 6 | Projects/budget, workload | ⏸ |
+| 5 | Helpdesk, assets, laboratories, infrastructure | ✅ เสร็จ |
+| 6 | Projects/budget, workload | ✅ เสร็จ (รอตรวจรับ) |
 | 7 | Calendar, KPI, reporting, Excel/PDF | ⏸ |
 | 8 | Notifications, BullMQ, tests, security/performance, a11y | ⏸ |
 | 9 | Production deployment on Coolify, backup/restore, monitoring | ⏸ |
@@ -229,3 +241,4 @@ Migration ใช้ one-shot job (`prisma migrate deploy`) ก่อนเปิ
 - [ADR-0005 — Organization scope & history](docs/architecture/adr/0005-organization-scope-and-history.md)
 - [ADR-0006 — Work management](docs/architecture/adr/0006-work-management.md)
 - [ADR-0007 — IT service & asset management](docs/architecture/adr/0007-it-service-asset-management.md)
+- [ADR-0008 — Project, budget & workload](docs/architecture/adr/0008-project-budget-workload.md)

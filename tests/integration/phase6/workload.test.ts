@@ -41,7 +41,14 @@ import {
 import { recordListQuerySchema } from "@/modules/personnel-workload/schemas";
 import { pdfBytes } from "../../fixtures/files";
 import { seedIdentityData } from "../helpers/seed";
-import { as, createPhase6World, day, TODAY, type Phase6World } from "../helpers/phase6";
+import {
+  as,
+  createPhase6World,
+  day,
+  makeCustomUser,
+  TODAY,
+  type Phase6World,
+} from "../helpers/phase6";
 import { makeUser, resetDatabaseRows, type Member } from "../helpers/work";
 
 let world: Phase6World;
@@ -668,6 +675,27 @@ describe("workload hierarchy and periods", () => {
     await expect(
       setWorkloadPeriodStatus(world.period, "CLOSED", ...(await as(world.head.userId))),
     ).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("needs organisation-wide scope, not just the permission", async () => {
+    const local = await makeCustomUser(
+      "TEST_CRITERIA_LOCAL",
+      ["workload.config.manage"],
+      "DEPARTMENT",
+      world.departmentA,
+    );
+    const session = await as(local.userId);
+
+    await expect(
+      saveWorkloadCategory(
+        { code: "LOCAL_CAT", name: "ของหน่วย", sortOrder: 0, isActive: true },
+        ...session,
+      ),
+    ).rejects.toMatchObject({ code: "OUT_OF_SCOPE" });
+    await expect(setWorkloadPeriodStatus(world.period, "CLOSED", ...session)).rejects.toMatchObject(
+      { code: "OUT_OF_SCOPE" },
+    );
+    await prisma.role.delete({ where: { code: "TEST_CRITERIA_LOCAL" } });
   });
 
   const period = (over: Record<string, unknown> = {}) => ({

@@ -26,8 +26,15 @@ import {
 } from "@/modules/project-budget/query-service";
 import { budgetPlanListQuerySchema } from "@/modules/project-budget/schemas";
 import { seedIdentityData } from "../helpers/seed";
-import { as, createPhase6World, day, TODAY, type Phase6World } from "../helpers/phase6";
-import { resetDatabaseRows } from "../helpers/work";
+import {
+  as,
+  createPhase6World,
+  day,
+  makeCustomUser,
+  TODAY,
+  type Phase6World,
+} from "../helpers/phase6";
+import { makeUser, resetDatabaseRows } from "../helpers/work";
 
 let world: Phase6World;
 
@@ -469,6 +476,71 @@ describe("budget references and authority", () => {
     await expect(newPlan({ code: "BG69_Z" }, world[who].userId)).rejects.toMatchObject({
       code: "FORBIDDEN",
     });
+  });
+});
+
+describe("budget authority across roles", () => {
+  it("never widens write authority with a broader read role", async () => {
+    const foreign = await newPlan({ code: "BG69_B", departmentId: world.departmentB });
+    const itemId = await newItem(foreign, "100.00");
+    await activate(foreign);
+    // Sees every unit as auditor, manages only department A as its head.
+    const both = await makeUser(
+      [
+        ["AUDITOR", "ALL"],
+        ["DEPARTMENT_HEAD", "DEPARTMENT"],
+      ],
+      { departmentId: world.departmentA },
+    );
+    const session = await as(both.userId);
+
+    expect((await getBudgetPlanDetail(foreign, session[1])).canSpend).toBe(false);
+    await expect(spend(itemId, "1.00", {}, both.userId)).rejects.toMatchObject({
+      code: "OUT_OF_SCOPE",
+    });
+    await expect(
+      allocateBudget(itemId, { amount: "1.00", ...reasonText }, ...session),
+    ).rejects.toMatchObject({ code: "OUT_OF_SCOPE" });
+    await expect(setBudgetPlanStatus(foreign, "CLOSED", ...session)).rejects.toMatchObject({
+      code: "OUT_OF_SCOPE",
+    });
+    expect(await balance(itemId)).toEqual(["100.00", "0.00"]);
+  });
+
+  it("does not let someone who only records spending reverse it", async () => {
+    const { itemId } = await activePlan();
+    const clerk = await makeCustomUser(
+      "TEST_BUDGET_CLERK",
+      ["budget.plans.read", "budget.expenditures.record"],
+      "ALL",
+      world.departmentA,
+    );
+    const id = await spend(itemId, "10.00", {}, clerk.userId);
+
+    await expect(
+      reverseExpenditure(id, { reason: "ขอยกเลิก" }, ...(await as(clerk.userId))),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(await balance(itemId)).toEqual(["40000.00", "10.00"]);
+    await prisma.role.delete({ where: { code: "TEST_BUDGET_CLERK" } });
+  });
+
+  it("needs organisation-wide scope, not just the permission, for categories", async () => {
+    const local = await makeCustomUser(
+      "TEST_CATEGORY_LOCAL",
+      ["budget.categories.manage"],
+      "DEPARTMENT",
+      world.departmentA,
+    );
+    const input = { code: "LOCAL", name: "หมวดของหน่วย", sortOrder: 9, isActive: true };
+    const session = await as(local.userId);
+
+    await expect(createBudgetCategory(input, ...session)).rejects.toMatchObject({
+      code: "OUT_OF_SCOPE",
+    });
+    await expect(updateBudgetCategory(world.operating, input, ...session)).rejects.toMatchObject({
+      code: "OUT_OF_SCOPE",
+    });
+    await prisma.role.delete({ where: { code: "TEST_CATEGORY_LOCAL" } });
   });
 });
 

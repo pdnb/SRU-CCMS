@@ -44,6 +44,8 @@
 - **helpdesk, asset-management, laboratory, infrastructure (Phase 5 — เสร็จแล้ว)**
   และ `service-shared` (เลขที่เอกสาร, audit, ตรวจสิทธิ์ตามหน่วยงาน, schema และ helper ร่วม)
   — ใช้กติกา scope จาก `work-management/access.ts`
+- **project-budget, personnel-workload (Phase 6 — เสร็จแล้ว)** — งบประมาณใช้ `lockBudgetPlan`,
+  บันทึกภาระงานใช้ `withLockedRecord` สำหรับ mutation ทุกตัว
 - โมดูลที่เหลือยังไม่เริ่มตาม Phase
 
 ## กติกาขอบเขต

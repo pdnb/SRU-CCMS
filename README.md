@@ -6,12 +6,15 @@
 ออกแบบเป็น Modular Monolith ด้วย Next.js App Router, PostgreSQL และ Ant Design
 รองรับภาษาไทย ปีงบประมาณ พ.ศ. (1 ตุลาคม – 30 กันยายน) และโซนเวลา Asia/Bangkok
 
-> **สถานะ: Phase 1–5 เสร็จสิ้น (Phase 5 รอตรวจรับ)**
+> **สถานะ: Phase 1–6 เสร็จสิ้น (Phase 6 รอตรวจรับ)**
 > ก่อนเปิดใช้งาน production ยังต้องทดสอบ Google OAuth บน staging, deploy บน Coolify
 > และปิดข้อควรพิจารณาด้านความปลอดภัย — ดู [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md)
 
-## ความสามารถหลัก (Phase 1–5)
+## ความสามารถหลัก (Phase 1–6)
 
+- งบประมาณ: แผนตามแหล่งเงิน จัดสรร โอน เบิกจ่าย ตรวจยอดคงเหลือ และสรุปรายปี
+- การวางแผนและผลโครงการ
+- ภาระงานบุคลากร: เกณฑ์ตั้งค่าได้ รอบประเมิน หลักฐาน การตรวจรับ และรายงานรายรอบ/รายบุคคล
 - Helpdesk พร้อม SLA, มอบหมาย, escalation, การยืนยันจากผู้แจ้ง และความพึงพอใจ
 - ทะเบียนทรัพย์สินไอที: การโอน ประวัติสถานะ งานซ่อมบำรุง และรายงาน
 - ห้องปฏิบัติการ: เครื่องในห้อง การตรวจห้อง และบันทึกการใช้
@@ -22,7 +25,7 @@
 - Application shell ภาษาไทย + Ant Design 6 + ฟอนต์ Anuphan (self-host)
 - แดชบอร์ดและหน้าสถานะระบบ (PostgreSQL + Redis)
 - เข้าสู่ระบบด้วย **ชื่อผู้ใช้/อีเมล + รหัสผ่าน** หรือ **Google Workspace**
-- RBAC 8 บทบาท + permission 67 รายการ + data scope
+- RBAC 8 บทบาท + permission 75 รายการ + data scope
 - โครงสร้างหน่วยงานแบบลำดับชั้น ตำแหน่ง ทีมงาน และทะเบียนบุคลากร พร้อมประวัติ
 - ปีงบประมาณไทยและข้อมูลหลักกลาง
 - จัดการผู้ใช้/บทบาท/สิทธิ์, เปิด-ปิดบัญชี, ปลดล็อก, บังคับออกจากระบบ
@@ -109,6 +112,14 @@ Seed สร้างผู้ดูแลจาก `SEED_ADMIN_*` ใน `.env`:
    และยืนยันค่า SLA ที่ seed ซึ่งเป็นค่าตัวอย่าง
 3. กำหนดขอบเขตข้อมูลของบทบาทให้เหมาะสม โดยเฉพาะ `STAFF` (ค่าตั้งต้นในหน้าจอคือ `ALL`)
 
+### ตั้งค่าก่อนใช้งบประมาณและภาระงาน (Phase 6)
+
+1. `/budget/categories` — ตรวจหมวดรายจ่ายที่ seed (5 หมวดมาตรฐาน)
+2. `/workload/settings` — สร้างด้าน กลุ่ม และรายการภาระงานตามเกณฑ์ของมหาวิทยาลัย
+   (ระบบไม่ seed ให้) แล้วสร้างรอบประเมินและเปลี่ยนเป็น "เปิดรับบันทึก"
+3. บุคลากรต้องเชื่อมบัญชีกับข้อมูลบุคลากรและมีสังกัด จึงจะบันทึกภาระงานได้
+4. กำหนดขอบเขตของ `workload.records.verify` ผ่านบทบาทหัวหน้าให้ตรงสายบังคับบัญชา
+
 ### ทางเลือก: Docker Compose
 
 ```bash
@@ -152,6 +163,9 @@ Vitest รันทั้ง unit tests และ integration tests:
 pnpm test
 ```
 
+ห้ามรันชุดเทสต์สองชุดพร้อมกันบนฐานเดียวกัน เพราะ global setup สร้าง schema ใหม่
+หากต้องรันขนาน ให้กำหนด `TEST_DATABASE_URL` และ `TEST_REDIS_URL` แยกกัน
+
 > Integration tests ตั้งค่า environment เองใน `vitest.setup.ts`
 > (`DATABASE_URL` → `sru_ccms_test`, `REDIS_URL` → `/15`) ไม่แตะข้อมูล development
 
@@ -173,6 +187,8 @@ src/
     laboratory/        # Phase 5: rooms, devices, inspections, usage
     infrastructure/    # Phase 5: systems, IPAM, incidents
     service-shared/    # Phase 5: numbering, audit, form helpers
+    project-budget/    # Phase 6: project planning, budget ledger
+    personnel-workload/ # Phase 6: criteria, records, verification, reports
   services/            # business services (health, settings)
   generated/prisma/    # Prisma Client (generated — ไม่ commit)
 prisma/                # schema, migrations, seed
@@ -194,6 +210,7 @@ docs/                  # architecture, database, deployment, security
 - [docs/api/phase3-organization.md](docs/api/phase3-organization.md) — Server Actions/สิทธิ์/กติกา Phase 3
 - [docs/api/phase4-work-management.md](docs/api/phase4-work-management.md) — Route Handlers/Server Actions/สิทธิ์ Phase 4
 - [docs/api/phase5-it-service.md](docs/api/phase5-it-service.md) — Route Handlers/Server Actions/สิทธิ์ Phase 5
+- [docs/api/phase6-budget-workload.md](docs/api/phase6-budget-workload.md) — Route Handlers/Server Actions/สิทธิ์ Phase 6
 - [docs/deployment/local-development.md](docs/deployment/local-development.md)
 - [docs/deployment/coolify.md](docs/deployment/coolify.md)
 - [docs/security/security-baseline.md](docs/security/security-baseline.md)

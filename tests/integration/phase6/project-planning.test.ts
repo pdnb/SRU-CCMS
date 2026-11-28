@@ -13,7 +13,7 @@ import {
 } from "@/modules/project-budget/project-planning-service";
 import { seedIdentityData } from "../helpers/seed";
 import { as, createPhase6World, day, TODAY, type Phase6World } from "../helpers/phase6";
-import { resetDatabaseRows } from "../helpers/work";
+import { makeUser, resetDatabaseRows } from "../helpers/work";
 
 let world: Phase6World;
 
@@ -140,6 +140,27 @@ describe("project planning authority", () => {
     await expect(
       setProjectObjective(world.projectB, "แทรก", ...(await as(world.head.userId))),
     ).rejects.toMatchObject({ code: "PROJECT_NOT_FOUND" });
+  });
+
+  it("never widens write authority with a broader read role", async () => {
+    const both = await makeUser(
+      [
+        ["AUDITOR", "ALL"],
+        ["DEPARTMENT_HEAD", "DEPARTMENT"],
+      ],
+      { departmentId: world.departmentA },
+    );
+    const session = await as(both.userId);
+
+    expect((await planning(both.userId, world.projectB)).canManage).toBe(false);
+    for (const attempt of [
+      () => setProjectObjective(world.projectB, "แทรก", ...session),
+      () => addMilestone(world.projectB, { name: "แทรก", dueDate: TODAY }, ...session),
+      () => saveProjectResult(world.projectB, { summary: "แทรกผล" }, ...session),
+    ]) {
+      await expect(attempt()).rejects.toMatchObject({ code: "OUT_OF_SCOPE" });
+    }
+    expect(await prisma.projectMilestone.count()).toBe(0);
   });
 
   it("lets staff read but not change", async () => {
