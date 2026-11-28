@@ -1,0 +1,28 @@
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.info {
+  font-size: 13px;
+  color: var(--app-muted);
+}
+
+.actions {
+  display: flex;
+  gap: 16px;
+}
+
+.link {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1677ff;
+}
+
+.disabled {
+  font-size: 13px;
+  color: var(--app-border);
+}

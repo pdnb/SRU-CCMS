@@ -1,0 +1,81 @@
+.header {
+  margin-bottom: 24px;
+}
+
+.title {
+  margin-bottom: 8px !important;
+  font-size: 26px !important;
+}
+
+.subtitle {
+  margin-bottom: 0 !important;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.linkRow {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 13px;
+  margin-top: -4px;
+}
+
+.divider {
+  margin: 24px 0 20px !important;
+  color: var(--app-muted) !important;
+  font-size: 12px !important;
+}
+
+.hint {
+  margin-top: 24px !important;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--app-muted);
+  text-align: center;
+}
+
+.successActions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.gridTwo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.select {
+  padding: 6px 10px;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: inherit;
+  background: #fff;
+}
+
+@media (max-width: 575px) {
+  .gridTwo {
+    grid-template-columns: 1fr;
+  }
+}

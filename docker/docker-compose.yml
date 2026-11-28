@@ -1,0 +1,79 @@
+name: sru-ccms
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: sru_ccms
+      POSTGRES_PASSWORD: sru_ccms
+      POSTGRES_DB: sru_ccms
+    ports:
+      # 5433 on the host avoids clashing with a locally installed PostgreSQL.
+      - "5433:5432"
+    volumes:
+      # PostgreSQL 18+ images expect the volume one level above the data directory.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sru_ccms -d sru_ccms"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      # 6380 on the host avoids clashing with a locally installed Redis.
+      - "6380:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: dev
+    environment:
+      NODE_ENV: development
+      APP_URL: http://localhost:3000
+      APP_TIMEZONE: Asia/Bangkok
+      LOG_LEVEL: debug
+      DATABASE_URL: postgresql://sru_ccms:sru_ccms@db:5432/sru_ccms?schema=public
+      REDIS_URL: redis://redis:6379
+      STORAGE_DRIVER: local
+      STORAGE_LOCAL_DIR: storage
+    ports:
+      - "3000:3000"
+    volumes:
+      - ..:/app
+      - node_modules:/app/node_modules
+      - next_cache:/app/.next
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  migrate:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://sru_ccms:sru_ccms@db:5432/sru_ccms?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles: ["tools"]
+    restart: "no"
+
+volumes:
+  pgdata:
+  redisdata:
+  node_modules:
+  next_cache:

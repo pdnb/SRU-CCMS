@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SRU-CCMS">
+  <rect width="64" height="64" rx="12" fill="#1677ff" />
+  <rect x="12" y="16" width="40" height="26" rx="3" fill="none" stroke="#ffffff" stroke-width="3" />
+  <path d="M24 50h16" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+  <path d="M32 42v8" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+  <path d="M20 24h10M20 30h18M20 36h8" stroke="#91caff" stroke-width="2" stroke-linecap="round" />
+</svg>

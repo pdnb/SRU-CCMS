@@ -1,0 +1,1578 @@
+// SRU-CCMS — Prisma schema
+// Conventions (see docs/database/migration-strategy.md):
+// - UUID primary keys (uuid(7), time-ordered)
+// - All timestamps are TIMESTAMPTZ(3), stored in UTC
+// - snake_case table/column names in PostgreSQL
+// - Monetary values use NUMERIC(14,2)
+// - JSONB only for genuinely flexible configuration or event metadata
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Flexible, database-backed application configuration.
+model SystemSetting {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  key         String   @unique
+  value       Json     @db.JsonB
+  description String?
+  isPublic    Boolean  @default(false) @map("is_public")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("system_settings")
+}
+
+// ---------------------------------------------------------------------------
+// Phase 2 — Identity, authentication and RBAC
+// ---------------------------------------------------------------------------
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+
+  @@map("user_status")
+}
+
+/// Effective data scope granted together with a role assignment.
+/// Prisma enum member order does not define precedence; see
+/// src/modules/identity/permissions.ts for the authoritative hierarchy.
+enum DataScope {
+  ALL
+  DEPARTMENT
+  TEAM
+  SELF
+
+  @@map("data_scope")
+}
+
+enum PersonnelStatus {
+  ACTIVE
+  INACTIVE
+  RETIRED
+
+  @@map("personnel_status")
+}
+
+enum TeamMemberRole {
+  LEADER
+  MEMBER
+
+  @@map("team_member_role")
+}
+
+model User {
+  id                  String     @id @default(uuid(7)) @db.Uuid
+  username            String?    @unique @db.VarChar(64)
+  email               String?    @unique @db.VarChar(320)
+  passwordHash        String?    @map("password_hash") @db.VarChar(255)
+  status              UserStatus @default(ACTIVE)
+  emailVerifiedAt     DateTime?  @map("email_verified_at") @db.Timestamptz(3)
+  mustChangePassword  Boolean    @default(false) @map("must_change_password")
+  passwordChangedAt   DateTime?  @map("password_changed_at") @db.Timestamptz(3)
+  failedLoginAttempts Int        @default(0) @map("failed_login_attempts")
+  lockedUntil         DateTime?  @map("locked_until") @db.Timestamptz(3)
+  lastLoginAt         DateTime?  @map("last_login_at") @db.Timestamptz(3)
+  /// Incremented to invalidate every issued JWT for this user.
+  sessionVersion      Int        @default(0) @map("session_version")
+  createdAt           DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  profile             UserProfile?
+  accounts            AuthAccount[]
+  roles               UserRole[]
+  roleAssignments     UserRole[]           @relation("UserRoleAssignedBy")
+  loginHistory        LoginHistory[]
+  auditLogs           AuditLog[]           @relation("AuditActor")
+  passwordResetTokens PasswordResetToken[]
+  personnel           Personnel?           @relation("PersonnelUser")
+
+  createdWorkPlans     WorkPlan[]
+  createdProjects      Project[]
+  createdTasks         Task[]              @relation("TaskCreatedBy")
+  completedTasks       Task[]              @relation("TaskCompletedBy")
+  taskAssignmentsMade  TaskAssignee[]      @relation("TaskAssignedBy")
+  taskAssignmentsEnded TaskAssignee[]      @relation("TaskRemovedBy")
+  taskStatusChanges    TaskStatusHistory[]
+  taskUpdates          TaskUpdate[]
+  taskComments         TaskComment[]
+  taskSubmissions      TaskApproval[]      @relation("ApprovalSubmittedBy")
+  taskDecisions        TaskApproval[]      @relation("ApprovalDecidedBy")
+  uploadedAttachments  Attachment[]        @relation("AttachmentUploadedBy")
+  deletedAttachments   Attachment[]        @relation("AttachmentDeletedBy")
+
+  requestedTickets    Ticket[]                       @relation("TicketRequester")
+  resolvedTickets     Ticket[]                       @relation("TicketResolvedBy")
+  closedTickets       Ticket[]                       @relation("TicketClosedBy")
+  ticketAssignsMade   TicketAssignment[]             @relation("TicketAssignedBy")
+  ticketAssignsEnded  TicketAssignment[]             @relation("TicketAssignmentEndedBy")
+  ticketHistories     TicketHistory[]
+  ticketComments      TicketComment[]
+  ticketFilesUploaded TicketAttachment[]             @relation("TicketFileUploadedBy")
+  ticketFilesDeleted  TicketAttachment[]             @relation("TicketFileDeletedBy")
+  createdAssets       Asset[]
+  assetTransfers      AssetTransfer[]
+  assetStatusChanges  AssetStatusHistory[]
+  assetWorkCreated    AssetMaintenance[]             @relation("AssetWorkCreatedBy")
+  assetWorkClosed     AssetMaintenance[]             @relation("AssetWorkClosedBy")
+  labDevicesInstalled LabDevice[]                    @relation("LabDeviceInstalledBy")
+  labDevicesRemoved   LabDevice[]                    @relation("LabDeviceRemovedBy")
+  labInspections      LabInspection[]
+  labUsagesRecorded   LabUsage[]                     @relation("LabUsageRecordedBy")
+  labUsagesCancelled  LabUsage[]                     @relation("LabUsageCancelledBy")
+  ipAllocations       IpAddress[]                    @relation("IpAllocatedBy")
+  ipReleases          IpAddress[]                    @relation("IpReleasedBy")
+  reportedIncidents   InfrastructureIncident[]
+  incidentUpdates     InfrastructureIncidentUpdate[]
+  infraWorkCreated    InfrastructureMaintenance[]    @relation("InfraWorkCreatedBy")
+  infraWorkClosed     InfrastructureMaintenance[]    @relation("InfraWorkClosedBy")
+
+  @@index([status])
+  @@index([lockedUntil])
+  @@map("users")
+}
+
+model UserProfile {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  userId        String   @unique @map("user_id") @db.Uuid
+  displayName   String   @map("display_name") @db.VarChar(160)
+  firstName     String?  @map("first_name") @db.VarChar(120)
+  lastName      String?  @map("last_name") @db.VarChar(120)
+  phone         String?  @db.VarChar(32)
+  positionTitle String?  @map("position_title") @db.VarChar(160)
+  avatarUrl     String?  @map("avatar_url") @db.VarChar(500)
+  locale        String   @default("th-TH") @db.VarChar(16)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+/// External identities linked to a local user (Google OAuth in Phase 2).
+model AuthAccount {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  provider          String    @db.VarChar(32)
+  providerAccountId String    @map("provider_account_id") @db.VarChar(255)
+  email             String?   @db.VarChar(320)
+  emailVerified     Boolean   @default(false) @map("email_verified")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  lastLoginAt       DateTime? @map("last_login_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@unique([userId, provider])
+  @@index([email])
+  @@map("auth_accounts")
+}
+
+model Role {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(160)
+  description String?  @db.VarChar(500)
+  isSystem    Boolean  @default(false) @map("is_system")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  users         UserRole[]
+  permissions   RolePermission[]
+  approvalSteps ApprovalWorkflowStep[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  code        String   @unique @db.VarChar(128)
+  name        String   @db.VarChar(160)
+  description String?  @db.VarChar(500)
+  module      String   @db.VarChar(64)
+  action      String   @db.VarChar(64)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  roles RolePermission[]
+
+  @@index([module])
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String @map("role_id") @db.Uuid
+  permissionId String @map("permission_id") @db.Uuid
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+model UserRole {
+  userId       String    @map("user_id") @db.Uuid
+  roleId       String    @map("role_id") @db.Uuid
+  scope        DataScope @default(ALL)
+  assignedById String?   @map("assigned_by_id") @db.Uuid
+  assignedAt   DateTime  @default(now()) @map("assigned_at") @db.Timestamptz(3)
+
+  user       User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role       Role  @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  assignedBy User? @relation("UserRoleAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+  @@index([assignedById])
+  @@map("user_roles")
+}
+
+/// Authentication attempts for credentials and OAuth logins.
+model LoginHistory {
+  id                String   @id @default(uuid(7)) @db.Uuid
+  userId            String?  @map("user_id") @db.Uuid
+  usernameAttempted String?  @map("username_attempted") @db.VarChar(320)
+  provider          String   @default("credentials") @db.VarChar(32)
+  success           Boolean
+  failureReason     String?  @map("failure_reason") @db.VarChar(120)
+  ipAddress         String?  @map("ip_address") @db.VarChar(45)
+  userAgent         String?  @map("user_agent") @db.VarChar(512)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@index([success, createdAt])
+  @@map("login_history")
+}
+
+/// Immutable audit trail for security-relevant mutations.
+model AuditLog {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  actorUserId String?  @map("actor_user_id") @db.Uuid
+  action      String   @db.VarChar(100)
+  entityType  String   @map("entity_type") @db.VarChar(64)
+  entityId    String?  @map("entity_id") @db.VarChar(64)
+  changes     Json?    @db.JsonB
+  metadata    Json?    @db.JsonB
+  ipAddress   String?  @map("ip_address") @db.VarChar(45)
+  userAgent   String?  @map("user_agent") @db.VarChar(512)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  actor User? @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([actorUserId, createdAt])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model PasswordResetToken {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  /// SHA-256 hex digest of the single-use token; the raw token is never stored.
+  tokenHash   String    @unique @map("token_hash") @db.VarChar(64)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt      DateTime? @map("used_at") @db.Timestamptz(3)
+  requestedIp String?   @map("requested_ip") @db.VarChar(45)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+// ---------------------------------------------------------------------------
+// Phase 3 — Organization, personnel, fiscal years and central master data
+// ---------------------------------------------------------------------------
+
+/// Self-referencing organizational hierarchy (ฝ่าย → งาน → กลุ่มงาน).
+model Department {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  code        String   @unique @db.VarChar(32)
+  name        String   @db.VarChar(160)
+  shortName   String?  @map("short_name") @db.VarChar(64)
+  description String?  @db.VarChar(500)
+  parentId    String?  @map("parent_id") @db.Uuid
+  sortOrder   Int      @default(0) @map("sort_order")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  parent      Department?           @relation("DepartmentHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  children    Department[]          @relation("DepartmentHierarchy")
+  teams       Team[]
+  assignments PersonnelAssignment[]
+  workPlans   WorkPlan[]
+  projects    Project[]
+  tasks       Task[]
+
+  ticketCategories TicketCategory[]
+  tickets          Ticket[]
+  assets           Asset[]
+  assetsMovedFrom  AssetTransfer[]        @relation("TransferFromDepartment")
+  assetsMovedTo    AssetTransfer[]        @relation("TransferToDepartment")
+  laboratories     Laboratory[]
+  systems          InfrastructureSystem[]
+  subnets          IpSubnet[]
+
+  @@index([parentId])
+  @@index([isActive])
+  @@map("departments")
+}
+
+model Position {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  code        String   @unique @db.VarChar(32)
+  name        String   @db.VarChar(160)
+  level       Int      @default(0)
+  description String?  @db.VarChar(500)
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  assignments PersonnelAssignment[]
+
+  @@index([isActive])
+  @@map("positions")
+}
+
+model Team {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  departmentId String   @map("department_id") @db.Uuid
+  code         String   @unique @db.VarChar(32)
+  name         String   @db.VarChar(160)
+  description  String?  @db.VarChar(500)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  department Department   @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  members    TeamMember[]
+  tasks      Task[]
+
+  ticketCategories TicketCategory[]
+  tickets          Ticket[]
+
+  @@index([departmentId])
+  @@index([isActive])
+  @@map("teams")
+}
+
+/// Personnel record independent of a login account; may optionally be mapped to one user.
+model Personnel {
+  id           String          @id @default(uuid(7)) @db.Uuid
+  employeeCode String          @unique @map("employee_code") @db.VarChar(32)
+  userId       String?         @unique @map("user_id") @db.Uuid
+  firstName    String          @map("first_name") @db.VarChar(120)
+  lastName     String          @map("last_name") @db.VarChar(120)
+  displayName  String          @map("display_name") @db.VarChar(200)
+  email        String?         @unique @db.VarChar(320)
+  phone        String?         @db.VarChar(32)
+  status       PersonnelStatus @default(ACTIVE)
+  hiredAt      DateTime?       @map("hired_at") @db.Date
+  endedAt      DateTime?       @map("ended_at") @db.Date
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user            User?                 @relation("PersonnelUser", fields: [userId], references: [id], onDelete: SetNull)
+  assignments     PersonnelAssignment[]
+  teamMemberships TeamMember[]
+  managedProjects Project[]
+  taskAssignments TaskAssignee[]
+
+  ticketAssignments TicketAssignment[]
+  heldAssets        Asset[]
+  assetsHandedOver  AssetTransfer[]          @relation("TransferFromHolder")
+  assetsReceived    AssetTransfer[]          @relation("TransferToHolder")
+  caredLabs         Laboratory[]
+  ownedSystems      InfrastructureSystem[]
+  ownedIncidents    InfrastructureIncident[]
+
+  @@index([status])
+  @@index([displayName])
+  @@map("personnel")
+}
+
+/// Historical department/position assignment. The open row (end_date IS NULL)
+/// is the current assignment; old rows are kept forever.
+model PersonnelAssignment {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  personnelId  String    @map("personnel_id") @db.Uuid
+  departmentId String    @map("department_id") @db.Uuid
+  positionId   String?   @map("position_id") @db.Uuid
+  startDate    DateTime  @map("start_date") @db.Date
+  endDate      DateTime? @map("end_date") @db.Date
+  note         String?   @db.VarChar(500)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  personnel  Personnel  @relation(fields: [personnelId], references: [id], onDelete: Restrict)
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  position   Position?  @relation(fields: [positionId], references: [id], onDelete: Restrict)
+
+  @@index([personnelId, startDate])
+  @@index([departmentId])
+  @@index([positionId])
+  @@map("personnel_assignments")
+}
+
+/// Historical team membership. Open rows (end_date IS NULL) are current members.
+model TeamMember {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  teamId      String         @map("team_id") @db.Uuid
+  personnelId String         @map("personnel_id") @db.Uuid
+  role        TeamMemberRole @default(MEMBER)
+  startDate   DateTime       @map("start_date") @db.Date
+  endDate     DateTime?      @map("end_date") @db.Date
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  team      Team      @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  personnel Personnel @relation(fields: [personnelId], references: [id], onDelete: Restrict)
+
+  @@index([teamId, startDate])
+  @@index([personnelId, startDate])
+  @@map("team_members")
+}
+
+model FiscalYear {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  /// Buddhist Era year in which the fiscal year ends (1 Oct – 30 Sep).
+  year      Int      @unique
+  startDate DateTime @map("start_date") @db.Date
+  endDate   DateTime @map("end_date") @db.Date
+  isCurrent Boolean  @default(false) @map("is_current")
+  isClosed  Boolean  @default(false) @map("is_closed")
+  note      String?  @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workPlans WorkPlan[]
+
+  @@index([isCurrent])
+  @@map("fiscal_years")
+}
+
+model MasterDataCategory {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(160)
+  description String?  @db.VarChar(500)
+  isSystem    Boolean  @default(false) @map("is_system")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  items MasterDataItem[]
+
+  @@map("master_data_categories")
+}
+
+model MasterDataItem {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  categoryId String   @map("category_id") @db.Uuid
+  code       String   @db.VarChar(64)
+  label      String   @db.VarChar(200)
+  value      String?  @db.VarChar(500)
+  sortOrder  Int      @default(0) @map("sort_order")
+  isActive   Boolean  @default(true) @map("is_active")
+  metadata   Json?    @db.JsonB
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  category MasterDataCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, code])
+  @@index([categoryId, sortOrder])
+  @@map("master_data_items")
+}
+
+// ---------------------------------------------------------------------------
+// Phase 4 — Work management
+// ---------------------------------------------------------------------------
+
+enum WorkPlanStatus {
+  DRAFT
+  ACTIVE
+  CLOSED
+  CANCELLED
+
+  @@map("work_plan_status")
+}
+
+enum ProjectStatus {
+  PLANNING
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+
+  @@map("project_status")
+}
+
+enum TaskStatus {
+  DRAFT
+  PENDING
+  ASSIGNED
+  IN_PROGRESS
+  WAITING
+  SUBMITTED
+  REVIEWING
+  REVISION_REQUIRED
+  COMPLETED
+  CANCELLED
+
+  @@map("task_status")
+}
+
+enum TaskPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+
+  @@map("task_priority")
+}
+
+enum ApproverType {
+  SUPERVISOR
+  ROLE
+
+  @@map("approver_type")
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  RETURNED
+  CANCELLED
+
+  @@map("approval_status")
+}
+
+enum AttachmentKind {
+  EVIDENCE
+  GENERAL
+
+  @@map("attachment_kind")
+}
+
+model WorkPlan {
+  id           String         @id @default(uuid(7)) @db.Uuid
+  code         String         @unique @db.VarChar(32)
+  name         String         @db.VarChar(200)
+  description  String?        @db.VarChar(2000)
+  fiscalYearId String         @map("fiscal_year_id") @db.Uuid
+  departmentId String         @map("department_id") @db.Uuid
+  status       WorkPlanStatus @default(DRAFT)
+  createdById  String         @map("created_by_id") @db.Uuid
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  fiscalYear FiscalYear @relation(fields: [fiscalYearId], references: [id], onDelete: Restrict)
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  createdBy  User       @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  projects   Project[]
+
+  @@index([fiscalYearId])
+  @@index([departmentId])
+  @@index([status])
+  @@map("work_plans")
+}
+
+model Project {
+  id                 String        @id @default(uuid(7)) @db.Uuid
+  code               String        @unique @db.VarChar(32)
+  name               String        @db.VarChar(200)
+  description        String?       @db.VarChar(2000)
+  workPlanId         String?       @map("work_plan_id") @db.Uuid
+  departmentId       String        @map("department_id") @db.Uuid
+  managerPersonnelId String?       @map("manager_personnel_id") @db.Uuid
+  status             ProjectStatus @default(PLANNING)
+  startDate          DateTime?     @map("start_date") @db.Date
+  endDate            DateTime?     @map("end_date") @db.Date
+  createdById        String        @map("created_by_id") @db.Uuid
+  createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workPlan   WorkPlan?  @relation(fields: [workPlanId], references: [id], onDelete: Restrict)
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  manager    Personnel? @relation(fields: [managerPersonnelId], references: [id], onDelete: Restrict)
+  createdBy  User       @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  tasks      Task[]
+
+  @@index([workPlanId])
+  @@index([departmentId])
+  @@index([managerPersonnelId])
+  @@index([status])
+  @@map("projects")
+}
+
+/// Per fiscal year counter behind unique task numbers.
+model TaskNumberSequence {
+  fiscalYear Int @id @map("fiscal_year")
+  lastValue  Int @map("last_value")
+
+  @@map("task_number_sequences")
+}
+
+model ApprovalWorkflow {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  code        String   @unique @db.VarChar(32)
+  name        String   @db.VarChar(160)
+  description String?  @db.VarChar(500)
+  isActive    Boolean  @default(true) @map("is_active")
+  isDefault   Boolean  @default(false) @map("is_default")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  steps ApprovalWorkflowStep[]
+  tasks Task[]
+
+  @@map("approval_workflows")
+}
+
+model ApprovalWorkflowStep {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  workflowId   String       @map("workflow_id") @db.Uuid
+  stepOrder    Int          @map("step_order")
+  name         String       @db.VarChar(160)
+  approverType ApproverType @map("approver_type")
+  roleId       String?      @map("role_id") @db.Uuid
+
+  workflow ApprovalWorkflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  role     Role?            @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@unique([workflowId, stepOrder])
+  @@index([roleId])
+  @@map("approval_workflow_steps")
+}
+
+model Task {
+  id                 String       @id @default(uuid(7)) @db.Uuid
+  taskNo             String       @unique @map("task_no") @db.VarChar(32)
+  title              String       @db.VarChar(200)
+  description        String?      @db.VarChar(5000)
+  departmentId       String       @map("department_id") @db.Uuid
+  teamId             String?      @map("team_id") @db.Uuid
+  projectId          String?      @map("project_id") @db.Uuid
+  approvalWorkflowId String       @map("approval_workflow_id") @db.Uuid
+  priority           TaskPriority @default(NORMAL)
+  status             TaskStatus   @default(DRAFT)
+  progress           Int          @default(0)
+  startDate          DateTime?    @map("start_date") @db.Date
+  dueDate            DateTime?    @map("due_date") @db.Date
+  /// Evidence files required before the task may be submitted for review.
+  minEvidenceCount   Int          @default(0) @map("min_evidence_count")
+  /// Number of the latest submission; approval rows are grouped by it.
+  submissionRound    Int          @default(0) @map("submission_round")
+  createdById        String       @map("created_by_id") @db.Uuid
+  completedById      String?      @map("completed_by_id") @db.Uuid
+  completedAt        DateTime?    @map("completed_at") @db.Timestamptz(3)
+  cancelledAt        DateTime?    @map("cancelled_at") @db.Timestamptz(3)
+  createdAt          DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  department       Department       @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  team             Team?            @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  project          Project?         @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  approvalWorkflow ApprovalWorkflow @relation(fields: [approvalWorkflowId], references: [id], onDelete: Restrict)
+  createdBy        User             @relation("TaskCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  completedBy      User?            @relation("TaskCompletedBy", fields: [completedById], references: [id], onDelete: Restrict)
+
+  assignees     TaskAssignee[]
+  statusHistory TaskStatusHistory[]
+  updates       TaskUpdate[]
+  comments      TaskComment[]
+  approvals     TaskApproval[]
+  attachments   Attachment[]
+  dependencies  TaskDependency[]    @relation("TaskDependsOn")
+  dependents    TaskDependency[]    @relation("TaskRequiredBy")
+
+  @@index([status, dueDate])
+  @@index([departmentId])
+  @@index([teamId])
+  @@index([projectId])
+  @@index([createdById])
+  @@index([priority])
+  @@index([createdAt])
+  @@map("tasks")
+}
+
+/// Assignment history: the row with `removed_at IS NULL` is current.
+model TaskAssignee {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  taskId       String    @map("task_id") @db.Uuid
+  personnelId  String    @map("personnel_id") @db.Uuid
+  isPrimary    Boolean   @default(false) @map("is_primary")
+  assignedById String    @map("assigned_by_id") @db.Uuid
+  assignedAt   DateTime  @default(now()) @map("assigned_at") @db.Timestamptz(3)
+  removedById  String?   @map("removed_by_id") @db.Uuid
+  removedAt    DateTime? @map("removed_at") @db.Timestamptz(3)
+
+  task       Task      @relation(fields: [taskId], references: [id], onDelete: Restrict)
+  personnel  Personnel @relation(fields: [personnelId], references: [id], onDelete: Restrict)
+  assignedBy User      @relation("TaskAssignedBy", fields: [assignedById], references: [id], onDelete: Restrict)
+  removedBy  User?     @relation("TaskRemovedBy", fields: [removedById], references: [id], onDelete: Restrict)
+
+  @@index([taskId])
+  @@index([personnelId, removedAt])
+  @@map("task_assignees")
+}
+
+model TaskDependency {
+  taskId          String   @map("task_id") @db.Uuid
+  dependsOnTaskId String   @map("depends_on_task_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  task      Task @relation("TaskDependsOn", fields: [taskId], references: [id], onDelete: Restrict)
+  dependsOn Task @relation("TaskRequiredBy", fields: [dependsOnTaskId], references: [id], onDelete: Restrict)
+
+  @@id([taskId, dependsOnTaskId])
+  @@index([dependsOnTaskId])
+  @@map("task_dependencies")
+}
+
+/// Append-only (enforced by a database trigger).
+model TaskStatusHistory {
+  id         String      @id @default(uuid(7)) @db.Uuid
+  taskId     String      @map("task_id") @db.Uuid
+  fromStatus TaskStatus? @map("from_status")
+  toStatus   TaskStatus  @map("to_status")
+  actorId    String      @map("actor_id") @db.Uuid
+  note       String?     @db.VarChar(2000)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  task  Task @relation(fields: [taskId], references: [id], onDelete: Restrict)
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([taskId, createdAt])
+  @@index([createdAt])
+  @@map("task_status_history")
+}
+
+/// Progress reports. Append-only.
+model TaskUpdate {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  taskId         String   @map("task_id") @db.Uuid
+  authorId       String   @map("author_id") @db.Uuid
+  progressBefore Int      @map("progress_before")
+  progressAfter  Int      @map("progress_after")
+  note           String   @db.VarChar(2000)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  task   Task @relation(fields: [taskId], references: [id], onDelete: Restrict)
+  author User @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([taskId, createdAt])
+  @@map("task_updates")
+}
+
+/// Append-only.
+model TaskComment {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  taskId    String   @map("task_id") @db.Uuid
+  authorId  String   @map("author_id") @db.Uuid
+  body      String   @db.VarChar(2000)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  task   Task @relation(fields: [taskId], references: [id], onDelete: Restrict)
+  author User @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([taskId, createdAt])
+  @@map("task_comments")
+}
+
+/// One row per approval step of a submission round. Rows snapshot the workflow
+/// at submission time and become immutable once no longer PENDING.
+model TaskApproval {
+  id            String         @id @default(uuid(7)) @db.Uuid
+  taskId        String         @map("task_id") @db.Uuid
+  round         Int
+  stepOrder     Int            @map("step_order")
+  stepName      String         @map("step_name") @db.VarChar(160)
+  approverType  ApproverType   @map("approver_type")
+  roleCode      String?        @map("role_code") @db.VarChar(64)
+  status        ApprovalStatus @default(PENDING)
+  submittedById String         @map("submitted_by_id") @db.Uuid
+  submittedAt   DateTime       @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  decidedById   String?        @map("decided_by_id") @db.Uuid
+  decidedAt     DateTime?      @map("decided_at") @db.Timestamptz(3)
+  comment       String?        @db.VarChar(2000)
+
+  task        Task  @relation(fields: [taskId], references: [id], onDelete: Restrict)
+  submittedBy User  @relation("ApprovalSubmittedBy", fields: [submittedById], references: [id], onDelete: Restrict)
+  decidedBy   User? @relation("ApprovalDecidedBy", fields: [decidedById], references: [id], onDelete: Restrict)
+
+  @@unique([taskId, round, stepOrder])
+  @@index([status])
+  @@index([decidedById])
+  @@map("task_approvals")
+}
+
+/// Evidence and supporting files. The bytes live in private object storage.
+model Attachment {
+  id           String         @id @default(uuid(7)) @db.Uuid
+  taskId       String         @map("task_id") @db.Uuid
+  kind         AttachmentKind
+  originalName String         @map("original_name") @db.VarChar(255)
+  storageKey   String         @unique @map("storage_key") @db.VarChar(255)
+  mimeType     String         @map("mime_type") @db.VarChar(127)
+  sizeBytes    Int            @map("size_bytes")
+  sha256       String         @db.Char(64)
+  uploadedById String         @map("uploaded_by_id") @db.Uuid
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedById  String?        @map("deleted_by_id") @db.Uuid
+  deletedAt    DateTime?      @map("deleted_at") @db.Timestamptz(3)
+
+  task       Task  @relation(fields: [taskId], references: [id], onDelete: Restrict)
+  uploadedBy User  @relation("AttachmentUploadedBy", fields: [uploadedById], references: [id], onDelete: Restrict)
+  deletedBy  User? @relation("AttachmentDeletedBy", fields: [deletedById], references: [id], onDelete: Restrict)
+
+  @@index([taskId, kind])
+  @@map("attachments")
+}
+
+// ---------------------------------------------------------------------------
+// Phase 5 — IT service, assets, laboratories and infrastructure
+// ---------------------------------------------------------------------------
+
+/// Per prefix and fiscal year counter behind TKT-, AST- and INC- numbers.
+model DocumentNumberSequence {
+  prefix     String @db.VarChar(8)
+  fiscalYear Int    @map("fiscal_year")
+  lastValue  Int    @map("last_value")
+
+  @@id([prefix, fiscalYear])
+  @@map("document_number_sequences")
+}
+
+enum TicketPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+
+  @@map("ticket_priority")
+}
+
+enum TicketStatus {
+  NEW
+  ASSIGNED
+  IN_PROGRESS
+  WAITING
+  RESOLVED
+  CLOSED
+  CANCELLED
+
+  @@map("ticket_status")
+}
+
+enum TicketHistoryAction {
+  CREATED
+  STATUS
+  ASSIGNED
+  ESCALATED
+  RECLASSIFIED
+
+  @@map("ticket_history_action")
+}
+
+enum AssetStatus {
+  IN_STOCK
+  IN_USE
+  UNDER_MAINTENANCE
+  DAMAGED
+  LOST
+  RETIRED
+
+  @@map("asset_status")
+}
+
+enum MaintenanceType {
+  PREVENTIVE
+  CORRECTIVE
+  INSPECTION
+  UPGRADE
+
+  @@map("maintenance_type")
+}
+
+enum MaintenanceStatus {
+  OPEN
+  COMPLETED
+  CANCELLED
+
+  @@map("maintenance_status")
+}
+
+enum LabStatus {
+  ACTIVE
+  MAINTENANCE
+  CLOSED
+
+  @@map("lab_status")
+}
+
+enum InspectionResult {
+  PASS
+  ISSUES
+  FAIL
+
+  @@map("inspection_result")
+}
+
+enum SystemType {
+  SERVER
+  NETWORK_EQUIPMENT
+  WIFI_ACCESS_POINT
+  NETWORK_LINK
+  SERVICE
+
+  @@map("system_type")
+}
+
+enum SystemStatus {
+  OPERATIONAL
+  DEGRADED
+  DOWN
+  MAINTENANCE
+  RETIRED
+
+  @@map("system_status")
+}
+
+enum SeverityLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+
+  @@map("severity_level")
+}
+
+enum IncidentStatus {
+  OPEN
+  INVESTIGATING
+  RESOLVED
+  CLOSED
+  CANCELLED
+
+  @@map("incident_status")
+}
+
+enum IpStatus {
+  ASSIGNED
+  RESERVED
+
+  @@map("ip_status")
+}
+
+model TicketCategory {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  code         String   @unique @db.VarChar(32)
+  name         String   @db.VarChar(160)
+  description  String?  @db.VarChar(500)
+  /// Unit that receives tickets of this category.
+  departmentId String   @map("department_id") @db.Uuid
+  teamId       String?  @map("team_id") @db.Uuid
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  department Department  @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  team       Team?       @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  policies   SlaPolicy[]
+  tickets    Ticket[]
+
+  @@index([departmentId])
+  @@index([teamId])
+  @@map("ticket_categories")
+}
+
+/// A policy without a category is the default for its priority.
+model SlaPolicy {
+  id                String         @id @default(uuid(7)) @db.Uuid
+  name              String         @db.VarChar(160)
+  priority          TicketPriority
+  categoryId        String?        @map("category_id") @db.Uuid
+  responseMinutes   Int            @map("response_minutes")
+  resolutionMinutes Int            @map("resolution_minutes")
+  isActive          Boolean        @default(true) @map("is_active")
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  category TicketCategory? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  tickets  Ticket[]
+
+  @@index([categoryId])
+  @@map("sla_policies")
+}
+
+model Ticket {
+  id                        String         @id @default(uuid(7)) @db.Uuid
+  ticketNo                  String         @unique @map("ticket_no") @db.VarChar(32)
+  title                     String         @db.VarChar(200)
+  description               String         @db.VarChar(5000)
+  categoryId                String         @map("category_id") @db.Uuid
+  departmentId              String         @map("department_id") @db.Uuid
+  teamId                    String?        @map("team_id") @db.Uuid
+  assetId                   String?        @map("asset_id") @db.Uuid
+  priority                  TicketPriority @default(NORMAL)
+  status                    TicketStatus   @default(NEW)
+  requesterId               String         @map("requester_id") @db.Uuid
+  contactName               String?        @map("contact_name") @db.VarChar(200)
+  contactPhone              String?        @map("contact_phone") @db.VarChar(32)
+  location                  String?        @db.VarChar(200)
+  /// SLA deadlines are copied here so later policy edits never rewrite history.
+  slaPolicyId               String?        @map("sla_policy_id") @db.Uuid
+  responseDueAt             DateTime?      @map("response_due_at") @db.Timestamptz(3)
+  resolutionDueAt           DateTime?      @map("resolution_due_at") @db.Timestamptz(3)
+  firstRespondedAt          DateTime?      @map("first_responded_at") @db.Timestamptz(3)
+  waitingSince              DateTime?      @map("waiting_since") @db.Timestamptz(3)
+  resolution                String?        @db.VarChar(5000)
+  resolvedAt                DateTime?      @map("resolved_at") @db.Timestamptz(3)
+  resolvedById              String?        @map("resolved_by_id") @db.Uuid
+  closedAt                  DateTime?      @map("closed_at") @db.Timestamptz(3)
+  closedById                String?        @map("closed_by_id") @db.Uuid
+  closedWithoutConfirmation Boolean        @default(false) @map("closed_without_confirmation")
+  satisfactionRating        Int?           @map("satisfaction_rating")
+  satisfactionComment       String?        @map("satisfaction_comment") @db.VarChar(2000)
+  cancelledAt               DateTime?      @map("cancelled_at") @db.Timestamptz(3)
+  escalationLevel           Int            @default(0) @map("escalation_level")
+  reopenCount               Int            @default(0) @map("reopen_count")
+  createdAt                 DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                 DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  category   TicketCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  department Department     @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  team       Team?          @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  asset      Asset?         @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  slaPolicy  SlaPolicy?     @relation(fields: [slaPolicyId], references: [id], onDelete: Restrict)
+  requester  User           @relation("TicketRequester", fields: [requesterId], references: [id], onDelete: Restrict)
+  resolvedBy User?          @relation("TicketResolvedBy", fields: [resolvedById], references: [id], onDelete: Restrict)
+  closedBy   User?          @relation("TicketClosedBy", fields: [closedById], references: [id], onDelete: Restrict)
+
+  assignments TicketAssignment[]
+  histories   TicketHistory[]
+  comments    TicketComment[]
+  attachments TicketAttachment[]
+  maintenance AssetMaintenance[]
+  incidents   InfrastructureIncident[]
+
+  @@index([status, resolutionDueAt])
+  @@index([departmentId])
+  @@index([teamId])
+  @@index([requesterId])
+  @@index([categoryId])
+  @@index([assetId])
+  @@index([priority])
+  @@index([createdAt])
+  @@map("tickets")
+}
+
+/// Assignment history: the row with `ended_at IS NULL` is current.
+model TicketAssignment {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  ticketId     String    @map("ticket_id") @db.Uuid
+  personnelId  String    @map("personnel_id") @db.Uuid
+  assignedById String    @map("assigned_by_id") @db.Uuid
+  assignedAt   DateTime  @default(now()) @map("assigned_at") @db.Timestamptz(3)
+  note         String?   @db.VarChar(500)
+  endedById    String?   @map("ended_by_id") @db.Uuid
+  endedAt      DateTime? @map("ended_at") @db.Timestamptz(3)
+
+  ticket     Ticket    @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  personnel  Personnel @relation(fields: [personnelId], references: [id], onDelete: Restrict)
+  assignedBy User      @relation("TicketAssignedBy", fields: [assignedById], references: [id], onDelete: Restrict)
+  endedBy    User?     @relation("TicketAssignmentEndedBy", fields: [endedById], references: [id], onDelete: Restrict)
+
+  @@index([ticketId])
+  @@index([personnelId, endedAt])
+  @@map("ticket_assignments")
+}
+
+/// Append-only (enforced by a database trigger).
+model TicketHistory {
+  id         String              @id @default(uuid(7)) @db.Uuid
+  ticketId   String              @map("ticket_id") @db.Uuid
+  action     TicketHistoryAction
+  fromStatus TicketStatus?       @map("from_status")
+  toStatus   TicketStatus?       @map("to_status")
+  /// What changed, in words the requester may see.
+  detail     String?             @db.VarChar(500)
+  /// Free text; staff notes on assignment and escalation are hidden from requesters.
+  note       String?             @db.VarChar(5000)
+  actorId    String              @map("actor_id") @db.Uuid
+  createdAt  DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  actor  User   @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId, createdAt])
+  @@map("ticket_histories")
+}
+
+/// Append-only.
+model TicketComment {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  ticketId   String   @map("ticket_id") @db.Uuid
+  authorId   String   @map("author_id") @db.Uuid
+  body       String   @db.VarChar(2000)
+  isInternal Boolean  @default(false) @map("is_internal")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  author User   @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId, createdAt])
+  @@map("ticket_comments")
+}
+
+model TicketAttachment {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  ticketId     String    @map("ticket_id") @db.Uuid
+  originalName String    @map("original_name") @db.VarChar(255)
+  storageKey   String    @unique @map("storage_key") @db.VarChar(255)
+  mimeType     String    @map("mime_type") @db.VarChar(127)
+  sizeBytes    Int       @map("size_bytes")
+  sha256       String    @db.Char(64)
+  uploadedById String    @map("uploaded_by_id") @db.Uuid
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedById  String?   @map("deleted_by_id") @db.Uuid
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  ticket     Ticket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  uploadedBy User   @relation("TicketFileUploadedBy", fields: [uploadedById], references: [id], onDelete: Restrict)
+  deletedBy  User?  @relation("TicketFileDeletedBy", fields: [deletedById], references: [id], onDelete: Restrict)
+
+  @@index([ticketId])
+  @@map("ticket_attachments")
+}
+
+model AssetCategory {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  code        String   @unique @db.VarChar(32)
+  name        String   @db.VarChar(160)
+  description String?  @db.VarChar(500)
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  assets Asset[]
+
+  @@map("asset_categories")
+}
+
+model AssetLocation {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  code      String   @unique @db.VarChar(32)
+  name      String   @db.VarChar(160)
+  building  String?  @db.VarChar(160)
+  floor     String?  @db.VarChar(32)
+  room      String?  @db.VarChar(64)
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  assets        Asset[]
+  transfersFrom AssetTransfer[]        @relation("TransferFromLocation")
+  transfersTo   AssetTransfer[]        @relation("TransferToLocation")
+  laboratory    Laboratory?
+  systems       InfrastructureSystem[]
+
+  @@map("asset_locations")
+}
+
+model Asset {
+  id                String      @id @default(uuid(7)) @db.Uuid
+  /// System-issued, immutable identifier.
+  assetCode         String      @unique @map("asset_code") @db.VarChar(32)
+  name              String      @db.VarChar(200)
+  categoryId        String      @map("category_id") @db.Uuid
+  /// Government property number (หมายเลขครุภัณฑ์).
+  propertyNumber    String?     @unique @map("property_number") @db.VarChar(64)
+  manufacturer      String?     @db.VarChar(120)
+  model             String?     @db.VarChar(120)
+  serialNumber      String?     @map("serial_number") @db.VarChar(120)
+  specification     String?     @db.VarChar(1000)
+  status            AssetStatus @default(IN_STOCK)
+  /// Department, location and holder change only through a transfer.
+  departmentId      String      @map("department_id") @db.Uuid
+  locationId        String?     @map("location_id") @db.Uuid
+  holderPersonnelId String?     @map("holder_personnel_id") @db.Uuid
+  purchaseDate      DateTime?   @map("purchase_date") @db.Date
+  purchasePrice     Decimal?    @map("purchase_price") @db.Decimal(14, 2)
+  warrantyEndDate   DateTime?   @map("warranty_end_date") @db.Date
+  note              String?     @db.VarChar(2000)
+  createdById       String      @map("created_by_id") @db.Uuid
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  category   AssetCategory  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  department Department     @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  location   AssetLocation? @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  holder     Personnel?     @relation(fields: [holderPersonnelId], references: [id], onDelete: Restrict)
+  createdBy  User           @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  transfers     AssetTransfer[]
+  statusHistory AssetStatusHistory[]
+  maintenance   AssetMaintenance[]
+  tickets       Ticket[]
+  labDevices    LabDevice[]
+  system        InfrastructureSystem?
+
+  @@index([categoryId])
+  @@index([departmentId])
+  @@index([locationId])
+  @@index([holderPersonnelId])
+  @@index([status])
+  @@index([warrantyEndDate])
+  @@map("assets")
+}
+
+/// Custody history, including the registration entry. Append-only.
+model AssetTransfer {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  assetId          String   @map("asset_id") @db.Uuid
+  fromDepartmentId String?  @map("from_department_id") @db.Uuid
+  toDepartmentId   String   @map("to_department_id") @db.Uuid
+  fromLocationId   String?  @map("from_location_id") @db.Uuid
+  toLocationId     String?  @map("to_location_id") @db.Uuid
+  fromHolderId     String?  @map("from_holder_id") @db.Uuid
+  toHolderId       String?  @map("to_holder_id") @db.Uuid
+  reason           String   @db.VarChar(500)
+  transferredById  String   @map("transferred_by_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  asset          Asset          @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  fromDepartment Department?    @relation("TransferFromDepartment", fields: [fromDepartmentId], references: [id], onDelete: Restrict)
+  toDepartment   Department     @relation("TransferToDepartment", fields: [toDepartmentId], references: [id], onDelete: Restrict)
+  fromLocation   AssetLocation? @relation("TransferFromLocation", fields: [fromLocationId], references: [id], onDelete: Restrict)
+  toLocation     AssetLocation? @relation("TransferToLocation", fields: [toLocationId], references: [id], onDelete: Restrict)
+  fromHolder     Personnel?     @relation("TransferFromHolder", fields: [fromHolderId], references: [id], onDelete: Restrict)
+  toHolder       Personnel?     @relation("TransferToHolder", fields: [toHolderId], references: [id], onDelete: Restrict)
+  transferredBy  User           @relation(fields: [transferredById], references: [id], onDelete: Restrict)
+
+  @@index([assetId, createdAt])
+  @@map("asset_transfers")
+}
+
+/// Append-only.
+model AssetStatusHistory {
+  id         String       @id @default(uuid(7)) @db.Uuid
+  assetId    String       @map("asset_id") @db.Uuid
+  fromStatus AssetStatus? @map("from_status")
+  toStatus   AssetStatus  @map("to_status")
+  reason     String       @db.VarChar(500)
+  actorId    String       @map("actor_id") @db.Uuid
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  actor User  @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([assetId, createdAt])
+  @@map("asset_status_history")
+}
+
+/// Immutable once no longer OPEN.
+model AssetMaintenance {
+  id           String            @id @default(uuid(7)) @db.Uuid
+  assetId      String            @map("asset_id") @db.Uuid
+  ticketId     String?           @map("ticket_id") @db.Uuid
+  type         MaintenanceType
+  status       MaintenanceStatus @default(OPEN)
+  title        String            @db.VarChar(200)
+  description  String?           @db.VarChar(2000)
+  vendor       String?           @db.VarChar(200)
+  cost         Decimal?          @db.Decimal(14, 2)
+  startedOn    DateTime          @map("started_on") @db.Date
+  completedOn  DateTime?         @map("completed_on") @db.Date
+  result       String?           @db.VarChar(2000)
+  outOfService Boolean           @default(false) @map("out_of_service")
+  statusBefore AssetStatus?      @map("status_before")
+  createdById  String            @map("created_by_id") @db.Uuid
+  closedById   String?           @map("closed_by_id") @db.Uuid
+  closedAt     DateTime?         @map("closed_at") @db.Timestamptz(3)
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  asset     Asset   @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  ticket    Ticket? @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  createdBy User    @relation("AssetWorkCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  closedBy  User?   @relation("AssetWorkClosedBy", fields: [closedById], references: [id], onDelete: Restrict)
+
+  @@index([assetId, startedOn])
+  @@index([ticketId])
+  @@index([status])
+  @@map("asset_maintenance")
+}
+
+/// Building, floor and room come from the linked asset location.
+model Laboratory {
+  id                   String    @id @default(uuid(7)) @db.Uuid
+  code                 String    @unique @db.VarChar(32)
+  name                 String    @db.VarChar(160)
+  departmentId         String    @map("department_id") @db.Uuid
+  locationId           String    @unique @map("location_id") @db.Uuid
+  caretakerPersonnelId String?   @map("caretaker_personnel_id") @db.Uuid
+  capacity             Int
+  description          String?   @db.VarChar(2000)
+  status               LabStatus @default(ACTIVE)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  department  Department      @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  location    AssetLocation   @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  caretaker   Personnel?      @relation(fields: [caretakerPersonnelId], references: [id], onDelete: Restrict)
+  devices     LabDevice[]
+  inspections LabInspection[]
+  usages      LabUsage[]
+
+  @@index([departmentId])
+  @@index([caretakerPersonnelId])
+  @@index([status])
+  @@map("laboratories")
+}
+
+/// Computers and devices in a room: always registered assets.
+model LabDevice {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  laboratoryId  String    @map("laboratory_id") @db.Uuid
+  assetId       String    @map("asset_id") @db.Uuid
+  position      String    @db.VarChar(32)
+  installedById String    @map("installed_by_id") @db.Uuid
+  installedAt   DateTime  @default(now()) @map("installed_at") @db.Timestamptz(3)
+  removedById   String?   @map("removed_by_id") @db.Uuid
+  removedAt     DateTime? @map("removed_at") @db.Timestamptz(3)
+  removeReason  String?   @map("remove_reason") @db.VarChar(500)
+
+  laboratory  Laboratory @relation(fields: [laboratoryId], references: [id], onDelete: Restrict)
+  asset       Asset      @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  installedBy User       @relation("LabDeviceInstalledBy", fields: [installedById], references: [id], onDelete: Restrict)
+  removedBy   User?      @relation("LabDeviceRemovedBy", fields: [removedById], references: [id], onDelete: Restrict)
+
+  @@index([laboratoryId, removedAt])
+  @@index([assetId])
+  @@map("lab_devices")
+}
+
+/// Append-only.
+model LabInspection {
+  id               String           @id @default(uuid(7)) @db.Uuid
+  laboratoryId     String           @map("laboratory_id") @db.Uuid
+  inspectedOn      DateTime         @map("inspected_on") @db.Date
+  result           InspectionResult
+  computersTotal   Int              @map("computers_total")
+  computersWorking Int              @map("computers_working")
+  notes            String?          @db.VarChar(2000)
+  inspectorId      String           @map("inspector_id") @db.Uuid
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  laboratory Laboratory @relation(fields: [laboratoryId], references: [id], onDelete: Restrict)
+  inspector  User       @relation(fields: [inspectorId], references: [id], onDelete: Restrict)
+
+  @@index([laboratoryId, inspectedOn])
+  @@map("lab_inspections")
+}
+
+model LabUsage {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  laboratoryId  String    @map("laboratory_id") @db.Uuid
+  startsAt      DateTime  @map("starts_at") @db.Timestamptz(3)
+  endsAt        DateTime  @map("ends_at") @db.Timestamptz(3)
+  purpose       String    @db.VarChar(300)
+  userGroup     String?   @map("user_group") @db.VarChar(200)
+  attendeeCount Int       @map("attendee_count")
+  recordedById  String    @map("recorded_by_id") @db.Uuid
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  cancelledById String?   @map("cancelled_by_id") @db.Uuid
+  cancelledAt   DateTime? @map("cancelled_at") @db.Timestamptz(3)
+
+  laboratory  Laboratory @relation(fields: [laboratoryId], references: [id], onDelete: Restrict)
+  recordedBy  User       @relation("LabUsageRecordedBy", fields: [recordedById], references: [id], onDelete: Restrict)
+  cancelledBy User?      @relation("LabUsageCancelledBy", fields: [cancelledById], references: [id], onDelete: Restrict)
+
+  @@index([laboratoryId, startsAt])
+  @@map("lab_usages")
+}
+
+/// One registry for servers, network equipment, Wi-Fi, links and services.
+model InfrastructureSystem {
+  id               String        @id @default(uuid(7)) @db.Uuid
+  code             String        @unique @db.VarChar(32)
+  name             String        @db.VarChar(200)
+  type             SystemType
+  status           SystemStatus  @default(OPERATIONAL)
+  criticality      SeverityLevel @default(MEDIUM)
+  departmentId     String        @map("department_id") @db.Uuid
+  locationId       String?       @map("location_id") @db.Uuid
+  assetId          String?       @unique @map("asset_id") @db.Uuid
+  ownerPersonnelId String?       @map("owner_personnel_id") @db.Uuid
+  /// For a service: the system it runs on.
+  hostSystemId     String?       @map("host_system_id") @db.Uuid
+  hostname         String?       @db.VarChar(253)
+  operatingSystem  String?       @map("operating_system") @db.VarChar(120)
+  manufacturer     String?       @db.VarChar(120)
+  model            String?       @db.VarChar(120)
+  serviceUrl       String?       @map("service_url") @db.VarChar(500)
+  ssid             String?       @db.VarChar(32)
+  description      String?       @db.VarChar(2000)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  department  Department                  @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  location    AssetLocation?              @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  asset       Asset?                      @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  owner       Personnel?                  @relation(fields: [ownerPersonnelId], references: [id], onDelete: Restrict)
+  host        InfrastructureSystem?       @relation("SystemHost", fields: [hostSystemId], references: [id], onDelete: Restrict)
+  hosted      InfrastructureSystem[]      @relation("SystemHost")
+  addresses   IpAddress[]
+  incidents   InfrastructureIncident[]
+  maintenance InfrastructureMaintenance[]
+
+  @@index([departmentId])
+  @@index([type, status])
+  @@index([ownerPersonnelId])
+  @@index([hostSystemId])
+  @@map("infrastructure_systems")
+}
+
+model IpSubnet {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  code         String   @unique @db.VarChar(32)
+  name         String   @db.VarChar(160)
+  /// Network address in CIDR notation; overlap is rejected by the database.
+  cidr         String   @unique @db.VarChar(49)
+  gateway      String?  @db.Inet
+  vlanId       Int?     @map("vlan_id")
+  departmentId String   @map("department_id") @db.Uuid
+  description  String?  @db.VarChar(500)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  department Department  @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  addresses  IpAddress[]
+
+  @@index([departmentId])
+  @@map("ip_subnets")
+}
+
+/// Allocation history: the row with `released_at IS NULL` is in use.
+model IpAddress {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  subnetId      String    @map("subnet_id") @db.Uuid
+  address       String    @db.Inet
+  status        IpStatus  @default(ASSIGNED)
+  systemId      String?   @map("system_id") @db.Uuid
+  hostname      String?   @db.VarChar(253)
+  description   String?   @db.VarChar(500)
+  allocatedById String    @map("allocated_by_id") @db.Uuid
+  allocatedAt   DateTime  @default(now()) @map("allocated_at") @db.Timestamptz(3)
+  releasedById  String?   @map("released_by_id") @db.Uuid
+  releasedAt    DateTime? @map("released_at") @db.Timestamptz(3)
+
+  subnet      IpSubnet              @relation(fields: [subnetId], references: [id], onDelete: Restrict)
+  system      InfrastructureSystem? @relation(fields: [systemId], references: [id], onDelete: Restrict)
+  allocatedBy User                  @relation("IpAllocatedBy", fields: [allocatedById], references: [id], onDelete: Restrict)
+  releasedBy  User?                 @relation("IpReleasedBy", fields: [releasedById], references: [id], onDelete: Restrict)
+
+  @@index([subnetId, releasedAt])
+  @@index([systemId])
+  @@map("ip_addresses")
+}
+
+model InfrastructureIncident {
+  id               String         @id @default(uuid(7)) @db.Uuid
+  incidentNo       String         @unique @map("incident_no") @db.VarChar(32)
+  systemId         String         @map("system_id") @db.Uuid
+  ticketId         String?        @map("ticket_id") @db.Uuid
+  title            String         @db.VarChar(200)
+  description      String         @db.VarChar(5000)
+  severity         SeverityLevel
+  status           IncidentStatus @default(OPEN)
+  impact           String?        @db.VarChar(2000)
+  occurredAt       DateTime       @map("occurred_at") @db.Timestamptz(3)
+  resolvedAt       DateTime?      @map("resolved_at") @db.Timestamptz(3)
+  resolution       String?        @db.VarChar(5000)
+  rootCause        String?        @map("root_cause") @db.VarChar(5000)
+  closedAt         DateTime?      @map("closed_at") @db.Timestamptz(3)
+  ownerPersonnelId String?        @map("owner_personnel_id") @db.Uuid
+  reportedById     String         @map("reported_by_id") @db.Uuid
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  system      InfrastructureSystem           @relation(fields: [systemId], references: [id], onDelete: Restrict)
+  ticket      Ticket?                        @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  owner       Personnel?                     @relation(fields: [ownerPersonnelId], references: [id], onDelete: Restrict)
+  reportedBy  User                           @relation(fields: [reportedById], references: [id], onDelete: Restrict)
+  updates     InfrastructureIncidentUpdate[]
+  maintenance InfrastructureMaintenance[]
+
+  @@index([systemId, occurredAt])
+  @@index([status, severity])
+  @@index([ticketId])
+  @@map("infrastructure_incidents")
+}
+
+/// Incident timeline. Append-only.
+model InfrastructureIncidentUpdate {
+  id         String          @id @default(uuid(7)) @db.Uuid
+  incidentId String          @map("incident_id") @db.Uuid
+  fromStatus IncidentStatus? @map("from_status")
+  toStatus   IncidentStatus  @map("to_status")
+  note       String          @db.VarChar(5000)
+  authorId   String          @map("author_id") @db.Uuid
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  incident InfrastructureIncident @relation(fields: [incidentId], references: [id], onDelete: Restrict)
+  author   User                   @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([incidentId, createdAt])
+  @@map("infrastructure_incident_updates")
+}
+
+/// Immutable once no longer OPEN.
+model InfrastructureMaintenance {
+  id          String            @id @default(uuid(7)) @db.Uuid
+  systemId    String            @map("system_id") @db.Uuid
+  incidentId  String?           @map("incident_id") @db.Uuid
+  type        MaintenanceType
+  status      MaintenanceStatus @default(OPEN)
+  title       String            @db.VarChar(200)
+  description String?           @db.VarChar(2000)
+  vendor      String?           @db.VarChar(200)
+  cost        Decimal?          @db.Decimal(14, 2)
+  startedOn   DateTime          @map("started_on") @db.Date
+  completedOn DateTime?         @map("completed_on") @db.Date
+  result      String?           @db.VarChar(2000)
+  createdById String            @map("created_by_id") @db.Uuid
+  closedById  String?           @map("closed_by_id") @db.Uuid
+  closedAt    DateTime?         @map("closed_at") @db.Timestamptz(3)
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  system    InfrastructureSystem    @relation(fields: [systemId], references: [id], onDelete: Restrict)
+  incident  InfrastructureIncident? @relation(fields: [incidentId], references: [id], onDelete: Restrict)
+  createdBy User                    @relation("InfraWorkCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  closedBy  User?                   @relation("InfraWorkClosedBy", fields: [closedById], references: [id], onDelete: Restrict)
+
+  @@index([systemId, startedOn])
+  @@index([incidentId])
+  @@index([status])
+  @@map("infrastructure_maintenance")
+}

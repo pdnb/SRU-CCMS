@@ -1,0 +1,212 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Alert, Button, Col, Descriptions, Progress, Row, Space, Tag } from "antd";
+import { ActionForm } from "@/components/common/ActionForm";
+import { PageHeader } from "@/components/common/PageHeader";
+import { SectionCard } from "@/components/common/SectionCard";
+import { formatThaiDate } from "@/lib/datetime/format";
+import { loadOrNotFound } from "@/lib/http/load-or-not-found";
+import { can } from "@/modules/work-management/access";
+import {
+  setProjectStatusAction,
+  updateProjectAction,
+} from "@/modules/work-management/actions/planning-actions";
+import { ActivityTimeline } from "@/modules/work-management/components/detail/TaskRecords";
+import { toDateInput, withCurrent } from "@/components/common/fields";
+import {
+  ProjectFields,
+  StatusChangeButtons,
+} from "@/modules/work-management/components/planning-fields";
+import { toPlanningOptions } from "@/modules/work-management/components/planning-options";
+import { toTaskTableRows } from "@/modules/work-management/components/table-rows";
+import { TaskTable } from "@/modules/work-management/components/work-tables";
+import styles from "@/components/common/records.module.css";
+import { listPlanningFormOptions } from "@/modules/work-management/form-options-service";
+import { PROJECT_STATUS_LABELS } from "@/modules/work-management/labels";
+import { requireWorkPage } from "@/modules/work-management/page-access";
+import {
+  OPEN_PROJECT_STATUSES,
+  PROJECT_TRANSITIONS,
+} from "@/modules/work-management/planning-rules";
+import { getProjectDetail } from "@/modules/work-management/project-service";
+import { listWorkPlanOptions } from "@/modules/work-management/work-plan-service";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { title: "รายละเอียดโครงการ" };
+
+const date = (value: Date | null) => (value ? formatThaiDate(value) : "—");
+
+export default async function ProjectDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { context } = await requireWorkPage("work.projects.read", "/work/projects");
+  const { id } = await params;
+  const { project, rollup, tasks, activity, canManage } = await loadOrNotFound(id, () =>
+    getProjectDetail(id, context),
+  );
+  const open = OPEN_PROJECT_STATUSES.includes(project.status);
+  const editing =
+    canManage && open
+      ? await Promise.all([
+          listPlanningFormOptions(context, "work.projects.manage"),
+          listWorkPlanOptions(context),
+        ])
+      : null;
+  const options = editing ? toPlanningOptions(editing[0]) : null;
+
+  return (
+    <>
+      <PageHeader
+        title={project.name}
+        description={`${project.code} · ${project.department.name}`}
+        extra={
+          <Space wrap>
+            <Tag>{PROJECT_STATUS_LABELS[project.status]}</Tag>
+            {open && can(context, "work.tasks.create") ? (
+              <Link href={`/work/tasks/new?projectId=${project.id}`}>
+                <Button type="primary">เพิ่มงานในโครงการ</Button>
+              </Link>
+            ) : null}
+            <Link href="/work/projects">
+              <Button>กลับรายการโครงการ</Button>
+            </Link>
+          </Space>
+        }
+      />
+
+      {(await searchParams).created === "1" ? (
+        <Alert
+          type="success"
+          showIcon
+          message="สร้างโครงการเรียบร้อยแล้ว"
+          style={{ marginBottom: 16 }}
+        />
+      ) : null}
+
+      <Row gutter={[16, 16]}>
+        <Col xs={24} xl={15}>
+          <SectionCard title="ข้อมูลโครงการ">
+            <div className={styles.stack}>
+              <Progress percent={rollup.progress} />
+              <div className={styles.preWrap}>{project.description || "ไม่มีรายละเอียด"}</div>
+              <Descriptions
+                column={{ xs: 1, md: 2 }}
+                size="small"
+                items={[
+                  {
+                    key: "plan",
+                    label: "แผนงาน",
+                    children: project.workPlan ? (
+                      <Link href={`/work/plans/${project.workPlan.id}`}>
+                        {project.workPlan.code} {project.workPlan.name}
+                      </Link>
+                    ) : (
+                      "—"
+                    ),
+                  },
+                  {
+                    key: "manager",
+                    label: "ผู้จัดการโครงการ",
+                    children: project.manager?.displayName ?? "—",
+                  },
+                  { key: "start", label: "วันเริ่มต้น", children: date(project.startDate) },
+                  { key: "end", label: "วันสิ้นสุด", children: date(project.endDate) },
+                  {
+                    key: "tasks",
+                    label: "งานที่เสร็จ",
+                    children: `${rollup.completed} จาก ${rollup.total}`,
+                  },
+                ]}
+              />
+              {options && editing ? (
+                <details className={styles.disclosure}>
+                  <summary>แก้ไขโครงการ</summary>
+                  <ActionForm
+                    action={updateProjectAction}
+                    fields={{ projectId: project.id }}
+                    submitLabel="บันทึกการแก้ไข"
+                    className={styles.form}
+                  >
+                    <ProjectFields
+                      departments={withCurrent(options.departments, {
+                        value: project.departmentId,
+                        label: project.department.name,
+                      })}
+                      plans={withCurrent(
+                        editing[1].map((row) => ({
+                          value: row.id,
+                          label: `${row.code} ${row.name}`,
+                        })),
+                        project.workPlan
+                          ? { value: project.workPlan.id, label: project.workPlan.name }
+                          : null,
+                      )}
+                      managers={withCurrent(
+                        options.managers,
+                        project.managerPersonnelId && project.manager
+                          ? {
+                              value: project.managerPersonnelId,
+                              label: project.manager.displayName,
+                            }
+                          : null,
+                      )}
+                      values={{
+                        code: project.code,
+                        name: project.name,
+                        description: project.description ?? "",
+                        departmentId: project.departmentId,
+                        workPlanId: project.workPlanId ?? "",
+                        managerPersonnelId: project.managerPersonnelId ?? "",
+                        startDate: toDateInput(project.startDate),
+                        endDate: toDateInput(project.endDate),
+                      }}
+                    />
+                  </ActionForm>
+                </details>
+              ) : null}
+            </div>
+          </SectionCard>
+        </Col>
+
+        <Col xs={24} xl={9}>
+          <div className={styles.stack}>
+            {canManage ? (
+              <SectionCard title="การดำเนินการ">
+                <StatusChangeButtons
+                  action={setProjectStatusAction}
+                  idField="projectId"
+                  id={project.id}
+                  transitions={PROJECT_TRANSITIONS[project.status]}
+                  labels={PROJECT_STATUS_LABELS}
+                />
+              </SectionCard>
+            ) : null}
+            <SectionCard title="ประวัติการเปลี่ยนแปลง">
+              <ActivityTimeline
+                entries={activity.map((entry) => ({
+                  id: entry.id,
+                  color: "blue",
+                  title: entry.label,
+                  note: null,
+                  actorName: entry.actorName,
+                  at: entry.at,
+                }))}
+              />
+            </SectionCard>
+          </div>
+        </Col>
+      </Row>
+
+      <div style={{ marginTop: 16 }}>
+        <SectionCard title={`งานในโครงการที่คุณมีสิทธิ์ดู (${tasks.length})`}>
+          <TaskTable rows={toTaskTableRows(tasks)} emptyText="ยังไม่มีงานในโครงการ" />
+        </SectionCard>
+      </div>
+    </>
+  );
+}
