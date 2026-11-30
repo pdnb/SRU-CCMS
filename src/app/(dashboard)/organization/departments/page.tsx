@@ -50,7 +50,7 @@ export default async function DepartmentsPage({ searchParams }: DepartmentsPageP
       />
 
       {params.deleted === "1" ? (
-        <Alert type="success" showIcon message="ลบหน่วยงานเรียบร้อยแล้ว" style={{ marginBottom: 16 }} />
+        <Alert type="success" showIcon title="ลบหน่วยงานเรียบร้อยแล้ว" style={{ marginBottom: 16 }} />
       ) : null}
 
       <SectionCard title={`หน่วยงานทั้งหมด (${result.total})`}>

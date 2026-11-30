@@ -42,7 +42,7 @@ export default async function ApprovalWorkflowDetailPage({
         <Alert
           type="success"
           showIcon
-          message="สร้างขั้นตอนอนุมัติเรียบร้อยแล้ว"
+          title="สร้างขั้นตอนอนุมัติเรียบร้อยแล้ว"
           style={{ marginBottom: 16 }}
         />
       ) : null}

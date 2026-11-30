@@ -67,7 +67,7 @@ export default async function TeamDetailPage({ params, searchParams }: TeamDetai
       />
 
       {search.created === "1" ? (
-        <Alert type="success" showIcon message="สร้างทีมงานเรียบร้อยแล้ว" style={{ marginBottom: 16 }} />
+        <Alert type="success" showIcon title="สร้างทีมงานเรียบร้อยแล้ว" style={{ marginBottom: 16 }} />
       ) : null}
 
       <Row gutter={[16, 16]}>

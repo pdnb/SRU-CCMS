@@ -38,7 +38,7 @@ export default async function NewTicketPage() {
           <Alert
             type="warning"
             showIcon
-            message="ยังแจ้งเรื่องไม่ได้"
+            title="ยังแจ้งเรื่องไม่ได้"
             description="ผู้ดูแลระบบยังไม่ได้ตั้งค่าหมวดหมู่เรื่องแจ้งบริการ"
           />
         ) : (

@@ -73,7 +73,7 @@ export default async function WorkloadRecordPage({
         <Alert
           type="success"
           showIcon
-          message="บันทึกร่างแล้ว แนบหลักฐานและส่งตรวจเมื่อพร้อม"
+          title="บันทึกร่างแล้ว แนบหลักฐานและส่งตรวจเมื่อพร้อม"
           style={{ marginBottom: 16 }}
         />
       ) : null}
@@ -81,7 +81,7 @@ export default async function WorkloadRecordPage({
         <Alert
           type="warning"
           showIcon
-          message={`ส่งกลับแก้ไขโดย ${returned.decidedByName}`}
+          title={`ส่งกลับแก้ไขโดย ${returned.decidedByName}`}
           description={returned.comment}
           style={{ marginBottom: 16 }}
         />

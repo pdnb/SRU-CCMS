@@ -50,7 +50,7 @@ export default async function KpiTargetsPage({
     return (
       <>
         <PageHeader title="ตัวชี้วัด (KPI)" />
-        <Alert type="info" showIcon message="ยังไม่ได้ตั้งค่าปีงบประมาณ" />
+        <Alert type="info" showIcon title="ยังไม่ได้ตั้งค่าปีงบประมาณ" />
       </>
     );
   }

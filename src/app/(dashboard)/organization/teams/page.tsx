@@ -51,7 +51,7 @@ export default async function TeamsPage({ searchParams }: TeamsPageProps) {
       />
 
       {params.deleted === "1" ? (
-        <Alert type="success" showIcon message="ลบทีมงานเรียบร้อยแล้ว" style={{ marginBottom: 16 }} />
+        <Alert type="success" showIcon title="ลบทีมงานเรียบร้อยแล้ว" style={{ marginBottom: 16 }} />
       ) : null}
 
       <SectionCard title={`ทีมงานทั้งหมด (${result.total})`}>

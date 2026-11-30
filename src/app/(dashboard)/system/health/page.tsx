@@ -27,19 +27,19 @@ export default async function SystemHealthPage() {
         extra={<RefreshButton />}
       />
 
-      <Space direction="vertical" size={16} style={{ display: "flex" }}>
+      <Space orientation="vertical" size={16} style={{ display: "flex" }}>
         {isHealthy ? (
           <Alert
             type="success"
             showIcon
-            message="ระบบทำงานปกติ"
+            title="ระบบทำงานปกติ"
             description="การเชื่อมต่อฐานข้อมูลและ Redis พร้อมใช้งาน"
           />
         ) : (
           <Alert
             type="warning"
             showIcon
-            message="ระบบทำงานบางส่วน"
+            title="ระบบทำงานบางส่วน"
             description="มีบริการอย่างน้อยหนึ่งรายการที่ไม่พร้อมใช้งาน กรุณาตรวจสอบรายละเอียดด้านล่างและบันทึกในระบบ Monitoring"
           />
         )}

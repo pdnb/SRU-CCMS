@@ -47,7 +47,7 @@ export default async function NewSchedulePage() {
       />
       <SectionCard>
         {targets.length === 0 ? (
-          <Alert type="info" showIcon message="ไม่มีทรัพย์สินหรือระบบในขอบเขตของคุณ" />
+          <Alert type="info" showIcon title="ไม่มีทรัพย์สินหรือระบบในขอบเขตของคุณ" />
         ) : (
           <ActionForm action={createScheduleAction} submitLabel="สร้างแผน" className={styles.form}>
             <TextField id="pm-title" name="title" label="ชื่อแผน" required maxLength={200} />

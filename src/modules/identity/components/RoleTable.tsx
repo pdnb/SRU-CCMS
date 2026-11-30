@@ -20,7 +20,7 @@ const columns: ColumnsType<RoleTableRow> = [
     dataIndex: "name",
     key: "name",
     render: (_value, row) => (
-      <Space direction="vertical" size={0}>
+      <Space orientation="vertical" size={0}>
         <Link href={`/system/roles/${row.id}`}>
           <Typography.Text strong>{row.name}</Typography.Text>
         </Link>

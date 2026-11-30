@@ -53,7 +53,7 @@ export default async function DashboardPage() {
       <Row gutter={[16, 16]}>
         <Col xs={24} sm={12} xl={6}>
           <SectionCard title="ฐานข้อมูล PostgreSQL">
-            <Space direction="vertical" size={2}>
+            <Space orientation="vertical" size={2}>
               <StatusTag status={health.checks.database.status} />
               <Text type="secondary">ตรวจสอบเมื่อ {health.checks.database.latencyMs} ms</Text>
             </Space>
@@ -61,7 +61,7 @@ export default async function DashboardPage() {
         </Col>
         <Col xs={24} sm={12} xl={6}>
           <SectionCard title="Redis">
-            <Space direction="vertical" size={2}>
+            <Space orientation="vertical" size={2}>
               <StatusTag status={health.checks.redis.status} />
               <Text type="secondary">ตรวจสอบเมื่อ {health.checks.redis.latencyMs} ms</Text>
             </Space>
@@ -76,7 +76,7 @@ export default async function DashboardPage() {
         </Col>
         <Col xs={24} sm={12} xl={6}>
           <SectionCard title="เวอร์ชันระบบ">
-            <Space direction="vertical" size={2}>
+            <Space orientation="vertical" size={2}>
               <Text strong>v{appConfig.version}</Text>
               <Text type="secondary">{appConfig.name}</Text>
             </Space>

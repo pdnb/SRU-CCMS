@@ -46,7 +46,7 @@ export default async function NewWorkloadRecordPage() {
       />
       <SectionCard>
         {blocked ? (
-          <Alert type="info" showIcon message={blocked} />
+          <Alert type="info" showIcon title={blocked} />
         ) : (
           <ActionForm action={createRecordAction} submitLabel="บันทึกร่าง" className={styles.form}>
             <RecordFields

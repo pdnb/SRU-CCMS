@@ -78,7 +78,7 @@ export default async function DepartmentDetailPage({
         <Alert
           type="success"
           showIcon
-          message="สร้างหน่วยงานเรียบร้อยแล้ว"
+          title="สร้างหน่วยงานเรียบร้อยแล้ว"
           style={{ marginBottom: 16 }}
         />
       ) : null}

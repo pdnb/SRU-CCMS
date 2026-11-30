@@ -64,7 +64,7 @@ export default async function PositionDetailPage({
         <Alert
           type="success"
           showIcon
-          message="สร้างตำแหน่งเรียบร้อยแล้ว"
+          title="สร้างตำแหน่งเรียบร้อยแล้ว"
           style={{ marginBottom: 16 }}
         />
       ) : null}

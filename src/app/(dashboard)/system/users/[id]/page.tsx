@@ -85,7 +85,7 @@ export default async function UserDetailPage({ params, searchParams }: UserDetai
         <Alert
           type="success"
           showIcon
-          message="สร้างผู้ใช้เรียบร้อยแล้ว"
+          title="สร้างผู้ใช้เรียบร้อยแล้ว"
           description="กรุณาส่งรหัสผ่านชั่วคราวให้ผู้ใช้ผ่านช่องทางที่ปลอดภัย ผู้ใช้จะต้องเปลี่ยนรหัสผ่านเมื่อเข้าสู่ระบบครั้งแรก"
           style={{ marginBottom: 16 }}
         />

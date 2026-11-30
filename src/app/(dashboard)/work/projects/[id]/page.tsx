@@ -86,7 +86,7 @@ export default async function ProjectDetailPage({
         <Alert
           type="success"
           showIcon
-          message="สร้างโครงการเรียบร้อยแล้ว"
+          title="สร้างโครงการเรียบร้อยแล้ว"
           style={{ marginBottom: 16 }}
         />
       ) : null}

@@ -114,7 +114,7 @@ export function UserCreateForm({ roles }: { roles: RoleOption[] }) {
           <span className={styles.label}>
             บทบาท <span style={{ color: "#ff4d4f" }}>*</span>
           </span>
-          <Space direction="vertical" size={4}>
+          <Space orientation="vertical" size={4}>
             {roles.map((role) => (
               <Checkbox
                 key={role.id}

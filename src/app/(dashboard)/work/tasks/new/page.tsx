@@ -71,7 +71,7 @@ export default async function NewTaskPage({
           <Alert
             type="warning"
             showIcon
-            message="ยังสร้างงานไม่ได้"
+            title="ยังสร้างงานไม่ได้"
             description="ต้องมีหน่วยงานหรือทีมในขอบเขตของคุณ และมีขั้นตอนอนุมัติที่เปิดใช้งาน"
           />
         )}

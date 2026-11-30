@@ -86,7 +86,7 @@ export function TaskActionsPanel({ detail }: { detail: TaskDetail }) {
     sections.push(
       <div key="submit" className={styles.form}>
         {missing > 0 ? (
-          <Alert type="warning" showIcon message={`ต้องแนบหลักฐานเพิ่มอีก ${missing} ไฟล์`} />
+          <Alert type="warning" showIcon title={`ต้องแนบหลักฐานเพิ่มอีก ${missing} ไฟล์`} />
         ) : null}
         <ActionForm
           action={submitTaskAction}

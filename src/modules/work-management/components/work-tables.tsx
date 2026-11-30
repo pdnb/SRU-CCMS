@@ -69,7 +69,7 @@ const taskColumns: ColumnsType<TaskTableRow> = [
     key: "due",
     width: 130,
     render: (_value, row) => (
-      <Space direction="vertical" size={2}>
+      <Space orientation="vertical" size={2}>
         <span>{row.dueLabel ?? "—"}</span>
         {row.overdue ? <OverdueTag /> : null}
       </Space>

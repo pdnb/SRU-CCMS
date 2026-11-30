@@ -73,7 +73,7 @@ export default async function ReportPage({
     return (
       <>
         <PageHeader title={REPORTS[key].title} />
-        <Alert type="info" showIcon message="ยังไม่ได้ตั้งค่าปีงบประมาณ" />
+        <Alert type="info" showIcon title="ยังไม่ได้ตั้งค่าปีงบประมาณ" />
       </>
     );
   }
@@ -163,7 +163,7 @@ export default async function ReportPage({
               แสดงรายงาน
             </Button>
           </form>
-          {error ? <Alert type="error" showIcon message={error} /> : null}
+          {error ? <Alert type="error" showIcon title={error} /> : null}
         </SectionCard>
 
         {table && page && filters ? (
@@ -188,7 +188,7 @@ export default async function ReportPage({
                 <Alert
                   type="warning"
                   showIcon
-                  message={`รายงานมี ${table.rows.length} แถว เกินขีดจำกัดการดาวน์โหลด ${MAX_EXPORT_ROWS} แถว กรุณากรองข้อมูลเพิ่ม`}
+                  title={`รายงานมี ${table.rows.length} แถว เกินขีดจำกัดการดาวน์โหลด ${MAX_EXPORT_ROWS} แถว กรุณากรองข้อมูลเพิ่ม`}
                 />
               ) : (
                 <span className={styles.hint}>ไฟล์ที่ดาวน์โหลดมีทุกแถวตามตัวกรองและลำดับข้างต้น</span>

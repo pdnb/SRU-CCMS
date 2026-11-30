@@ -108,7 +108,7 @@ export default async function FiscalYearsPage() {
           type="info"
           showIcon
           style={{ marginTop: 16 }}
-          message="คุณมีสิทธิ์อ่านข้อมูลปีงบประมาณเท่านั้น"
+          title="คุณมีสิทธิ์อ่านข้อมูลปีงบประมาณเท่านั้น"
         />
       ) : null}
     </>

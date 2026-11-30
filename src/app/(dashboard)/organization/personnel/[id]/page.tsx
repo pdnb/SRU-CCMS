@@ -112,7 +112,7 @@ export default async function PersonnelDetailPage({
         <Alert
           type="success"
           showIcon
-          message="สร้างข้อมูลบุคลากรเรียบร้อยแล้ว"
+          title="สร้างข้อมูลบุคลากรเรียบร้อยแล้ว"
           style={{ marginBottom: 16 }}
         />
       ) : null}

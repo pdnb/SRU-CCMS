@@ -95,7 +95,7 @@ export default async function BudgetPlanDetailPage({
         <Alert
           type="success"
           showIcon
-          message="สร้างแผนงบประมาณเรียบร้อยแล้ว"
+          title="สร้างแผนงบประมาณเรียบร้อยแล้ว"
           style={{ marginBottom: 16 }}
         />
       ) : null}
@@ -103,7 +103,7 @@ export default async function BudgetPlanDetailPage({
         <Alert
           type="info"
           showIcon
-          message="ปีงบประมาณของแผนนี้ปิดแล้ว ดูข้อมูลได้อย่างเดียว"
+          title="ปีงบประมาณของแผนนี้ปิดแล้ว ดูข้อมูลได้อย่างเดียว"
           style={{ marginBottom: 16 }}
         />
       ) : null}

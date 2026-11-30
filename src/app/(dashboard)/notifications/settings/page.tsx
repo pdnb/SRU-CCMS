@@ -35,9 +35,9 @@ export default async function NotificationPreferencesPage() {
         extra={<Link href="/notifications">กลับการแจ้งเตือน</Link>}
       />
       <SectionCard>
-        {available ? null : <Alert type="info" showIcon message="ขณะนี้ระบบยังไม่เปิดส่งอีเมลแจ้งเตือน" />}
+        {available ? null : <Alert type="info" showIcon title="ขณะนี้ระบบยังไม่เปิดส่งอีเมลแจ้งเตือน" />}
         {access.email ? null : (
-          <Alert type="warning" showIcon message="บัญชีของคุณยังไม่มีอีเมล จึงจะไม่ได้รับอีเมล" />
+          <Alert type="warning" showIcon title="บัญชีของคุณยังไม่มีอีเมล จึงจะไม่ได้รับอีเมล" />
         )}
         <ActionForm action={saveEmailPreferencesAction} submitLabel="บันทึก" className={styles.form}>
           {NOTIFICATION_CATEGORIES.map((category) => (

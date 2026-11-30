@@ -55,7 +55,7 @@ export default async function RoleDetailPage({ params, searchParams }: RoleDetai
       />
 
       {search.created === "1" ? (
-        <Alert type="success" showIcon message="สร้างบทบาทเรียบร้อยแล้ว" style={{ marginBottom: 16 }} />
+        <Alert type="success" showIcon title="สร้างบทบาทเรียบร้อยแล้ว" style={{ marginBottom: 16 }} />
       ) : null}
 
       <Row gutter={[16, 16]}>

@@ -94,7 +94,7 @@ const positionColumns: ColumnsType<PositionTableRow> = [
     dataIndex: "name",
     key: "name",
     render: (_value, row) => (
-      <Space direction="vertical" size={0}>
+      <Space orientation="vertical" size={0}>
         <Link href={`/organization/positions/${row.id}`}>
           <Typography.Text strong>{row.name}</Typography.Text>
         </Link>
@@ -156,7 +156,7 @@ const teamColumns: ColumnsType<TeamTableRow> = [
     dataIndex: "name",
     key: "name",
     render: (_value, row) => (
-      <Space direction="vertical" size={0}>
+      <Space orientation="vertical" size={0}>
         <Link href={`/organization/teams/${row.id}`}>
           <Typography.Text strong>{row.name}</Typography.Text>
         </Link>
@@ -231,7 +231,7 @@ const personnelColumns: ColumnsType<PersonnelTableRow> = [
     dataIndex: "displayName",
     key: "displayName",
     render: (_value, row) => (
-      <Space direction="vertical" size={0}>
+      <Space orientation="vertical" size={0}>
         <Link href={`/organization/personnel/${row.id}`}>
           <Typography.Text strong>{row.displayName}</Typography.Text>
         </Link>
@@ -246,7 +246,7 @@ const personnelColumns: ColumnsType<PersonnelTableRow> = [
     title: "หน่วยงาน / ตำแหน่ง",
     key: "assignment",
     render: (_value, row) => (
-      <Space direction="vertical" size={0}>
+      <Space orientation="vertical" size={0}>
         <span>{row.departmentName ?? "—"}</span>
         <Typography.Text type="secondary" style={{ fontSize: 12 }}>
           {row.positionName ?? "ไม่ระบุตำแหน่ง"}

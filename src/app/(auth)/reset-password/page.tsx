@@ -27,7 +27,7 @@ export default async function ResetPasswordPage({ searchParams }: ResetPasswordP
         <Alert
           type="error"
           showIcon
-          message="ลิงก์ตั้งรหัสผ่านไม่ถูกต้องหรือไม่สมบูรณ์"
+          title="ลิงก์ตั้งรหัสผ่านไม่ถูกต้องหรือไม่สมบูรณ์"
           description="กรุณาขอลิงก์ใหม่จากผู้ดูแลระบบ หรือใช้หน้าลืมรหัสผ่าน"
           style={{ marginBottom: 16 }}
         />
