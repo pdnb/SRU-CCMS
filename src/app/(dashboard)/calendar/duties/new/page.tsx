@@ -32,7 +32,7 @@ export default async function NewDutyPage() {
       />
       <SectionCard>
         {people.length === 0 ? (
-          <Alert type="info" showIcon message="ไม่มีบุคลากรในขอบเขตการจัดเวรของคุณ" />
+          <Alert type="info" showIcon title="ไม่มีบุคลากรในขอบเขตการจัดเวรของคุณ" />
         ) : (
           <ActionForm
             action={createDutyAction}

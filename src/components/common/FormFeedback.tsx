@@ -11,7 +11,7 @@ export function FormFeedback({ state }: { state: ActionState }) {
   return (
     <Alert
       type={state.status === "success" ? "success" : "error"}
-      message={state.message}
+      title={state.message}
       showIcon
       style={{ marginBottom: 16 }}
     />
@@ -28,7 +28,7 @@ export function DevResetLink({ state }: { state: ActionState }) {
       type="info"
       showIcon
       style={{ marginTop: 16 }}
-      message="ลิงก์สำหรับพัฒนา/ทดสอบ (แสดงเฉพาะ non-production)"
+      title="ลิงก์สำหรับพัฒนา/ทดสอบ (แสดงเฉพาะ non-production)"
       description={
         <a href={state.resetUrl} target="_blank" rel="noreferrer">
           {state.resetUrl}

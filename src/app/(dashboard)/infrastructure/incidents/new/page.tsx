@@ -52,7 +52,7 @@ export default async function NewIncidentPage({
           <Alert
             type="warning"
             showIcon
-            message="ไม่มีระบบในขอบเขตของคุณ"
+            title="ไม่มีระบบในขอบเขตของคุณ"
             description="ต้องขึ้นทะเบียนระบบก่อน หรือคุณต้องเป็นผู้รับผิดชอบระบบนั้น"
           />
         ) : (

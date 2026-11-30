@@ -64,7 +64,7 @@ export default async function NewProjectPage({
             />
           </ActionForm>
         ) : (
-          <Alert type="warning" showIcon message="ไม่มีหน่วยงานในขอบเขตของคุณ" />
+          <Alert type="warning" showIcon title="ไม่มีหน่วยงานในขอบเขตของคุณ" />
         )}
       </SectionCard>
     </>

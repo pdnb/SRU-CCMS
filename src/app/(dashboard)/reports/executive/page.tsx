@@ -58,7 +58,7 @@ export default async function ExecutiveDashboardPage({
     return (
       <>
         <PageHeader title="แดชบอร์ดผู้บริหาร" />
-        <Alert type="info" showIcon message="ยังไม่ได้ตั้งค่าปีงบประมาณ" />
+        <Alert type="info" showIcon title="ยังไม่ได้ตั้งค่าปีงบประมาณ" />
       </>
     );
   }
@@ -108,7 +108,7 @@ export default async function ExecutiveDashboardPage({
               {formatThaiDateTime(data.generatedAt)}
             </span>
           ) : null}
-          {error ? <Alert type="error" showIcon message={error} /> : null}
+          {error ? <Alert type="error" showIcon title={error} /> : null}
         </SectionCard>
 
         {data ? (

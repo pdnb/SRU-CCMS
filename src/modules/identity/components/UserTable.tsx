@@ -21,7 +21,7 @@ const columns: ColumnsType<UserTableRow> = [
     dataIndex: "displayName",
     key: "displayName",
     render: (_value, row) => (
-      <Space direction="vertical" size={0}>
+      <Space orientation="vertical" size={0}>
         <Link href={`/system/users/${row.id}`}>
           <Typography.Text strong>{row.displayName}</Typography.Text>
         </Link>

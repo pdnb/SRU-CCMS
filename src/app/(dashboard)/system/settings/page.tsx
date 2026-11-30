@@ -40,7 +40,7 @@ export default async function SystemSettingsPage() {
           <Alert
             type="warning"
             showIcon
-            message="ยังไม่ได้ตั้งค่า SMTP (SMTP_HOST) ระบบจึงไม่ส่งอีเมล การแจ้งเตือนในระบบทำงานตามปกติ"
+            title="ยังไม่ได้ตั้งค่า SMTP (SMTP_HOST) ระบบจึงไม่ส่งอีเมล การแจ้งเตือนในระบบทำงานตามปกติ"
           />
         )}
         <ActionForm
@@ -82,13 +82,13 @@ export default async function SystemSettingsPage() {
           <Alert
             type="success"
             showIcon
-            message={`Worker ทำงานอยู่ (ล่าสุด ${formatThaiDateTime(heartbeat)})`}
+            title={`Worker ทำงานอยู่ (ล่าสุด ${formatThaiDateTime(heartbeat)})`}
           />
         ) : (
           <Alert
             type="error"
             showIcon
-            message="ไม่พบสัญญาณจาก Worker: อีเมลและการเตือนตามกำหนดจะรอจนกว่า Worker จะทำงาน"
+            title="ไม่พบสัญญาณจาก Worker: อีเมลและการเตือนตามกำหนดจะรอจนกว่า Worker จะทำงาน"
           />
         )}
         <p className={styles.meta}>

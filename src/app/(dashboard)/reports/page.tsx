@@ -26,7 +26,7 @@ export default async function ReportCataloguePage() {
         description="ทุกรายงานกรองตามปีงบประมาณ และแสดงเฉพาะข้อมูลที่คุณมีสิทธิ์เห็น"
       />
       {available.length === 0 ? (
-        <Alert type="info" showIcon message="ยังไม่มีรายงานที่คุณมีสิทธิ์ดู" />
+        <Alert type="info" showIcon title="ยังไม่มีรายงานที่คุณมีสิทธิ์ดู" />
       ) : (
         <Row gutter={[16, 16]}>
           {available.map((key) => (

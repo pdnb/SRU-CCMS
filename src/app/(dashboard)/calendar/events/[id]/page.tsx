@@ -43,7 +43,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
       />
       <div className={styles.stack}>
         {event.status === "CANCELLED" ? (
-          <Alert type="warning" showIcon message={`ยกเลิกแล้ว: ${event.cancelReason}`} />
+          <Alert type="warning" showIcon title={`ยกเลิกแล้ว: ${event.cancelReason}`} />
         ) : null}
         <SectionCard title="รายละเอียด">
           <Descriptions

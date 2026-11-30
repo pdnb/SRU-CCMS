@@ -53,7 +53,7 @@ export default async function NewWorkPlanPage() {
           <Alert
             type="warning"
             showIcon
-            message="ยังสร้างแผนงานไม่ได้"
+            title="ยังสร้างแผนงานไม่ได้"
             description="ต้องมีปีงบประมาณที่ยังเปิดอยู่ และหน่วยงานในขอบเขตของคุณ"
           />
         )}

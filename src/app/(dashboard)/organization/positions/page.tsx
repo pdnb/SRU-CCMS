@@ -46,7 +46,7 @@ export default async function PositionsPage({ searchParams }: PositionsPageProps
       />
 
       {params.deleted === "1" ? (
-        <Alert type="success" showIcon message="ลบตำแหน่งเรียบร้อยแล้ว" style={{ marginBottom: 16 }} />
+        <Alert type="success" showIcon title="ลบตำแหน่งเรียบร้อยแล้ว" style={{ marginBottom: 16 }} />
       ) : null}
 
       <SectionCard title={`ตำแหน่งทั้งหมด (${result.total})`}>

@@ -125,7 +125,7 @@ export default async function TicketDetailPage({
         <Alert
           type="success"
           showIcon
-          message={`รับเรื่องแล้ว เลขที่ ${ticket.ticketNo}`}
+          title={`รับเรื่องแล้ว เลขที่ ${ticket.ticketNo}`}
           style={{ marginBottom: 16 }}
         />
       ) : null}

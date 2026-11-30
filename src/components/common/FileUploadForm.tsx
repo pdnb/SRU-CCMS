@@ -64,7 +64,7 @@ export function FileUploadForm({
 
   return (
     <form onSubmit={submit} className={styles.form}>
-      {feedback ? <Alert type={feedback.type} showIcon message={feedback.message} /> : null}
+      {feedback ? <Alert type={feedback.type} showIcon title={feedback.message} /> : null}
       {kinds ? (
         <div className={styles.field}>
           <label htmlFor={`${id}-kind`} className={styles.label}>

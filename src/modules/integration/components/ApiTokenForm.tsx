@@ -20,7 +20,7 @@ export function ApiTokenForm({ owners }: { owners: Array<{ value: string; label:
         <Alert
           type="warning"
           showIcon
-          message="คัดลอกโทเค็นตอนนี้ ระบบจะไม่แสดงอีก"
+          title="คัดลอกโทเค็นตอนนี้ ระบบจะไม่แสดงอีก"
           description={
             <Typography.Text code copyable data-testid="api-token-secret">
               {state.secret}

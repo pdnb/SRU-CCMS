@@ -100,7 +100,7 @@ export default async function TaskDetailPage({
       />
 
       {(await searchParams).created === "1" ? (
-        <Alert type="success" showIcon message="สร้างงานเรียบร้อยแล้ว" style={{ marginBottom: 16 }} />
+        <Alert type="success" showIcon title="สร้างงานเรียบร้อยแล้ว" style={{ marginBottom: 16 }} />
       ) : null}
 
       <Row gutter={[16, 16]}>

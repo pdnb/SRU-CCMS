@@ -67,7 +67,7 @@ export default async function WorkPlanDetailPage({
         <Alert
           type="success"
           showIcon
-          message="สร้างแผนงานเรียบร้อยแล้ว"
+          title="สร้างแผนงานเรียบร้อยแล้ว"
           style={{ marginBottom: 16 }}
         />
       ) : null}

@@ -37,7 +37,7 @@ export function LoginForm({
       </header>
 
       {notice ? (
-        <Alert type={noticeType} showIcon message={notice} style={{ marginBottom: 16 }} />
+        <Alert type={noticeType} showIcon title={notice} style={{ marginBottom: 16 }} />
       ) : null}
 
       <FormFeedback state={state} />

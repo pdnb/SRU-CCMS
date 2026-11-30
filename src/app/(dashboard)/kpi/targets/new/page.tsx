@@ -48,7 +48,7 @@ export default async function NewKpiTargetPage() {
       />
       <SectionCard>
         {blocked ? (
-          <Alert type="info" showIcon message={blocked} />
+          <Alert type="info" showIcon title={blocked} />
         ) : (
           <ActionForm
             action={createTargetAction}

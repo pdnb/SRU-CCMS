@@ -39,7 +39,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
         <Alert
           type="warning"
           showIcon
-          message="กรุณาเปลี่ยนรหัสผ่านก่อนใช้งานระบบ"
+          title="กรุณาเปลี่ยนรหัสผ่านก่อนใช้งานระบบ"
           description="บัญชีนี้ถูกสร้างหรือตั้งรหัสผ่านชั่วคราวโดยผู้ดูแลระบบ ท่านต้องตั้งรหัสผ่านใหม่ของตนเอง"
           style={{ marginBottom: 16 }}
         />

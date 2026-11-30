@@ -47,7 +47,7 @@ export default async function NewAssetPage() {
           <Alert
             type="warning"
             showIcon
-            message="ยังขึ้นทะเบียนไม่ได้"
+            title="ยังขึ้นทะเบียนไม่ได้"
             description="ต้องมีหมวดหมู่ทรัพย์สินที่เปิดใช้งาน และหน่วยงานในขอบเขตของคุณ"
           />
         ) : (
