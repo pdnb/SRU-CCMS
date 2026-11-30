@@ -4,6 +4,7 @@ import type { TicketHistoryAction, TicketStatus } from "@/generated/prisma/enums
 import type { ActorContext } from "@/modules/identity/user-service";
 import { canViewTicket, type TicketAccessShape } from "@/modules/helpdesk/access";
 import { canTransitionTicket } from "@/modules/helpdesk/ticket-lifecycle";
+import { notifyTicketStatus } from "@/modules/notification/events/ticket-events";
 import { auditRecord, transaction, type Tx } from "@/modules/service-shared/records";
 import type { WorkContext } from "@/modules/work-management/access";
 import { conflict, missing } from "@/modules/work-management/errors";
@@ -95,5 +96,6 @@ export async function changeTicketStatus(
     createdAt: options.now,
   });
   await auditTicket(tx, actor, "helpdesk.ticket.status_changed", ticket.id, { from, to });
+  await notifyTicketStatus(tx, ticket.id, from, to, actor.actorUserId);
   ticket.status = to;
 }

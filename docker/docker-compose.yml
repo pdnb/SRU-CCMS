@@ -59,6 +59,37 @@ services:
       redis:
         condition: service_healthy
 
+  mailpit:
+    # Local SMTP sink with a web inbox at http://localhost:8025.
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: worker
+    environment:
+      NODE_ENV: production
+      APP_URL: http://localhost:3000
+      LOG_LEVEL: info
+      DATABASE_URL: postgresql://sru_ccms:sru_ccms@db:5432/sru_ccms?schema=public
+      REDIS_URL: redis://redis:6379
+      # Must equal the web application's value: it unseals queued reset links.
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      MAIL_FROM: SRU-CCMS <no-reply@localhost>
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    profiles: ["tools"]
+    restart: unless-stopped
+
   migrate:
     build:
       context: ..

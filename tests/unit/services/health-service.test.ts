@@ -14,7 +14,7 @@ describe("getHealthReport", () => {
     expect(report.checks.database.status).toBe("ok");
     expect(report.checks.redis.status).toBe("ok");
     expect(report.meta.timezone).toBe("Asia/Bangkok");
-    expect(report.meta.version).toBe("0.6.0");
+    expect(report.meta.version).toBe("0.8.0");
     expect(Number.isNaN(Date.parse(report.meta.timestamp))).toBe(false);
   });
 

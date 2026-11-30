@@ -12,6 +12,48 @@
   box-sizing: border-box;
 }
 
+/*
+ * Ant Design's preset tags put the 6th or 7th shade of a color on its lightest
+ * one, below 4.5:1. These use a darker shade of the same palette.
+ */
+body .ant-tag.ant-tag-filled.ant-tag-green:not(.ant-tag-disabled),
+body .ant-tag.ant-tag-filled.ant-tag-success:not(.ant-tag-disabled) {
+  color: #237804;
+}
+
+body .ant-tag.ant-tag-filled.ant-tag-gold:not(.ant-tag-disabled),
+body .ant-tag.ant-tag-filled.ant-tag-warning:not(.ant-tag-disabled) {
+  color: #874d00;
+}
+
+body .ant-tag.ant-tag-filled.ant-tag-orange:not(.ant-tag-disabled) {
+  color: #ad4e00;
+}
+
+body .ant-tag.ant-tag-filled.ant-tag-volcano:not(.ant-tag-disabled) {
+  color: #ad2102;
+}
+
+body .ant-tag.ant-tag-filled.ant-tag-red:not(.ant-tag-disabled),
+body .ant-tag.ant-tag-filled.ant-tag-error:not(.ant-tag-disabled) {
+  color: #a8071a;
+}
+
+body .ant-tag.ant-tag-filled.ant-tag-blue:not(.ant-tag-disabled),
+body .ant-tag.ant-tag-filled.ant-tag-processing:not(.ant-tag-disabled) {
+  color: #003eb3;
+}
+
+body .ant-tag.ant-tag-filled.ant-tag-cyan:not(.ant-tag-disabled) {
+  color: #006d75;
+}
+
+/* The "no data" text of an empty table is information, not a disabled control. */
+body .ant-table-wrapper .ant-table-tbody > tr.ant-table-placeholder,
+body .ant-table-wrapper .ant-table-tbody > tr.ant-table-placeholder .ant-empty-description {
+  color: var(--app-muted);
+}
+
 html,
 body {
   margin: 0;
@@ -43,6 +85,6 @@ p {
 }
 
 :focus-visible {
-  outline: 2px solid #1677ff;
+  outline: 2px solid #0958d9;
   outline-offset: 2px;
 }

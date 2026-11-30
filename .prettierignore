@@ -8,3 +8,5 @@ pnpm-lock.yaml
 src/generated
 prisma/migrations
 *.md
+.e2e-output
+test-results

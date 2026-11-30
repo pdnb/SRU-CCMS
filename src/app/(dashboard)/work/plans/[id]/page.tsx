@@ -77,7 +77,7 @@ export default async function WorkPlanDetailPage({
           <div className={styles.stack}>
             <SectionCard title="ข้อมูลแผนงาน">
               <div className={styles.stack}>
-                <Progress percent={rollup.progress} />
+                <Progress percent={rollup.progress} aria-label="ความคืบหน้ารวม" />
                 <div className={styles.preWrap}>{plan.description || "ไม่มีรายละเอียด"}</div>
                 <Descriptions
                   column={{ xs: 1, md: 2 }}
@@ -143,7 +143,11 @@ export default async function WorkPlanDetailPage({
                         </Link>
                         <Tag>{PROJECT_STATUS_LABELS[project.status]}</Tag>
                       </div>
-                      <Progress percent={project.progress} size="small" />
+                      <Progress
+                        percent={project.progress}
+                        size="small"
+                        aria-label={`ความคืบหน้าของ ${project.name}`}
+                      />
                     </li>
                   ))}
                 </ul>

@@ -1,7 +1,8 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import type Redis from "ioredis";
 import { logger } from "@/lib/logger";
-import { getRedis } from "@/lib/redis/client";
+import { ensureRedisReady, getRedis } from "@/lib/redis/client";
 
 export interface RateLimitResult {
   allowed: boolean;
@@ -34,9 +35,8 @@ export async function consumeRateLimit(
   try {
     const redis = store ?? getRedis();
 
-    if ("status" in redis && (redis.status === "wait" || redis.status === "end")) {
-      await (redis as unknown as { connect: () => Promise<void> }).connect();
-    }
+    // A plain store (tests) has no connection to wait for.
+    if ("status" in redis) await ensureRedisReady(redis as unknown as Redis);
 
     const count = await redis.incr(key);
 

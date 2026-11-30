@@ -23,7 +23,7 @@ export function BudgetStats({ summary }: { summary: BudgetSummary }) {
       <Col xs={12} md={8} xl={6}>
         <Card size="small">
           <div>เบิกจ่ายเทียบวงเงิน</div>
-          <Progress percent={summary.spentPercent} />
+          <Progress percent={summary.spentPercent} aria-label="ร้อยละการเบิกจ่าย" />
         </Card>
       </Col>
     </Row>

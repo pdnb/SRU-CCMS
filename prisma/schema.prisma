@@ -136,10 +136,23 @@ model User {
   createdBudgetPlans     BudgetPlan[]
   budgetTransactions     BudgetTransaction[]
   recordedProjectResults ProjectResult[]
-  workloadSubmissions    WorkloadApproval[]  @relation("WorkloadSubmittedBy")
-  workloadDecisions      WorkloadApproval[]  @relation("WorkloadDecidedBy")
-  workloadFilesUploaded  WorkloadEvidence[]  @relation("WorkloadFileUploadedBy")
-  workloadFilesDeleted   WorkloadEvidence[]  @relation("WorkloadFileDeletedBy")
+  workloadSubmissions    WorkloadApproval[]          @relation("WorkloadSubmittedBy")
+  workloadDecisions      WorkloadApproval[]          @relation("WorkloadDecidedBy")
+  workloadFilesUploaded  WorkloadEvidence[]          @relation("WorkloadFileUploadedBy")
+  workloadFilesDeleted   WorkloadEvidence[]          @relation("WorkloadFileDeletedBy")
+  calendarEvents         CalendarEvent[]
+  dutiesScheduled        DutySchedule[]
+  maintenanceSchedules   MaintenanceSchedule[]
+  maintenanceRecords     MaintenanceScheduleRecord[]
+  kpiTargetsCreated      KpiTarget[]
+  kpiResultsRecorded     KpiReport[]                 @relation("KpiRecordedBy")
+  kpiResultsConfirmed    KpiReport[]                 @relation("KpiConfirmedBy")
+
+  notifications           Notification[]
+  notificationPreferences NotificationPreference[]
+  apiTokens               ApiToken[]               @relation("ApiTokenOwner")
+  apiTokensCreated        ApiToken[]               @relation("ApiTokenCreatedBy")
+  apiTokensRevoked        ApiToken[]               @relation("ApiTokenRevokedBy")
 
   @@index([status])
   @@index([lockedUntil])
@@ -338,6 +351,9 @@ model Department {
   subnets          IpSubnet[]
   budgetPlans      BudgetPlan[]
   workloadRecords  WorkloadRecord[]
+  calendarEvents   CalendarEvent[]
+  duties           DutySchedule[]
+  kpiTargets       KpiTarget[]
 
   @@index([parentId])
   @@index([isActive])
@@ -404,14 +420,16 @@ model Personnel {
   managedProjects Project[]
   taskAssignments TaskAssignee[]
 
-  ticketAssignments TicketAssignment[]
-  heldAssets        Asset[]
-  assetsHandedOver  AssetTransfer[]          @relation("TransferFromHolder")
-  assetsReceived    AssetTransfer[]          @relation("TransferToHolder")
-  caredLabs         Laboratory[]
-  ownedSystems      InfrastructureSystem[]
-  ownedIncidents    InfrastructureIncident[]
-  workloadRecords   WorkloadRecord[]
+  ticketAssignments    TicketAssignment[]
+  heldAssets           Asset[]
+  assetsHandedOver     AssetTransfer[]          @relation("TransferFromHolder")
+  assetsReceived       AssetTransfer[]          @relation("TransferToHolder")
+  caredLabs            Laboratory[]
+  ownedSystems         InfrastructureSystem[]
+  ownedIncidents       InfrastructureIncident[]
+  workloadRecords      WorkloadRecord[]
+  duties               DutySchedule[]
+  maintenanceSchedules MaintenanceSchedule[]
 
   @@index([status])
   @@index([displayName])
@@ -475,6 +493,7 @@ model FiscalYear {
   workPlans       WorkPlan[]
   budgetPlans     BudgetPlan[]
   workloadPeriods WorkloadPeriod[]
+  kpiPeriods      KpiPeriod[]
 
   @@index([isCurrent])
   @@map("fiscal_years")
@@ -1245,12 +1264,13 @@ model Asset {
   holder     Personnel?     @relation(fields: [holderPersonnelId], references: [id], onDelete: Restrict)
   createdBy  User           @relation(fields: [createdById], references: [id], onDelete: Restrict)
 
-  transfers     AssetTransfer[]
-  statusHistory AssetStatusHistory[]
-  maintenance   AssetMaintenance[]
-  tickets       Ticket[]
-  labDevices    LabDevice[]
-  system        InfrastructureSystem?
+  transfers            AssetTransfer[]
+  statusHistory        AssetStatusHistory[]
+  maintenance          AssetMaintenance[]
+  tickets              Ticket[]
+  labDevices           LabDevice[]
+  system               InfrastructureSystem?
+  maintenanceSchedules MaintenanceSchedule[]
 
   @@index([categoryId])
   @@index([departmentId])
@@ -1327,10 +1347,11 @@ model AssetMaintenance {
   createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  asset     Asset   @relation(fields: [assetId], references: [id], onDelete: Restrict)
-  ticket    Ticket? @relation(fields: [ticketId], references: [id], onDelete: Restrict)
-  createdBy User    @relation("AssetWorkCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
-  closedBy  User?   @relation("AssetWorkClosedBy", fields: [closedById], references: [id], onDelete: Restrict)
+  asset          Asset                      @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  ticket         Ticket?                    @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  createdBy      User                       @relation("AssetWorkCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  closedBy       User?                      @relation("AssetWorkClosedBy", fields: [closedById], references: [id], onDelete: Restrict)
+  scheduleRecord MaintenanceScheduleRecord?
 
   @@index([assetId, startedOn])
   @@index([ticketId])
@@ -1451,15 +1472,16 @@ model InfrastructureSystem {
   createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  department  Department                  @relation(fields: [departmentId], references: [id], onDelete: Restrict)
-  location    AssetLocation?              @relation(fields: [locationId], references: [id], onDelete: Restrict)
-  asset       Asset?                      @relation(fields: [assetId], references: [id], onDelete: Restrict)
-  owner       Personnel?                  @relation(fields: [ownerPersonnelId], references: [id], onDelete: Restrict)
-  host        InfrastructureSystem?       @relation("SystemHost", fields: [hostSystemId], references: [id], onDelete: Restrict)
-  hosted      InfrastructureSystem[]      @relation("SystemHost")
-  addresses   IpAddress[]
-  incidents   InfrastructureIncident[]
-  maintenance InfrastructureMaintenance[]
+  department           Department                  @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  location             AssetLocation?              @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  asset                Asset?                      @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  owner                Personnel?                  @relation(fields: [ownerPersonnelId], references: [id], onDelete: Restrict)
+  host                 InfrastructureSystem?       @relation("SystemHost", fields: [hostSystemId], references: [id], onDelete: Restrict)
+  hosted               InfrastructureSystem[]      @relation("SystemHost")
+  addresses            IpAddress[]
+  incidents            InfrastructureIncident[]
+  maintenance          InfrastructureMaintenance[]
+  maintenanceSchedules MaintenanceSchedule[]
 
   @@index([departmentId])
   @@index([type, status])
@@ -1583,10 +1605,11 @@ model InfrastructureMaintenance {
   createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  system    InfrastructureSystem    @relation(fields: [systemId], references: [id], onDelete: Restrict)
-  incident  InfrastructureIncident? @relation(fields: [incidentId], references: [id], onDelete: Restrict)
-  createdBy User                    @relation("InfraWorkCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
-  closedBy  User?                   @relation("InfraWorkClosedBy", fields: [closedById], references: [id], onDelete: Restrict)
+  system         InfrastructureSystem       @relation(fields: [systemId], references: [id], onDelete: Restrict)
+  incident       InfrastructureIncident?    @relation(fields: [incidentId], references: [id], onDelete: Restrict)
+  createdBy      User                       @relation("InfraWorkCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  closedBy       User?                      @relation("InfraWorkClosedBy", fields: [closedById], references: [id], onDelete: Restrict)
+  scheduleRecord MaintenanceScheduleRecord?
 
   @@index([systemId, startedOn])
   @@index([incidentId])
@@ -1933,4 +1956,421 @@ model WorkloadApproval {
   @@unique([recordId, round])
   @@index([decidedById])
   @@map("workload_approvals")
+}
+
+// Phase 7 — Calendar, KPI and Reporting (ADR-0009)
+
+enum CalendarCategory {
+  MEETING
+  TRAINING
+  SERVICE
+  HOLIDAY
+  OTHER
+
+  @@map("calendar_category")
+}
+
+enum CalendarVisibility {
+  ORGANIZATION
+  DEPARTMENT
+
+  @@map("calendar_visibility")
+}
+
+enum ScheduledStatus {
+  SCHEDULED
+  CANCELLED
+
+  @@map("scheduled_status")
+}
+
+enum DutyType {
+  REGULAR
+  AFTER_HOURS
+  HOLIDAY
+  ON_CALL
+
+  @@map("duty_type")
+}
+
+enum MaintenanceInterval {
+  DAY
+  WEEK
+  MONTH
+  YEAR
+
+  @@map("maintenance_interval")
+}
+
+enum OccurrenceRecordStatus {
+  COMPLETED
+  SKIPPED
+
+  @@map("occurrence_record_status")
+}
+
+enum KpiDirection {
+  HIGHER_IS_BETTER
+  LOWER_IS_BETTER
+
+  @@map("kpi_direction")
+}
+
+enum KpiDataSource {
+  MANUAL
+  TASK_ON_TIME_RATE
+  TASKS_COMPLETED
+  TICKET_SLA_RATE
+  TICKETS_RESOLVED
+  TICKET_SATISFACTION
+  PM_COMPLETION_RATE
+
+  @@map("kpi_data_source")
+}
+
+enum KpiPeriodStatus {
+  DRAFT
+  OPEN
+  CLOSED
+
+  @@map("kpi_period_status")
+}
+
+enum KpiReportStatus {
+  DRAFT
+  CONFIRMED
+
+  @@map("kpi_report_status")
+}
+
+model CalendarEvent {
+  id           String             @id @default(uuid(7)) @db.Uuid
+  title        String             @db.VarChar(200)
+  description  String?            @db.VarChar(2000)
+  category     CalendarCategory
+  visibility   CalendarVisibility
+  /// Set only for department events.
+  departmentId String?            @map("department_id") @db.Uuid
+  startsAt     DateTime           @map("starts_at") @db.Timestamptz(3)
+  /// Exclusive end; an all-day event ends at the following midnight in Bangkok.
+  endsAt       DateTime           @map("ends_at") @db.Timestamptz(3)
+  allDay       Boolean            @default(false) @map("all_day")
+  location     String?            @db.VarChar(200)
+  status       ScheduledStatus    @default(SCHEDULED)
+  cancelReason String?            @map("cancel_reason") @db.VarChar(500)
+  createdById  String             @map("created_by_id") @db.Uuid
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  createdBy  User        @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([startsAt, endsAt])
+  @@index([departmentId])
+  @@map("calendar_events")
+}
+
+model DutySchedule {
+  id           String          @id @default(uuid(7)) @db.Uuid
+  personnelId  String          @map("personnel_id") @db.Uuid
+  /// The person's department when the duty was rostered.
+  departmentId String          @map("department_id") @db.Uuid
+  type         DutyType
+  startsAt     DateTime        @map("starts_at") @db.Timestamptz(3)
+  endsAt       DateTime        @map("ends_at") @db.Timestamptz(3)
+  location     String?         @db.VarChar(200)
+  note         String?         @db.VarChar(1000)
+  status       ScheduledStatus @default(SCHEDULED)
+  cancelReason String?         @map("cancel_reason") @db.VarChar(500)
+  createdById  String          @map("created_by_id") @db.Uuid
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  personnel  Personnel  @relation(fields: [personnelId], references: [id], onDelete: Restrict)
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  createdBy  User       @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([startsAt, endsAt])
+  @@index([personnelId, startsAt])
+  @@index([departmentId])
+  @@map("duty_schedules")
+}
+
+/// Due dates are calculated from this rule; only finished ones are stored.
+model MaintenanceSchedule {
+  id                  String              @id @default(uuid(7)) @db.Uuid
+  scheduleNo          String              @unique @map("schedule_no") @db.VarChar(32)
+  title               String              @db.VarChar(200)
+  description         String?             @db.VarChar(2000)
+  assetId             String?             @map("asset_id") @db.Uuid
+  systemId            String?             @map("system_id") @db.Uuid
+  intervalValue       Int                 @map("interval_value")
+  intervalUnit        MaintenanceInterval @map("interval_unit")
+  firstDueDate        DateTime            @map("first_due_date") @db.Date
+  endDate             DateTime?           @map("end_date") @db.Date
+  assigneePersonnelId String?             @map("assignee_personnel_id") @db.Uuid
+  createdById         String              @map("created_by_id") @db.Uuid
+  createdAt           DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  asset     Asset?                      @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  system    InfrastructureSystem?       @relation(fields: [systemId], references: [id], onDelete: Restrict)
+  assignee  Personnel?                  @relation(fields: [assigneePersonnelId], references: [id], onDelete: Restrict)
+  createdBy User                        @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  records   MaintenanceScheduleRecord[]
+
+  @@index([assetId])
+  @@index([systemId])
+  @@index([assigneePersonnelId])
+  @@index([firstDueDate])
+  @@map("maintenance_schedules")
+}
+
+model MaintenanceScheduleRecord {
+  id                  String                 @id @default(uuid(7)) @db.Uuid
+  scheduleId          String                 @map("schedule_id") @db.Uuid
+  dueDate             DateTime               @map("due_date") @db.Date
+  status              OccurrenceRecordStatus
+  completedOn         DateTime?              @map("completed_on") @db.Date
+  /// Work result, or the reason the occurrence was skipped.
+  result              String                 @db.VarChar(2000)
+  assetMaintenanceId  String?                @unique @map("asset_maintenance_id") @db.Uuid
+  systemMaintenanceId String?                @unique @map("system_maintenance_id") @db.Uuid
+  recordedById        String                 @map("recorded_by_id") @db.Uuid
+  createdAt           DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  schedule          MaintenanceSchedule        @relation(fields: [scheduleId], references: [id], onDelete: Restrict)
+  assetMaintenance  AssetMaintenance?          @relation(fields: [assetMaintenanceId], references: [id], onDelete: Restrict)
+  systemMaintenance InfrastructureMaintenance? @relation(fields: [systemMaintenanceId], references: [id], onDelete: Restrict)
+  recordedBy        User                       @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+
+  @@unique([scheduleId, dueDate])
+  @@index([dueDate])
+  @@map("maintenance_schedule_records")
+}
+
+model KpiCategory {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  code      String   @unique @db.VarChar(32)
+  name      String   @db.VarChar(160)
+  sortOrder Int      @default(0) @map("sort_order")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  definitions KpiDefinition[]
+
+  @@map("kpi_categories")
+}
+
+model KpiDefinition {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  code        String        @unique @db.VarChar(32)
+  name        String        @db.VarChar(200)
+  description String?       @db.VarChar(2000)
+  categoryId  String        @map("category_id") @db.Uuid
+  unitName    String        @map("unit_name") @db.VarChar(40)
+  direction   KpiDirection
+  dataSource  KpiDataSource @map("data_source")
+  isActive    Boolean       @default(true) @map("is_active")
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  category KpiCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  targets  KpiTarget[]
+
+  @@index([categoryId])
+  @@map("kpi_definitions")
+}
+
+model KpiPeriod {
+  id           String          @id @default(uuid(7)) @db.Uuid
+  code         String          @unique @db.VarChar(32)
+  name         String          @db.VarChar(160)
+  fiscalYearId String          @map("fiscal_year_id") @db.Uuid
+  startDate    DateTime        @map("start_date") @db.Date
+  endDate      DateTime        @map("end_date") @db.Date
+  status       KpiPeriodStatus @default(DRAFT)
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  fiscalYear FiscalYear  @relation(fields: [fiscalYearId], references: [id], onDelete: Restrict)
+  targets    KpiTarget[]
+
+  @@index([fiscalYearId])
+  @@map("kpi_periods")
+}
+
+model KpiTarget {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  definitionId String   @map("definition_id") @db.Uuid
+  periodId     String   @map("period_id") @db.Uuid
+  /// Null means the whole organisation.
+  departmentId String?  @map("department_id") @db.Uuid
+  targetValue  Decimal  @map("target_value") @db.Decimal(14, 2)
+  warningValue Decimal? @map("warning_value") @db.Decimal(14, 2)
+  note         String?  @db.VarChar(1000)
+  createdById  String   @map("created_by_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  definition KpiDefinition @relation(fields: [definitionId], references: [id], onDelete: Restrict)
+  period     KpiPeriod     @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  department Department?   @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  createdBy  User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  report     KpiReport?
+
+  @@unique([definitionId, periodId, departmentId])
+  @@index([periodId])
+  @@index([departmentId])
+  @@map("kpi_targets")
+}
+
+/// The recorded result of one target; frozen while confirmed.
+model KpiReport {
+  id            String          @id @default(uuid(7)) @db.Uuid
+  targetId      String          @unique @map("target_id") @db.Uuid
+  status        KpiReportStatus @default(DRAFT)
+  actualValue   Decimal         @map("actual_value") @db.Decimal(14, 2)
+  numerator     Int?
+  denominator   Int?
+  note          String?         @db.VarChar(2000)
+  recordedById  String          @map("recorded_by_id") @db.Uuid
+  confirmedById String?         @map("confirmed_by_id") @db.Uuid
+  confirmedAt   DateTime?       @map("confirmed_at") @db.Timestamptz(3)
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  target      KpiTarget @relation(fields: [targetId], references: [id], onDelete: Restrict)
+  recordedBy  User      @relation("KpiRecordedBy", fields: [recordedById], references: [id], onDelete: Restrict)
+  confirmedBy User?     @relation("KpiConfirmedBy", fields: [confirmedById], references: [id], onDelete: Restrict)
+
+  @@index([status])
+  @@map("kpi_reports")
+}
+
+// ---------------------------------------------------------------------------
+// Phase 8 — Notifications and integration (ADR-0010)
+// ---------------------------------------------------------------------------
+
+enum NotificationCategory {
+  TASK
+  TICKET
+  WORKLOAD
+  MAINTENANCE
+
+  @@map("notification_category")
+}
+
+enum NotificationType {
+  TASK_ASSIGNED
+  TASK_SUBMITTED
+  TASK_RETURNED
+  TASK_COMPLETED
+  TASK_CANCELLED
+  TASK_DUE_SOON
+  TASK_OVERDUE
+  TICKET_CREATED
+  TICKET_ASSIGNED
+  TICKET_RESOLVED
+  TICKET_REOPENED
+  TICKET_CLOSED
+  TICKET_ESCALATED
+  TICKET_COMMENTED
+  TICKET_SLA_BREACHED
+  WORKLOAD_SUBMITTED
+  WORKLOAD_DECIDED
+  MAINTENANCE_DUE
+
+  @@map("notification_type")
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+  SKIPPED
+
+  @@map("delivery_status")
+}
+
+model Notification {
+  id         String               @id @default(uuid(7)) @db.Uuid
+  userId     String               @map("user_id") @db.Uuid
+  type       NotificationType
+  category   NotificationCategory
+  title      String               @db.VarChar(200)
+  body       String               @db.VarChar(500)
+  linkPath   String               @map("link_path") @db.VarChar(300)
+  entityType String               @map("entity_type") @db.VarChar(40)
+  entityId   String               @map("entity_id") @db.Uuid
+  /// Set for scheduled reminders so repeated scans create one row.
+  dedupeKey  String?              @unique @map("dedupe_key") @db.VarChar(200)
+  readAt     DateTime?            @map("read_at") @db.Timestamptz(3)
+  createdAt  DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user     User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  delivery NotificationDelivery?
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+  @@index([createdAt])
+  @@index([entityId])
+  @@map("notifications")
+}
+
+/// Email outbox: one row per notification that must also be mailed.
+model NotificationDelivery {
+  id             String         @id @default(uuid(7)) @db.Uuid
+  notificationId String         @unique @map("notification_id") @db.Uuid
+  status         DeliveryStatus @default(PENDING)
+  attempts       Int            @default(0)
+  nextAttemptAt  DateTime       @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  lockedAt       DateTime?      @map("locked_at") @db.Timestamptz(3)
+  sentAt         DateTime?      @map("sent_at") @db.Timestamptz(3)
+  lastError      String?        @map("last_error") @db.VarChar(500)
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextAttemptAt])
+  @@map("notification_deliveries")
+}
+
+model NotificationPreference {
+  userId       String               @map("user_id") @db.Uuid
+  category     NotificationCategory
+  emailEnabled Boolean              @map("email_enabled")
+  updatedAt    DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, category])
+  @@map("notification_preferences")
+}
+
+model ApiToken {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  name        String    @db.VarChar(100)
+  userId      String    @map("user_id") @db.Uuid
+  /// SHA-256 of the whole token; the token itself is never stored.
+  tokenHash   String    @unique @map("token_hash") @db.Char(64)
+  /// Non-secret start of the token, shown so people can tell tokens apart.
+  prefix      String    @db.VarChar(20)
+  scopes      String[]  @db.VarChar(40)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(3)
+  lastUsedAt  DateTime? @map("last_used_at") @db.Timestamptz(3)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(3)
+  revokedById String?   @map("revoked_by_id") @db.Uuid
+  createdById String    @map("created_by_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      User  @relation("ApiTokenOwner", fields: [userId], references: [id], onDelete: Restrict)
+  createdBy User  @relation("ApiTokenCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  revokedBy User? @relation("ApiTokenRevokedBy", fields: [revokedById], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@map("api_tokens")
 }

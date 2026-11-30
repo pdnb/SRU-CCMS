@@ -5,6 +5,57 @@
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-11-30
+
+### Added — Phase 8: Integration & Quality Assurance
+
+- การแจ้งเตือนในระบบ 18 ประเภท ศูนย์แจ้งเตือน และการตั้งค่าอีเมลรายบุคคลและระดับองค์กร
+- อีเมลแบบ outbox: retry พร้อม backoff, ส่งใหม่ด้วยมือ, กู้งานที่ค้าง
+- Worker (BullMQ): ส่งอีเมล เตือนกำหนด ล้างข้อมูลเก่า heartbeat และ Docker target `worker`
+- รีเซ็ตรหัสผ่านทางอีเมลเมื่อตั้งค่า SMTP
+- Integration API `/api/v1` และหน้าจัดการโทเค็น
+- ชุดเทสต์ E2E (Playwright + axe) และ load test (k6)
+- Permission เพิ่ม 2 รายการ (รวม 91); Server Action 7 ตัว; หน้าจอใหม่ 4 หน้า
+- Dependency: `bullmq`, `nodemailer`; `tsx` ย้ายเป็น runtime dependency ของ worker;
+  dev: `@playwright/test`, `@axe-core/playwright`, `smtp-server`
+
+### Fixed
+
+- rate limit ของคำขอแรกหลังเริ่ม server ถูกข้าม (fail-open) ขณะ Redis กำลังเชื่อมต่อ
+- สีตัวอักษรหลายจุดมี contrast ต่ำกว่า WCAG AA; แถบความคืบหน้าไม่มีชื่อ;
+  ตารางที่เลื่อนแนวนอนใช้คีย์บอร์ดไม่ได้
+- แดชบอร์ดแสดงปุ่มสถานะระบบแก่ผู้ไม่มีสิทธิ์
+- log: Auth.js พิมพ์ stack trace ทุกครั้งที่รหัสผ่านผิด; log รีเซ็ตรหัสผ่านมีตัวอักษรต้นของบัญชี
+
+### Security
+
+- override `effect` 3.22.1; จำกัดอัตราการอัปโหลด; บันทึก error ที่ไม่มีผู้จัดการโดยตัด query string
+
+### Database
+
+- `20261130010000_phase8_notifications_integration` — 4 ตาราง, 3 enum
+- `20261130010100_phase8_notifications_integrity` — check constraint และ trigger
+
+## [0.7.0] — 2026-11-30
+
+### Added — Phase 7: Calendar, KPI & Reporting
+
+- ปฏิทินกลาง กิจกรรม ตารางเวร และแผนบำรุงรักษาเชิงป้องกันตามรอบ
+- KPI: หมวด ตัวชี้วัด รอบรายงาน ค่าเป้าหมาย แหล่งข้อมูลอัตโนมัติ 6 แบบ การยืนยันและตรึงผล
+- แดชบอร์ดผู้บริหาร และรายงาน 7 ชุดที่กรองตามปีงบประมาณ/หน่วยงาน พร้อม export Excel และ PDF
+- Permission เพิ่ม 14 รายการ (รวม 89), Route Handler export 1 ตัว, Server Action 18 ตัว
+- Dependency ใหม่: `pdfkit`, `write-excel-file` และฟอนต์ Sarabun (OFL 1.1) ใน `assets/fonts/`
+
+### Security
+
+- รายงานและแดชบอร์ดไม่แสดงระเบียนที่ผู้ดูเปิดในโมดูลต้นทางไม่ได้ (ยกเว้นค่ารวม KPI)
+- การดาวน์โหลดต้องมี `reports.export` และลง audit พร้อมตัวกรองและจำนวนแถว
+- ข้อความใน xlsx เขียนเป็นชนิดข้อความ (กัน formula injection)
+
+### Database
+
+- `20261128030000_phase7_calendar_kpi` และ `20261128030100_phase7_calendar_kpi_integrity`
+
 ## [0.6.0] — 2026-11-28
 
 ### Added — Phase 6: Project, Budget & Workload

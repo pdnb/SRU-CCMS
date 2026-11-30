@@ -1,4 +1,8 @@
 import "server-only";
+import {
+  notifyWorkloadDecided,
+  notifyWorkloadSubmitted,
+} from "@/modules/notification/events/workload-events";
 import { todayInBangkok } from "@/lib/datetime/date-only";
 import type { ActorContext } from "@/modules/identity/user-service";
 import { verifyBlockReason } from "@/modules/personnel-workload/access";
@@ -184,6 +188,7 @@ export async function submitRecord(
       },
     });
     await auditWorkload(tx, actor, "workload.record.submitted", recordId, { round, totalScore });
+    await notifyWorkloadSubmitted(tx, recordId, actor.actorUserId);
   });
 }
 
@@ -252,5 +257,6 @@ export async function decideRecord(
       round: pending.round,
       comment,
     });
+    await notifyWorkloadDecided(tx, recordId, status, actor.actorUserId);
   });
 }

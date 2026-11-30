@@ -3,8 +3,13 @@ import { createHash, randomBytes } from "node:crypto";
 import { prisma } from "@/lib/db/prisma";
 import { AppError } from "@/lib/errors/app-error";
 import { logger } from "@/lib/logger";
-import { loginIdentifierRateLimitKey } from "@/lib/security/rate-limit";
-import { consumeRateLimit } from "@/lib/security/rate-limit";
+import { getMailConfig } from "@/lib/mail/config";
+import { enqueuePasswordResetMail } from "@/lib/queue/producer";
+import {
+  consumeRateLimit,
+  hashRateLimitSubject,
+  loginIdentifierRateLimitKey,
+} from "@/lib/security/rate-limit";
 import { AUTH_POLICY, normalizeIdentifier } from "@/modules/identity/auth-policy";
 import { hashPassword, validatePassword, verifyPassword } from "@/modules/identity/password";
 import { writeAudit } from "@/modules/identity/audit-service";
@@ -45,9 +50,9 @@ export interface PasswordResetRequestResult {
 /**
  * Starts the password reset workflow.
  *
- * Email delivery is scheduled for Phase 8 (notification infrastructure). Until
- * then the raw token is written to the server log in development only, and
- * administrators can generate a one-time link from the user detail page.
+ * With SMTP configured the link is mailed by the worker. Without it, the link is
+ * written to the server log in development only, and administrators can generate
+ * a one-time link from the user detail page.
  */
 export async function requestPasswordReset(
   identifier: string,
@@ -64,7 +69,10 @@ export async function requestPasswordReset(
   if (!resetLimit.allowed) {
     // Return the same shape as success so the response cannot be used to probe
     // which accounts exist, but do not create another token.
-    logger.warn({ identifierHash: normalized.slice(0, 8) }, "Password reset rate limit exceeded");
+    logger.warn(
+      { identifierHash: hashRateLimitSubject(normalized) },
+      "Password reset rate limit exceeded",
+    );
     return { requested: true };
   }
 
@@ -115,7 +123,18 @@ export async function requestPasswordReset(
   const resetUrl = buildResetUrl(rawToken);
   const isProduction = process.env.NODE_ENV === "production";
 
-  if (!isProduction) {
+  if (getMailConfig() && user.email) {
+    try {
+      await enqueuePasswordResetMail({
+        to: user.email,
+        url: resetUrl,
+        expiresAt: expiresAt.toISOString(),
+      });
+    } catch (error) {
+      // The answer must not change; the user can ask again and admins can help.
+      logger.error({ err: error, userId: user.id }, "Unable to queue the password reset email");
+    }
+  } else if (!isProduction) {
     logger.info({ userId: user.id, resetUrl }, "Password reset link generated (development only)");
   }
 

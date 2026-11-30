@@ -4,6 +4,7 @@ import type { TaskStatus } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/db/prisma";
 import { writeAudit } from "@/modules/identity/audit-service";
 import type { ActorContext } from "@/modules/identity/user-service";
+import { notifyTaskStatus } from "@/modules/notification/events/task-events";
 import {
   canViewTask,
   type TaskAccessShape,
@@ -99,5 +100,6 @@ export async function changeStatus(
     },
   });
   await auditTask(tx, actor, "work.task.status_changed", task.id, { from, to });
+  await notifyTaskStatus(tx, task.id, from, to, actor.actorUserId);
   task.status = to;
 }

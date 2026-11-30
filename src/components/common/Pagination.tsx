@@ -23,14 +23,18 @@ export function PaginationLinks({ page, totalPages, buildHref }: PaginationLinks
             ก่อนหน้า
           </Link>
         ) : (
-          <span className={styles.disabled}>ก่อนหน้า</span>
+          <span className={styles.disabled} aria-disabled="true" role="link">
+            ก่อนหน้า
+          </span>
         )}
         {page < totalPages ? (
           <Link className={styles.link} href={buildHref(page + 1)}>
             ถัดไป
           </Link>
         ) : (
-          <span className={styles.disabled}>ถัดไป</span>
+          <span className={styles.disabled} aria-disabled="true" role="link">
+            ถัดไป
+          </span>
         )}
       </div>
     </div>

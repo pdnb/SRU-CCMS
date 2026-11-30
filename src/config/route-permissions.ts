@@ -14,6 +14,8 @@ const WORKLOAD_PAGES: readonly PermissionCode[] = [
   "workload.records.verify",
 ];
 
+const REPORT_PAGES: readonly PermissionCode[] = ["reports.operational.view", "kpi.reports.read"];
+
 /**
  * Page path → permission used by the proxy to deny early. Order matters: the
  * first match wins, so `/new` routes come before their module prefix. Pages and
@@ -25,6 +27,8 @@ const PAGE_PERMISSIONS: ReadonlyArray<readonly [RegExp, PageRequirement]> = [
   [/^\/system\/audit-logs(?:\/|$)/, "system.audit.read"],
   [/^\/system\/login-history(?:\/|$)/, "system.login_history.read"],
   [/^\/system\/health(?:\/|$)/, "system.health.read"],
+  [/^\/system\/settings(?:\/|$)/, "system.settings.manage"],
+  [/^\/system\/api-tokens(?:\/|$)/, "system.api_tokens.manage"],
   [/^\/system\/fiscal-years(?:\/|$)/, "system.fiscal_years.read"],
   [/^\/system\/master-data(?:\/|$)/, "system.master_data.read"],
   [/^\/organization\/departments\/new$/, "organization.departments.create"],
@@ -61,6 +65,16 @@ const PAGE_PERMISSIONS: ReadonlyArray<readonly [RegExp, PageRequirement]> = [
   [/^\/workload\/(?:records|reports)(?:\/|$)/, WORKLOAD_PAGES],
   [/^\/workload\/review(?:\/|$)/, "workload.records.verify"],
   [/^\/workload\/settings(?:\/|$)/, "workload.config.manage"],
+  [/^\/calendar\/events\/new$/, "calendar.events.manage"],
+  [/^\/calendar\/duties\/new$/, "calendar.duties.manage"],
+  [/^\/calendar(?:\/|$)/, "calendar.events.read"],
+  [/^\/maintenance\/schedules\/new$/, "maintenance.schedules.manage"],
+  [/^\/maintenance(?:\/|$)/, "maintenance.schedules.read"],
+  [/^\/kpi\/targets\/new$/, "kpi.targets.manage"],
+  [/^\/kpi\/targets(?:\/|$)/, "kpi.reports.read"],
+  [/^\/kpi\/settings(?:\/|$)/, "kpi.config.manage"],
+  [/^\/reports\/executive(?:\/|$)/, "reports.executive.view"],
+  [/^\/reports(?:\/|$)/, REPORT_PAGES],
   [/^\/dashboard(?:\/|$)/, "dashboard.view"],
 ];
 

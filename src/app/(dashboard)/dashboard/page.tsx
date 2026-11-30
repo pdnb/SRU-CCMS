@@ -7,6 +7,7 @@ import { SectionCard } from "@/components/common/SectionCard";
 import { StatusTag } from "@/components/common/StatusTag";
 import { appConfig } from "@/config/app";
 import { requirePagePermission } from "@/lib/auth/page-guard";
+import { hasPermission } from "@/modules/identity/permissions";
 import { formatThaiDate, formatThaiDateTime } from "@/lib/datetime/format";
 import { getFiscalYear } from "@/lib/datetime/fiscal-year";
 import { WorkSummaryCard } from "@/modules/work-management/components/WorkSummaryCard";
@@ -41,9 +42,11 @@ export default async function DashboardPage() {
         title="แดชบอร์ด"
         description="ภาพรวมสถานะระบบและข้อมูลพื้นฐานของศูนย์คอมพิวเตอร์"
         extra={
-          <Link href="/system/health">
-            <Button>ดูสถานะระบบโดยละเอียด</Button>
-          </Link>
+          hasPermission(access.permissions, "system.health.read") ? (
+            <Link href="/system/health">
+              <Button>ดูสถานะระบบโดยละเอียด</Button>
+            </Link>
+          ) : null
         }
       />
 

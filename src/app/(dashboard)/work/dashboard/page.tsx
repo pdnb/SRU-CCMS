@@ -92,7 +92,7 @@ export default async function WorkDashboardPage() {
               </ul>
             </SectionCard>
             <SectionCard title="ความคืบหน้าเฉลี่ยของงานที่ยังเปิดอยู่">
-              <Progress percent={data.averageOpenProgress} />
+              <Progress percent={data.averageOpenProgress} aria-label="ความคืบหน้าเฉลี่ย" />
             </SectionCard>
           </div>
         </Col>

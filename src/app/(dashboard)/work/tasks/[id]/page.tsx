@@ -108,7 +108,7 @@ export default async function TaskDetailPage({
           <div className={styles.stack}>
             <SectionCard title="ข้อมูลงาน">
               <div className={styles.stack}>
-                <Progress percent={task.progress} />
+                <Progress percent={task.progress} aria-label="ความคืบหน้าของงาน" />
                 <div className={styles.preWrap}>{task.description || "ไม่มีรายละเอียด"}</div>
                 <Descriptions column={{ xs: 1, md: 2 }} size="small" items={info} />
                 {actions.canEdit ? <TaskEditSection detail={detail} context={context} /> : null}

@@ -11,7 +11,7 @@ Coolify Project: sru-ccms
 ├── Application: sru-ccms (Dockerfile, target runner)
 ├── PostgreSQL (managed service / volume)
 ├── Redis (managed service / volume)
-└── (Phase 8) Worker: BullMQ + S3-compatible storage
+└── Worker: BullMQ (Docker target `worker`)
 ```
 
 ## สิ่งที่ต้องเตรียม
@@ -90,6 +90,17 @@ pnpm prisma migrate deploy
 
 ห้ามใช้ `prisma migrate dev` หรือ `db push` บน production
 
+### 3.1 Worker (Phase 8)
+
+สร้าง service ที่สองจาก Dockerfile เดียวกัน **target `worker`** ไม่ต้องเปิดพอร์ตหรือโดเมน
+
+- environment ชุดเดียวกับเว็บ โดย `DATABASE_URL`, `REDIS_URL`, `AUTH_SECRET`, `APP_URL`
+  และ `SMTP_*`, `MAIL_FROM` **ต้องตรงกัน** (`AUTH_SECRET` ใช้ถอดรหัสลิงก์รีเซ็ตรหัสผ่านในคิว)
+- เว็บต้องตั้ง `SMTP_HOST` ด้วย เพราะเว็บเป็นผู้ตัดสินว่าจะเข้าคิวอีเมลหรือไม่
+- image มี healthcheck จาก heartbeat ของ relay และหยุดแบบ graceful เมื่อได้ SIGTERM
+- Redis ต้องตั้ง `maxmemory-policy noeviction` และควรเปิด persistence
+- build โดยไม่ระบุ `--target` ได้ image ของเว็บ
+
 > **หมายเหตุเรื่อง build:** `next build` ต้องมี `DATABASE_URL`/`REDIS_URL`
 > เชิงรูปแบบเพื่อให้ env validation ผ่านตอนเก็บ page data
 > Dockerfile stage `builder` ตั้ง placeholder ไว้ให้แล้ว
@@ -121,7 +132,7 @@ pnpm prisma migrate deploy
 ## Phase 9 จะเพิ่ม
 
 - Production compose/Coolify template ครบถ้วน
-- Worker service (BullMQ)
+- ตั้ง resource limit และ restart policy ของ worker
 - Object storage (S3) + signed URL
 - Monitoring/alerting
 - Backup automation + restore drill

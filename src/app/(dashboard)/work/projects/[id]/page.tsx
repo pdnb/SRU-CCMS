@@ -95,7 +95,7 @@ export default async function ProjectDetailPage({
         <Col xs={24} xl={15}>
           <SectionCard title="ข้อมูลโครงการ">
             <div className={styles.stack}>
-              <Progress percent={rollup.progress} />
+              <Progress percent={rollup.progress} aria-label="ความคืบหน้าโครงการ" />
               <div className={styles.preWrap}>{project.description || "ไม่มีรายละเอียด"}</div>
               <Descriptions
                 column={{ xs: 1, md: 2 }}

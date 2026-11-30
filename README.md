@@ -6,12 +6,15 @@
 ออกแบบเป็น Modular Monolith ด้วย Next.js App Router, PostgreSQL และ Ant Design
 รองรับภาษาไทย ปีงบประมาณ พ.ศ. (1 ตุลาคม – 30 กันยายน) และโซนเวลา Asia/Bangkok
 
-> **สถานะ: Phase 1–6 เสร็จสิ้น (Phase 6 รอตรวจรับ)**
+> **สถานะ: Phase 1–8 เสร็จสิ้น (Phase 8 รอตรวจรับ; Phase 9 ยังไม่เริ่ม)**
 > ก่อนเปิดใช้งาน production ยังต้องทดสอบ Google OAuth บน staging, deploy บน Coolify
 > และปิดข้อควรพิจารณาด้านความปลอดภัย — ดู [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md)
 
-## ความสามารถหลัก (Phase 1–6)
+## ความสามารถหลัก (Phase 1–8)
 
+- การแจ้งเตือนในระบบและทางอีเมล งานพื้นหลัง (BullMQ) และการเตือนตามกำหนด
+- Integration API `/api/v1` ด้วย token ที่จำกัด scope
+- ปฏิทินกลาง ตารางเวร บำรุงรักษาเชิงป้องกัน KPI แดชบอร์ดผู้บริหาร และรายงาน Excel/PDF
 - งบประมาณ: แผนตามแหล่งเงิน จัดสรร โอน เบิกจ่าย ตรวจยอดคงเหลือ และสรุปรายปี
 - การวางแผนและผลโครงการ
 - ภาระงานบุคลากร: เกณฑ์ตั้งค่าได้ รอบประเมิน หลักฐาน การตรวจรับ และรายงานรายรอบ/รายบุคคล
@@ -25,7 +28,7 @@
 - Application shell ภาษาไทย + Ant Design 6 + ฟอนต์ Anuphan (self-host)
 - แดชบอร์ดและหน้าสถานะระบบ (PostgreSQL + Redis)
 - เข้าสู่ระบบด้วย **ชื่อผู้ใช้/อีเมล + รหัสผ่าน** หรือ **Google Workspace**
-- RBAC 8 บทบาท + permission 75 รายการ + data scope
+- RBAC 8 บทบาท + permission 91 รายการ + data scope
 - โครงสร้างหน่วยงานแบบลำดับชั้น ตำแหน่ง ทีมงาน และทะเบียนบุคลากร พร้อมประวัติ
 - ปีงบประมาณไทยและข้อมูลหลักกลาง
 - จัดการผู้ใช้/บทบาท/สิทธิ์, เปิด-ปิดบัญชี, ปลดล็อก, บังคับออกจากระบบ
@@ -40,10 +43,10 @@
 | Frontend | Next.js 16 (App Router), React 19, TypeScript 5.9 (strict), Ant Design 6, CSS Modules |
 | Backend | Next.js Server Components, Route Handlers, Zod |
 | Database | PostgreSQL 18, Prisma ORM 7, Prisma Migrate, UUID v7 |
-| Cache/Queue | Redis 8 (ioredis); BullMQ จะเพิ่มใน Phase 8 |
+| Cache/Queue | Redis 8 (ioredis), BullMQ; อีเมลผ่าน SMTP (nodemailer) |
 | Auth | Auth.js v5 (next-auth 5), Google OAuth + Credentials, Argon2id, RBAC, JWT session |
 | Infra | Docker, Docker Compose, Coolify |
-| Quality | ESLint 9, Prettier, Vitest, React Testing Library |
+| Quality | ESLint 9, Prettier, Vitest, React Testing Library, Playwright, axe, k6 |
 
 ## เริ่มต้นใช้งาน (Local)
 
@@ -120,6 +123,20 @@ Seed สร้างผู้ดูแลจาก `SEED_ADMIN_*` ใน `.env`:
 3. บุคลากรต้องเชื่อมบัญชีกับข้อมูลบุคลากรและมีสังกัด จึงจะบันทึกภาระงานได้
 4. กำหนดขอบเขตของ `workload.records.verify` ผ่านบทบาทหัวหน้าให้ตรงสายบังคับบัญชา
 
+### Worker และอีเมล (Phase 8)
+
+เปิดอีก terminal ข้าง `pnpm dev`:
+
+```bash
+pnpm worker
+```
+
+ถ้าไม่ตั้ง `SMTP_HOST` การแจ้งเตือนในระบบยังทำงาน แต่ไม่ส่งอีเมล สำหรับทดสอบในเครื่อง
+ใช้ Mailpit จาก compose (`docker compose -f docker/docker-compose.yml up -d mailpit`
+แล้วตั้ง `SMTP_HOST=127.0.0.1`, `SMTP_PORT=1025`; กล่องจดหมายที่ http://localhost:8025)
+เว็บและ worker ต้องใช้ `AUTH_SECRET`, `APP_URL` และ `SMTP_*` ชุดเดียวกัน
+สถานะ worker ดูที่ `/system/settings`
+
 ### ทางเลือก: Docker Compose
 
 ```bash
@@ -140,6 +157,9 @@ docker compose -f docker/docker-compose.yml run --rm migrate
 | `pnpm lint` / `pnpm lint:fix` | ตรวจ/แก้ไข ESLint |
 | `pnpm format` / `pnpm format:check` | จัดรูปแบบด้วย Prettier |
 | `pnpm test` / `pnpm test:watch` | รัน Vitest (unit + integration) |
+| `pnpm test:e2e` | Playwright + axe บน production build (`pnpm build` ก่อน) |
+| `pnpm test:performance` | load test ด้วย k6 บนข้อมูลปริมาณมาก (`pnpm build` ก่อน) |
+| `pnpm worker` / `pnpm worker:health` | รัน worker / ตรวจว่า worker ทำงาน |
 | `pnpm prisma generate` | สร้าง Prisma Client |
 | `pnpm db:migrate` | สร้าง migration ใหม่ (dev) |
 | `pnpm db:deploy` | apply migration (production/CI) |
@@ -169,6 +189,14 @@ pnpm test
 > Integration tests ตั้งค่า environment เองใน `vitest.setup.ts`
 > (`DATABASE_URL` → `sru_ccms_test`, `REDIS_URL` → `/15`) ไม่แตะข้อมูล development
 
+### E2E และ load test
+
+ทั้งสองสร้างฐานข้อมูล scratch ใหม่ทุกครั้ง และยอมรับเฉพาะชื่อที่ลงท้าย `_e2e` / `_perf`
+
+- E2E: ใช้ Chrome ที่ติดตั้งในเครื่อง (หรือ `E2E_CHANNEL=chromium` หลัง
+  `pnpm exec playwright install chromium`) เปิด standalone server, worker และ SMTP ทดสอบเอง
+- Load test: ต้องติดตั้ง [k6](https://k6.io)
+
 ## โครงสร้างโปรเจกต์
 
 ```
@@ -189,10 +217,14 @@ src/
     service-shared/    # Phase 5: numbering, audit, form helpers
     project-budget/    # Phase 6: project planning, budget ledger
     personnel-workload/ # Phase 6: criteria, records, verification, reports
+    calendar/ kpi/ reporting/ dashboard/ # Phase 7
+    notification/      # Phase 8: notifications, email outbox, reminders
+    integration/       # Phase 8: API tokens and /api/v1
+  worker/              # Phase 8: background process
   services/            # business services (health, settings)
   generated/prisma/    # Prisma Client (generated — ไม่ commit)
 prisma/                # schema, migrations, seed
-tests/                 # unit / integration
+tests/                 # unit / integration / e2e / performance
 docker/                # Dockerfile, docker-compose
 docs/                  # architecture, database, deployment, security
 ```
@@ -211,6 +243,8 @@ docs/                  # architecture, database, deployment, security
 - [docs/api/phase4-work-management.md](docs/api/phase4-work-management.md) — Route Handlers/Server Actions/สิทธิ์ Phase 4
 - [docs/api/phase5-it-service.md](docs/api/phase5-it-service.md) — Route Handlers/Server Actions/สิทธิ์ Phase 5
 - [docs/api/phase6-budget-workload.md](docs/api/phase6-budget-workload.md) — Route Handlers/Server Actions/สิทธิ์ Phase 6
+- [docs/api/phase7-calendar-kpi-reporting.md](docs/api/phase7-calendar-kpi-reporting.md) — Phase 7
+- [docs/api/phase8-integration.md](docs/api/phase8-integration.md) — API v1, การแจ้งเตือน และ worker (Phase 8)
 - [docs/deployment/local-development.md](docs/deployment/local-development.md)
 - [docs/deployment/coolify.md](docs/deployment/coolify.md)
 - [docs/security/security-baseline.md](docs/security/security-baseline.md)

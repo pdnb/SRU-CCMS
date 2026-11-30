@@ -1,7 +1,7 @@
 # Database ERD — SRU-CCMS
 
 > เอกสารนี้อัปเดตตาม Phase ที่ implement จริง
-> ปัจจุบัน: **Phase 6** — เพิ่มโดเมนงบประมาณและภาระงานบุคลากร
+> ปัจจุบัน: **Phase 8** — เพิ่มการแจ้งเตือน คิวอีเมล และโทเค็น API
 
 ## Phase 1 — Implemented
 
@@ -636,6 +636,172 @@ erDiagram
 | ผู้ส่งตรวจตัดสินเองไม่ได้ | check `workload_approvals_not_self` |
 | หลักฐานเปลี่ยนได้เฉพาะ DRAFT/RETURNED และทำได้เพียง soft delete | trigger `workload_evidences_guard` |
 
+## Phase 7 — Implemented (Calendar, preventive maintenance, KPI)
+
+กติกา: [ADR-0009](../architecture/adr/0009-calendar-kpi-reporting.md)
+รายงานและแดชบอร์ดไม่มีตารางของตัวเอง คำนวณจากระเบียนของโมดูลเดิมทุกครั้ง
+
+```mermaid
+erDiagram
+    departments |o--o{ calendar_events : "audience"
+    personnel ||--o{ duty_schedules : "on duty"
+    departments ||--o{ duty_schedules : "unit when rostered"
+    assets |o--o{ maintenance_schedules : "maintains"
+    infrastructure_systems |o--o{ maintenance_schedules : "maintains"
+    personnel |o--o{ maintenance_schedules : "assignee"
+    maintenance_schedules ||--o{ maintenance_schedule_records : "closed occurrences"
+    asset_maintenance |o--o| maintenance_schedule_records : "work done"
+    infrastructure_maintenance |o--o| maintenance_schedule_records : "work done"
+
+    fiscal_years ||--o{ kpi_periods : contains
+    kpi_categories ||--o{ kpi_definitions : groups
+    kpi_definitions ||--o{ kpi_targets : "targeted by"
+    kpi_periods ||--o{ kpi_targets : "in period"
+    departments |o--o{ kpi_targets : "unit (null = organisation)"
+    kpi_targets ||--o| kpi_reports : "result"
+
+    calendar_events {
+        uuid id PK
+        enum category
+        enum visibility "ORGANIZATION | DEPARTMENT"
+        uuid department_id FK "only for DEPARTMENT"
+        timestamptz starts_at
+        timestamptz ends_at "exclusive"
+        boolean all_day
+        enum status "SCHEDULED | CANCELLED"
+    }
+    duty_schedules {
+        uuid id PK
+        uuid personnel_id FK
+        uuid department_id FK
+        enum type
+        timestamptz starts_at
+        timestamptz ends_at "max 24 hours"
+        enum status
+    }
+    maintenance_schedules {
+        uuid id PK
+        text schedule_no UK "PM-<BE>-NNNNNN"
+        uuid asset_id FK "exactly one of asset or system"
+        uuid system_id FK
+        int interval_value
+        enum interval_unit "DAY WEEK MONTH YEAR"
+        date first_due_date
+        date end_date
+    }
+    maintenance_schedule_records {
+        uuid id PK
+        uuid schedule_id FK
+        date due_date "unique with schedule_id"
+        enum status "COMPLETED | SKIPPED"
+        date completed_on
+        text result
+        uuid asset_maintenance_id FK
+        uuid system_maintenance_id FK
+    }
+    kpi_definitions {
+        uuid id PK
+        text code UK
+        enum direction "HIGHER | LOWER is better"
+        enum data_source "MANUAL or automatic"
+    }
+    kpi_periods {
+        uuid id PK
+        text code UK
+        uuid fiscal_year_id FK
+        date start_date
+        date end_date
+        enum status "DRAFT OPEN CLOSED"
+    }
+    kpi_targets {
+        uuid id PK
+        uuid definition_id FK
+        uuid period_id FK
+        uuid department_id FK "null = organisation"
+        numeric target_value "14,2"
+        numeric warning_value "14,2"
+    }
+    kpi_reports {
+        uuid id PK
+        uuid target_id FK, UK
+        enum status "DRAFT | CONFIRMED"
+        numeric actual_value "14,2"
+        int numerator
+        int denominator
+        timestamptz confirmed_at
+    }
+```
+
+### กติกาที่ฐานข้อมูลบังคับ
+
+| กติกา | กลไก |
+|---|---|
+| เวรของคนเดียวกันไม่ซ้อนเวลา และยาวไม่เกิน 24 ชั่วโมง | exclusion constraint (เฉพาะ `SCHEDULED`), check |
+| กิจกรรม/เวรที่ยกเลิกต้องมีเหตุผล และแก้/ลบไม่ได้ | check, trigger |
+| แผนบำรุงรักษามีเป้าหมายหนึ่งเดียว; มีประวัติแล้วเปลี่ยนรอบไม่ได้; ลบไม่ได้ | check, trigger |
+| ปิดรอบบำรุงรักษาได้ครั้งเดียว และประวัติเป็น append-only | unique, trigger |
+| เป้า KPI ไม่ซ้ำ (รวมเป้าระดับองค์กร) | unique + partial unique index |
+| ผล KPI ที่ยืนยันแล้วเปลี่ยนค่าไม่ได้ ยกเว้นเปิดกลับเป็นร่าง; เป้าของผลนั้นถูกตรึง | trigger |
+| ตัวชี้วัดที่มีเป้าแล้วเปลี่ยนทิศทาง/แหล่งข้อมูลไม่ได้ | trigger |
+
+## Phase 8 — Implemented (Notifications and integration)
+
+```mermaid
+erDiagram
+    users ||--o{ notifications : receives
+    notifications ||--o| notification_deliveries : "emailed by"
+    users ||--o{ notification_preferences : chooses
+    users ||--o{ api_tokens : "acts as"
+
+    notifications {
+        uuid id PK
+        uuid user_id FK
+        notification_type type
+        notification_category category
+        varchar title
+        varchar body
+        varchar link_path "internal path only"
+        varchar entity_type
+        uuid entity_id
+        varchar dedupe_key UK "reminders"
+        timestamptz read_at
+        timestamptz created_at
+    }
+    notification_deliveries {
+        uuid id PK
+        uuid notification_id FK,UK
+        delivery_status status
+        int attempts
+        timestamptz next_attempt_at
+        timestamptz locked_at
+        timestamptz sent_at
+        varchar last_error
+    }
+    notification_preferences {
+        uuid user_id PK,FK
+        notification_category category PK
+        boolean email_enabled
+    }
+    api_tokens {
+        uuid id PK
+        uuid user_id FK "owner"
+        char token_hash UK "SHA-256"
+        varchar prefix
+        varchar_array scopes
+        timestamptz expires_at
+        timestamptz revoked_at
+        timestamptz last_used_at
+    }
+```
+
+กติกาในฐานข้อมูล (`20261130010100_phase8_notifications_integrity`):
+
+- ลิงก์ต้องเป็น path ภายใน; แก้ได้เฉพาะ `read_at`
+- `SENT` ต้องมีเวลาส่ง; `SENDING` ต้องมีเวลาที่ claim; จำนวนครั้งไม่ติดลบ
+- scope ของโทเค็นอยู่ในรายการที่กำหนด อายุไม่เกิน 366 วัน แก้สิทธิ์หรือวันหมดอายุไม่ได้
+  และเพิกถอนแล้วคืนไม่ได้
+- การตั้งค่าการแจ้งเตือนเก็บใน `system_settings` (key `notifications`)
+
 ## Planned domain model (Conceptual)
 
 ```mermaid
@@ -708,8 +874,8 @@ erDiagram
 | 4 | `work_plans`, `projects`, `tasks`, `task_assignees`, `task_comments`, `task_updates`, `task_approvals`, `attachments`, `task_status_history`, `task_dependencies`, `task_number_sequences`, `approval_workflows`, `approval_workflow_steps` |
 | 5 | `tickets`, `ticket_categories`, `ticket_assignments`, `ticket_histories`, `ticket_comments`, `ticket_attachments`, `sla_policies`, `assets`, `asset_categories`, `asset_locations`, `asset_transfers`, `asset_status_history`, `asset_maintenance`, `laboratories`, `lab_devices`, `lab_inspections`, `lab_usages`, `infrastructure_systems`, `ip_subnets`, `ip_addresses`, `infrastructure_incidents`, `infrastructure_incident_updates`, `infrastructure_maintenance`, `document_number_sequences` |
 | 6 | `project_milestones`, `project_results`, `budget_categories`, `budget_plans`, `budget_items`, `budget_transactions`, `workload_categories`, `workload_groups`, `workload_items`, `workload_periods`, `workload_records`, `workload_evidences`, `workload_approvals` |
-| 7 | `calendar_events`, `maintenance_schedules`, `duty_schedules`, `kpi_definitions`, `kpi_periods`, `kpi_targets`, `kpi_reports` |
-| 8 | `notifications`, `jobs` (ถ้าจำเป็น), ตาราง supporting ของ integration |
+| 7 | `calendar_events`, `duty_schedules`, `maintenance_schedules`, `maintenance_schedule_records`, `kpi_categories`, `kpi_definitions`, `kpi_periods`, `kpi_targets`, `kpi_reports` |
+| 8 | `notifications`, `notification_deliveries`, `notification_preferences`, `api_tokens` (job อยู่ใน Redis ไม่มีตาราง `jobs`) |
 
 ## Conventions
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { apiJsonError, NO_STORE } from "@/lib/http/api";
 import { getRequestMeta } from "@/lib/http/request";
+import { assertUploadAllowed } from "@/lib/security/upload-limit";
 import { assertSameOrigin, badUpload, readUploadForm } from "@/lib/http/upload-request";
 import { uploadTicketAttachment } from "@/modules/helpdesk/attachment-service";
 import { ticketNotFound } from "@/modules/helpdesk/ticket-transaction";
@@ -18,6 +19,7 @@ export async function POST(
   try {
     const access = await requireApiUser();
     assertSameOrigin(request.headers);
+    await assertUploadAllowed(access.id);
 
     const ticketId = uuidSchema.safeParse((await params).ticketId);
     if (!ticketId.success) throw ticketNotFound();

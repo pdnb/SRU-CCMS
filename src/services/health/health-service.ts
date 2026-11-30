@@ -3,7 +3,7 @@ import { performance } from "node:perf_hooks";
 import { appConfig } from "@/config/app";
 import { prisma } from "@/lib/db/prisma";
 import { logger } from "@/lib/logger";
-import { getRedis } from "@/lib/redis/client";
+import { ensureRedisReady, getRedis } from "@/lib/redis/client";
 
 export type ProbeStatus = "ok" | "fail";
 export type OverallStatus = "ok" | "degraded";
@@ -74,9 +74,7 @@ const defaultProbes: HealthProbes = {
   redis: async () => {
     const redis = getRedis();
 
-    if (redis.status === "wait" || redis.status === "end") {
-      await redis.connect();
-    }
+    await ensureRedisReady(redis);
 
     const response = await redis.ping();
 

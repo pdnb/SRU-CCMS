@@ -10,7 +10,7 @@ export const appConfig = {
   organizationTh: "มหาวิทยาลัยราชภัฏสุราษฎร์ธานี",
   organizationEn: "Suratthani Rajabhat University",
   unitTh: "ศูนย์คอมพิวเตอร์",
-  version: "0.6.0",
+  version: "0.8.0",
   defaultLocale: "th-TH",
   timeZone: "Asia/Bangkok",
 } as const;

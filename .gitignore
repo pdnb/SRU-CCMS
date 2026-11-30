@@ -30,3 +30,6 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
+
+# E2E scratch output
+.e2e-output/

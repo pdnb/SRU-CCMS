@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Avatar,
+  Badge,
   Button,
   Drawer,
   Dropdown,
@@ -17,6 +18,7 @@ import {
   type MenuProps,
 } from "antd";
 import {
+  BellOutlined,
   LogoutOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
@@ -41,6 +43,7 @@ interface AppShellProps {
   fiscalYearLabel: string;
   version: string;
   permissions: string[];
+  unreadCount: number;
   user: ShellUser;
   children: React.ReactNode;
 }
@@ -50,6 +53,7 @@ export function AppShell({
   fiscalYearLabel,
   version,
   permissions,
+  unreadCount,
   user,
   children,
 }: AppShellProps) {
@@ -146,7 +150,11 @@ export function AppShell({
       {isMobile ? null : (
         <Sider width={260} collapsedWidth={80} collapsed={collapsed} trigger={null} theme="dark">
           <div className={styles.logoWrap}>
-            <Link href="/dashboard" aria-label="กลับไปหน้าแดชบอร์ด">
+            <Link
+              href="/dashboard"
+              // Expanded, the visible name labels the link; collapsed, there is none.
+              aria-label={collapsed ? "กลับไปหน้าแดชบอร์ด" : undefined}
+            >
               <AppLogo collapsed={collapsed} />
             </Link>
           </div>
@@ -177,7 +185,20 @@ export function AppShell({
             </div>
           </div>
           <div className={styles.headerRight}>
-            <Tag color="blue">{fiscalYearLabel}</Tag>
+            <Tag color="blue" className={styles.fiscalYear}>
+              {fiscalYearLabel}
+            </Tag>
+            <Link
+              href="/notifications"
+              className={styles.bell}
+              aria-label={
+                unreadCount > 0 ? `การแจ้งเตือน ยังไม่อ่าน ${unreadCount} รายการ` : "การแจ้งเตือน"
+              }
+            >
+              <Badge count={unreadCount} overflowCount={99} size="small">
+                <BellOutlined className={styles.bellIcon} />
+              </Badge>
+            </Link>
             <Dropdown menu={{ items: userMenu }} trigger={["click"]} placement="bottomRight">
               <Button type="text" className={styles.userButton}>
                 <Space size={8}>

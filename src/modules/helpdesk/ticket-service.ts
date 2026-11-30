@@ -1,4 +1,10 @@
 import "server-only";
+import {
+  notifyTicketAssigned,
+  notifyTicketComment,
+  notifyTicketCreated,
+  notifyTicketEscalated,
+} from "@/modules/notification/events/ticket-events";
 import type { TicketPriority } from "@/generated/prisma/enums";
 import type { ActorContext } from "@/modules/identity/user-service";
 import { canViewAsset } from "@/modules/asset-management/access";
@@ -101,6 +107,7 @@ export async function createTicket(
       priority: ticket.priority,
       categoryId: category.id,
     });
+    await notifyTicketCreated(tx, ticket.id, actor.actorUserId);
 
     return ticket.id;
   });
@@ -173,6 +180,7 @@ export async function assignTicket(
       before: ticketShape(ticket).assigneePersonnelId,
       after: person.id,
     });
+    await notifyTicketAssigned(tx, ticketId, actor.actorUserId);
 
     if (ticket.status === "NEW") {
       await changeTicketStatus(tx, ticket, "ASSIGNED", actor, { now });
@@ -408,6 +416,7 @@ export async function escalateTicket(
       createdAt: now,
     });
     await auditTicket(tx, actor, "helpdesk.ticket.escalated", ticketId, { level });
+    await notifyTicketEscalated(tx, ticketId, actor.actorUserId);
   });
 }
 
@@ -506,5 +515,6 @@ export async function addTicketComment(
       commentId: comment.id,
       isInternal: input.isInternal,
     });
+    await notifyTicketComment(tx, ticketId, input.isInternal, actor.actorUserId);
   });
 }

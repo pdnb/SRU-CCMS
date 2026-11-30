@@ -166,7 +166,14 @@ page / Server Action / Route Handler
 - `pino` แบบ structured JSON + redaction (`password`, `token`, `authorization`, `cookie`, `secret`)
 - Audit log (`audit_logs`) สำหรับ mutation สำคัญ และ login history (`login_history`)
 - Health endpoint: `GET /api/health` คืน 200 เมื่อทุก dependency พร้อม, 503 เมื่อ degraded
-- Phase 8: เพิ่ม metrics, tracing, alerting และ BullMQ worker
+- Phase 8: worker เขียน log โครงสร้างเดียวกัน; `src/instrumentation.ts` บันทึก error ที่ไม่มีผู้จัดการ;
+  Auth.js ใช้ logger กลาง · metrics, tracing และ alerting ยังไม่มี (Phase 9)
+
+### Background work และ integration (Phase 8, ADR-0010)
+
+- การแจ้งเตือนเขียนใน transaction ของการเปลี่ยนแปลง อีเมลเป็น outbox ใน PostgreSQL
+- `src/worker/` เป็น process แยก ใช้ service ชุดเดียวกับเว็บ ผ่าน BullMQ บน Redis
+- `src/app/api/v1/` ยืนยันตัวด้วย bearer token ผ่านตัวครอบเดียว `handleApi`
 
 ## 8. Time & fiscal year
 
@@ -201,7 +208,7 @@ page / Server Action / Route Handler
 - production: `script-src 'self' 'nonce-<random>' 'strict-dynamic'`
 - development: ผ่อนปรนเพื่อให้ Turbopack HMR ทำงาน
 - ยังคง `style-src 'unsafe-inline'` สำหรับ Ant Design CSS-in-JS
-  (กำหนดปิดใน Phase 8)
+  (ยังเปิดไว้ ดู Known gaps ใน security baseline)
 - `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`
 
 ## 11. Deployment topology (เป้าหมาย)
@@ -209,7 +216,7 @@ page / Server Action / Route Handler
 ```
 Coolify
  ├── app (Next.js standalone, healthcheck /api/health)
- ├── worker (BullMQ — Phase 8)
+ ├── worker (BullMQ, Docker target `worker`)
  ├── postgres (persistent volume + backup)
  ├── redis (persistent volume)
  └── S3-compatible object storage (ใช้ตั้งแต่ Phase 4)
@@ -228,8 +235,8 @@ Migration ใช้ one-shot job (`prisma migrate deploy`) ก่อนเปิ
 | 4 | Work plans, projects, tasks, approvals, attachments | ✅ เสร็จ |
 | 5 | Helpdesk, assets, laboratories, infrastructure | ✅ เสร็จ |
 | 6 | Projects/budget, workload | ✅ เสร็จ (รอตรวจรับ) |
-| 7 | Calendar, KPI, reporting, Excel/PDF | ⏸ |
-| 8 | Notifications, BullMQ, tests, security/performance, a11y | ⏸ |
+| 7 | Calendar, KPI, reporting, Excel/PDF | ✅ เสร็จ (นโยบายรอยืนยัน) |
+| 8 | Notifications, BullMQ, tests, security/performance, a11y | ✅ เสร็จ (รอตรวจรับ) |
 | 9 | Production deployment on Coolify, backup/restore, monitoring | ⏸ |
 
 ## 13. Architectural decisions
@@ -242,3 +249,5 @@ Migration ใช้ one-shot job (`prisma migrate deploy`) ก่อนเปิ
 - [ADR-0006 — Work management](docs/architecture/adr/0006-work-management.md)
 - [ADR-0007 — IT service & asset management](docs/architecture/adr/0007-it-service-asset-management.md)
 - [ADR-0008 — Project, budget & workload](docs/architecture/adr/0008-project-budget-workload.md)
+- [ADR-0009 — Calendar, KPI & reporting](docs/architecture/adr/0009-calendar-kpi-reporting.md)
+- [ADR-0010 — Integration & quality assurance](docs/architecture/adr/0010-integration-quality.md)

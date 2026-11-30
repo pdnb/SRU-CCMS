@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/db/prisma";
 import type { ActorContext } from "@/modules/identity/user-service";
+import { notifyTaskReviewers } from "@/modules/notification/events/task-events";
 import {
   approvalBlockReason,
   can,
@@ -151,6 +152,8 @@ export async function decideApproval(
         note: comment ?? undefined,
         data: { completedAt: decidedAt, completedById: actor.actorUserId },
       });
+    } else {
+      await notifyTaskReviewers(tx, taskId, actor.actorUserId);
     }
   });
 }

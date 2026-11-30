@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { apiJsonError, NO_STORE } from "@/lib/http/api";
 import { getRequestMeta } from "@/lib/http/request";
+import { assertUploadAllowed } from "@/lib/security/upload-limit";
 import { assertSameOrigin, badUpload, readUploadForm } from "@/lib/http/upload-request";
 import { uuidSchema } from "@/modules/organization/schemas";
 import { requireApiUser } from "@/modules/work-management/api-access";
@@ -16,6 +17,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tas
   try {
     const access = await requireApiUser();
     assertSameOrigin(request.headers);
+    await assertUploadAllowed(access.id);
 
     const taskId = uuidSchema.safeParse((await params).taskId);
     if (!taskId.success) throw taskNotFound();

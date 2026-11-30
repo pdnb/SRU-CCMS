@@ -21,25 +21,12 @@ describe("navigation", () => {
     expect(keys).toContain("login-history");
   });
 
-  it("keeps a group when it still contains permission-free (future) items", () => {
-    const visible = visibleNavigation(["dashboard.view"]);
-    const systemGroup = visible.find((group) => group.key === "system");
+  it("drops a whole group when the user may open none of its items", () => {
+    const keys = visibleNavigation(["dashboard.view"]).map((group) => group.key);
 
-    // The admin "system" group survives because of the future "settings" item,
-    // which has no permission gate and is shown disabled.
-    expect(systemGroup).toBeDefined();
-    expect(systemGroup!.items.every((item) => !item.enabled)).toBe(true);
-  });
-
-  it("keeps disabled future-phase items visible regardless of permissions", () => {
-    const visible = visibleNavigation(["dashboard.view"]);
-    const keys = visible.flatMap((group) => group.items).map((item) => item.key);
-
-    // Future modules have no permission gate, so they remain visible as disabled.
-    expect(keys).toContain("kpi");
-    expect(navigation.flatMap((group) => group.items).find((i) => i.key === "kpi")?.enabled).toBe(
-      false,
-    );
+    // Since Phase 8 no unfinished, permission-free item keeps the admin group alive.
+    expect(keys).not.toContain("system");
+    expect(keys).toContain("overview");
   });
 });
 

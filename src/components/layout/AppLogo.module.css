@@ -16,7 +16,8 @@
   width: 40px;
   height: 40px;
   border-radius: 8px;
-  background: #1677ff;
+  /* White on this blue meets WCAG AA (4.5:1); the lighter default does not. */
+  background: #0958d9;
   color: #ffffff;
   font-size: 14px;
   font-weight: 700;

@@ -3,6 +3,7 @@ import type { TaskPriority, TaskStatus } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/db/prisma";
 import { getFiscalYear } from "@/lib/datetime/fiscal-year";
 import type { ActorContext } from "@/modules/identity/user-service";
+import { notifyTaskAssigned } from "@/modules/notification/events/task-events";
 import {
   canManageUnit,
   canViewTask,
@@ -253,6 +254,10 @@ export async function createTask(
         primaryId: assignees.primaryId,
       });
 
+      if (status === "ASSIGNED") {
+        await notifyTaskAssigned(tx, task.id, assignees.ids, actor.actorUserId);
+      }
+
       return task.id;
     },
     { maxWait: 10_000, timeout: 15_000 },
@@ -382,6 +387,11 @@ export async function setAssignees(
       after: next.ids,
       primaryId: next.primaryId,
     });
+
+    // A draft is announced when it is published.
+    if (task.status !== "DRAFT") {
+      await notifyTaskAssigned(tx, taskId, added, actor.actorUserId);
+    }
 
     if (task.status === "PENDING" && next.ids.length > 0) {
       await changeStatus(tx, task, "ASSIGNED", actor);

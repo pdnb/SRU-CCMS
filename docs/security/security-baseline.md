@@ -158,20 +158,45 @@
 ข้อควรระวัง: ผู้ถือ `budget.plans.manage` สร้างแผน จัดสรร และเบิกจ่ายได้ด้วยคนเดียว
 (บทบาทตั้งต้นไม่มีการแยกหน้าที่หรือขั้นอนุมัติการเบิกจ่าย)
 
-## Known gaps (จะปิดใน Phase ถัดไป)
+## Phase 8 — Implemented
 
-| Gap | แผน |
-|---|---|
-| Google OAuth ยังไม่ทดสอบกับ Google จริง | ทดสอบ staging ก่อน production (Phase 9) |
-| ยังไม่มี email delivery สำหรับ reset password / แจ้งเตือน | Phase 8 (notification infrastructure) |
-| CSP ยังใช้ `style-src 'unsafe-inline'` | Phase 8 (AntD nonce/style hardening) |
-| ยังไม่มี rate limit ของการอัปโหลดและ quota พื้นที่รวม | Phase 8 |
-| ไฟล์ CSV ไม่ได้ล้างสูตร (formula injection เมื่อเปิดในสเปรดชีต) | พิจารณา Phase 8 |
-| ไฟล์ที่ soft delete ยังอยู่ใน storage ไม่มีนโยบายเก็บรักษา/ลบถาวร | ต้องกำหนดนโยบาย |
-| ยังไม่มี Malware scan สำหรับไฟล์แนบ | Phase 8 (ตามผู้ให้บริการ) |
-| ยังไม่มี Backup automation / restore test | Phase 9 |
-| ยังไม่มี MFA | พิจารณา Phase 8/9 ตามนโยบายมหาวิทยาลัย |
-| ยังไม่มี per-user session list | พิจารณา Phase 8 (JWT stateless; ใช้ force sign-out แทน) |
+- API `/api/v1` รับเฉพาะ bearer token ไม่อ่าน cookie; เก็บเฉพาะ SHA-256; หมดอายุไม่เกิน 365 วัน;
+  สิทธิ์ไม่เกินบัญชีเจ้าของ; ออกให้บัญชีที่มีสิทธิ์มากกว่าผู้ออกไม่ได้; rate limit ต่อโทเค็นและต่อ IP
+- การแจ้งเตือนเข้าถึงได้เฉพาะเจ้าของ ข้อความไม่คัดลอกความคิดเห็น เหตุผล หรือบันทึกภายใน
+- ลิงก์รีเซ็ตรหัสผ่านในคิวเข้ารหัส AES-256-GCM
+- แก้ rate limit การล็อกอินที่ fail-open ขณะ Redis กำลังเชื่อมต่อ (known issue 17)
+- จำกัดอัปโหลด 30 ครั้ง/10 นาที ต่อบัญชี
+- log ของ error ที่ไม่มีผู้จัดการและของ Auth.js ไม่มี query string, header หรือข้อมูลจาก provider;
+  log การรีเซ็ตรหัสผ่านใช้ hash แทนตัวอักษรต้นของอีเมล/ชื่อผู้ใช้
+- override `effect` เป็น 3.22.1 (GHSA-7589-6fvf-x4pw ผ่าน `prisma`)
+- เทสต์เชิงโครงสร้าง (`tests/unit/phase8/security-surface.test.ts`): Server Action และ
+  Route Handler ทุกตัวตรวจสิทธิ์, route ที่ใช้ cookie และเขียนข้อมูลตรวจ origin,
+  ไม่มี raw SQL จาก string หรือการฉีด HTML, client component ไม่แตะ secret
+
+### ผลตรวจ (2026-11-30)
+
+ขอบเขตที่ตรวจ: `pnpm audit` (ทั้งหมดและ production), การค้น secret ใน client bundle และ git,
+Docker image, เทสต์ด้านบน, E2E ด้านสิทธิ์ header open redirect XSS และ token
+**ไม่พบข้อค้นพบระดับ critical หรือ high ที่ยังเปิดอยู่ในขอบเขตนี้**
+นี่เป็นการตรวจโดยผู้พัฒนาด้วยเครื่องมืออัตโนมัติและการ review โค้ด **ไม่ใช่ penetration test
+โดยผู้ตรวจอิสระ** และไม่ได้รัน DAST scanner
+
+## Known gaps
+
+| Gap | ระดับที่ประเมิน | แผน |
+|---|---|---|
+| Google OAuth ยังไม่ทดสอบกับ Google จริง | ต้องตรวจก่อนเปิดใช้ | Phase 9 (staging) |
+| CSP ยังใช้ `style-src 'unsafe-inline'` (Ant Design CSS-in-JS และ inline style) | ต่ำ | เปิดไว้ |
+| ยังไม่มี Malware scan สำหรับไฟล์แนบ | กลาง | ตามผู้ให้บริการที่จะใช้ |
+| ยังไม่มี quota พื้นที่เก็บไฟล์รวม | กลาง | ต้องกำหนดนโยบาย |
+| ไฟล์ CSV ที่ผู้ใช้แนบไม่ได้ล้างสูตร | ต่ำ | เปิดไว้ |
+| ไฟล์ที่ soft delete ยังอยู่ใน storage | ต่ำ | ต้องกำหนดนโยบาย |
+| IP ของ rate limit เชื่อ `X-Forwarded-For` | ต้องตั้ง proxy ให้เขียนทับ | Phase 9 |
+| rate limit fail-open เมื่อ Redis ล่ม (ยังมี account lockout) | ต่ำ | เปิดไว้ |
+| โทเค็น API ไม่ถูกเพิกถอนเมื่อบังคับออกจากระบบ | กลาง | เพิกถอนโทเค็นหรือปิดบัญชี |
+| build แบบ standalone ในเครื่องคัดลอก `.env` ไปไว้ใน `.next/standalone` (Docker image ไม่มี) | กลาง ถ้า deploy จากโฟลเดอร์ | deploy ด้วย Docker image เท่านั้น |
+| ยังไม่มี Backup automation / restore test | ต้องมีก่อน go-live | Phase 9 |
+| ยังไม่มี MFA และ per-user session list | ตามนโยบายมหาวิทยาลัย | พิจารณาภายหลัง |
 
 ## มาตรฐานที่ต้องยึด
 

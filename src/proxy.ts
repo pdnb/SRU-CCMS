@@ -41,7 +41,12 @@ const API_PERMISSIONS: ReadonlyArray<readonly [RegExp, PermissionCode]> = [
 const isProduction = process.env.NODE_ENV === "production";
 
 function isPublicPath(pathname: string): boolean {
-  return PUBLIC_PATHS.has(pathname) || pathname.startsWith("/api/auth/");
+  return (
+    PUBLIC_PATHS.has(pathname) ||
+    pathname.startsWith("/api/auth/") ||
+    // Authenticated by bearer token inside each handler; cookies play no part.
+    pathname.startsWith("/api/v1/")
+  );
 }
 
 function buildCsp(nonce: string): string {

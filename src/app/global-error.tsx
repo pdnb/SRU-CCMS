@@ -34,7 +34,7 @@ export default function GlobalError({
               padding: "8px 20px",
               borderRadius: 6,
               border: "none",
-              background: "#1677ff",
+              background: "#0958d9",
               color: "#ffffff",
               cursor: "pointer",
               fontSize: 14,

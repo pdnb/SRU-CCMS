@@ -5,7 +5,9 @@
 | Service | Image | Host port | Purpose |
 |---|---|---|---|
 | `db` | `postgres:18-alpine` | 5433 | PostgreSQL for local development |
-| `redis` | `redis:8-alpine` | 6380 | Redis (health checks, future BullMQ) |
+| `redis` | `redis:8-alpine` | 6380 | Redis (health checks, rate limits, BullMQ) |
+| `mailpit` | `axllent/mailpit` | 8025, 1025 (localhost only) | Local SMTP sink with a web inbox |
+| `worker` | built from `docker/Dockerfile` (`worker` target) | — | Background jobs; profile `tools`, needs `AUTH_SECRET` in the shell |
 | `app` | built from `docker/Dockerfile` (`dev` target) | 3000 | Next.js dev server with hot reload |
 | `migrate` | built from `docker/Dockerfile` (`migrate` target) | — | One-shot `prisma migrate deploy` |
 

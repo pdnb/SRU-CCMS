@@ -32,7 +32,11 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   reactStrictMode: true,
-  serverExternalPackages: ["pino", "ioredis", "pg", "argon2"],
+  serverExternalPackages: ["pino", "ioredis", "pg", "argon2", "pdfkit"],
+  // PDF export reads the Thai fonts at run time, which tracing cannot see.
+  outputFileTracingIncludes: {
+    "/api/reports/[key]/export": ["./assets/fonts/**"],
+  },
   experimental: {
     // Above MAX_UPLOAD_BYTES: the proxy truncates larger bodies without an error.
     proxyClientMaxBodySize: "11mb",

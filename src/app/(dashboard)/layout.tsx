@@ -5,6 +5,7 @@ import { getFiscalYear } from "@/lib/datetime/fiscal-year";
 import { getPublicSettings, getStringSetting } from "@/services/settings/settings-service";
 import { AppShell } from "@/components/layout/AppShell";
 import { getSessionAccess } from "@/modules/identity/session";
+import { countUnread } from "@/modules/notification/query-service";
 
 // The shell renders live organization settings and the current Thai fiscal
 // year, so it must be evaluated per request rather than at build time.
@@ -40,6 +41,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       fiscalYearLabel={fiscalYear.label}
       version={appConfig.version}
       permissions={access.permissions}
+      unreadCount={await countUnread(access.id)}
       user={{
         displayName: access.displayName,
         username: access.username,

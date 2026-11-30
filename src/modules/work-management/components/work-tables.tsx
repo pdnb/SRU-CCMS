@@ -28,7 +28,9 @@ export interface TaskTableRow {
   assigneeCount: number;
 }
 
-const progressBar = (value: number) => <Progress percent={value} size="small" />;
+const progressBar = (value: number) => (
+  <Progress percent={value} size="small" aria-label="ความคืบหน้า" />
+);
 
 const taskColumns: ColumnsType<TaskTableRow> = [
   {

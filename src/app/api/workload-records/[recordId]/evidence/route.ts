@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { apiJsonError, NO_STORE } from "@/lib/http/api";
 import { getRequestMeta } from "@/lib/http/request";
+import { assertUploadAllowed } from "@/lib/security/upload-limit";
 import { assertSameOrigin, badUpload, readUploadForm } from "@/lib/http/upload-request";
 import { uuidSchema } from "@/modules/organization/schemas";
 import { uploadEvidence } from "@/modules/personnel-workload/evidence-service";
@@ -18,6 +19,7 @@ export async function POST(
   try {
     const access = await requireApiUser();
     assertSameOrigin(request.headers);
+    await assertUploadAllowed(access.id);
 
     const recordId = uuidSchema.safeParse((await params).recordId);
     if (!recordId.success) throw recordNotFound();

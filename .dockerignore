@@ -16,3 +16,5 @@ playwright-report
 test-results
 *.log
 src/generated
+.e2e-output
+playwright.config.ts
