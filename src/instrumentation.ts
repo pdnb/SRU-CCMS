@@ -1,6 +1,15 @@
 /** Next.js server instrumentation. */
 import type { Instrumentation } from "next";
 
+/** Runs once when the server starts, before it answers any request. */
+export async function register(): Promise<void> {
+  // Written as a positive test so the edge bundle drops the import.
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    const { enforcePreflight } = await import("@/lib/deploy/preflight");
+    enforcePreflight("web");
+  }
+}
+
 /**
  * Errors no handler caught (render, Route Handler, Server Action, proxy) go to
  * the structured log. Only the path is kept: query strings can carry one-time

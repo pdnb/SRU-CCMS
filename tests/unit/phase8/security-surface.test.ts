@@ -25,7 +25,7 @@ const files = sources().map((file) => ({
 
 /** Calls that establish who is asking, from the database or a verified token. */
 const GUARDS =
-  /\b(workRequest|actorForPermission|requirePermission|requireAnyPermission|requireAuth|getSessionAccess|requireApiUser|actorAndScopeForPermission|handleApi)\s*\(/;
+  /\b(workRequest|actorForPermission|requirePermission|requireAnyPermission|requireAuth|getSessionAccess|requireApiUser|actorAndScopeForPermission|handleApi|requireMonitorToken)\s*\(/;
 
 /** Reachable without a session by design. */
 const PUBLIC_ACTIONS = new Set([

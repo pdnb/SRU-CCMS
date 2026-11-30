@@ -2,6 +2,10 @@
 import "dotenv/config";
 
 async function main(): Promise<void> {
+  // First, so that unsafe settings stop the worker before it touches a service.
+  const { enforcePreflight } = await import("@/lib/deploy/preflight");
+  enforcePreflight("worker");
+
   // Imported after dotenv so environment validation sees the variables.
   const { logger } = await import("@/lib/logger");
   const { getMailConfig } = await import("@/lib/mail/config");

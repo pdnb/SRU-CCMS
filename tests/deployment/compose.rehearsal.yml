@@ -1,0 +1,58 @@
+# Added to docker/docker-compose.prod.yml by the deployment rehearsal only:
+# the pieces a real installation gets from elsewhere (TLS proxy, S3, SMTP),
+# plus one database port on loopback so that the rehearsal can assert on data.
+# Never use this file on a server.
+
+services:
+  proxy:
+    # The proxy Coolify uses, with its default self-signed certificate.
+    image: traefik:v3.6
+    command:
+      - --entrypoints.websecure.address=:443
+      - --providers.file.filename=/etc/traefik/dynamic.yml
+    ports:
+      - "127.0.0.1:${REHEARSAL_HTTPS_PORT}:443"
+    volumes:
+      - ../tests/deployment/traefik-dynamic.yml:/etc/traefik/dynamic.yml:ro
+
+  db:
+    ports:
+      - "127.0.0.1:${REHEARSAL_DB_PORT}:5432"
+
+  smtp:
+    image: axllent/mailpit:v1.27
+    networks:
+      default:
+        aliases: [smtp.rehearsal.test]
+    ports:
+      - "127.0.0.1:${REHEARSAL_MAIL_PORT}:8025"
+
+  s3:
+    # Stands in for the university's S3-compatible storage.
+    image: versity/versitygw:latest
+    entrypoint: ["sh", "-c", "mkdir -p /data/sru-ccms && exec versitygw posix /data"]
+    environment:
+      ROOT_ACCESS_KEY: ${S3_ACCESS_KEY_ID}
+      ROOT_SECRET_KEY: ${S3_SECRET_ACCESS_KEY}
+    volumes:
+      - s3data:/data
+    networks:
+      default:
+        aliases: [s3.rehearsal.test]
+
+  offsite:
+    # A second server, so that backups survive the loss of the first one.
+    image: versity/versitygw:latest
+    entrypoint: ["sh", "-c", "mkdir -p /data/sru-ccms-backup && exec versitygw posix /data"]
+    environment:
+      ROOT_ACCESS_KEY: ${BACKUP_OFFSITE_ACCESS_KEY_ID}
+      ROOT_SECRET_KEY: ${BACKUP_OFFSITE_SECRET_ACCESS_KEY}
+    volumes:
+      - offsitedata:/data
+    networks:
+      default:
+        aliases: [offsite.rehearsal.test]
+
+volumes:
+  s3data:
+  offsitedata:

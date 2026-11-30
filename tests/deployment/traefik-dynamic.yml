@@ -1,0 +1,12 @@
+http:
+  routers:
+    web:
+      rule: Host(`ccms.rehearsal.test`)
+      entryPoints: [websecure]
+      tls: {}
+      service: web
+  services:
+    web:
+      loadBalancer:
+        servers:
+          - url: http://web:3000

@@ -4,8 +4,10 @@
 # SRU-CCMS — multi-stage image
 #   dev      : local development with hot reload
 #   builder  : prisma generate + next build (standalone)
-#   migrate  : one-shot `prisma migrate deploy` runner
+#   migrate  : one-shot `prisma migrate deploy` runner (local development)
+#   release  : production release job: preflight, migrate, seed, database grants
 #   worker   : background jobs (BullMQ), non-root
+#   backup   : scheduled backups and restore checks, non-root
 #   runner   : minimal production web runtime (non-root)
 # ---------------------------------------------------------------------------
 
@@ -43,6 +45,37 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY package.json pnpm-lock.yaml tsconfig.json prisma.config.ts ./
 COPY prisma ./prisma
 CMD ["pnpm", "prisma", "migrate", "deploy"]
+
+# Runs once per deployment, before the web application and the worker start.
+# It calls the CLIs through node so that it needs neither pnpm nor root.
+FROM base AS release
+ENV NODE_ENV=production
+RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json tsconfig.json prisma.config.ts ./
+COPY prisma ./prisma
+COPY --from=builder /app/src ./src
+USER nextjs
+CMD ["node", "--import", "tsx", "src/ops/release.ts"]
+
+# Same PostgreSQL major version as the server, for pg_dump and pg_restore.
+FROM postgres:18-alpine AS backup
+RUN apk add --no-cache rclone age tzdata \
+  && addgroup -S -g 1001 nodejs && adduser -S -u 1001 -G nodejs nextjs \
+  && mkdir -p /backups /app/storage \
+  && chown 1001:1001 /backups /app/storage
+COPY docker/backup /opt/backup
+# A checkout on Windows must not leave CR characters in the scripts.
+RUN sed -i 's/\r$//' /opt/backup/*.sh && chmod 755 /opt/backup/*.sh
+ENV TZ=Asia/Bangkok
+ENV HOME=/tmp
+# uid 1001 matches the web image, whose attachment files are owner-readable only.
+USER 1001:1001
+STOPSIGNAL SIGTERM
+HEALTHCHECK --interval=60s --timeout=10s --start-period=60s --retries=3 \
+  CMD test -n "$(find /tmp/scheduler.alive -mmin -180)"
+ENTRYPOINT []
+CMD ["/opt/backup/scheduler.sh"]
 
 FROM base AS prod-deps
 COPY package.json pnpm-lock.yaml ./

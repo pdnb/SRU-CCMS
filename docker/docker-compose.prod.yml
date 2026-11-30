@@ -1,0 +1,210 @@
+# SRU-CCMS — production stack (Coolify "Docker Compose" build pack, ADR-0011)
+#
+# Coolify: Base Directory "/", Compose location "/docker/docker-compose.prod.yml".
+# Give the domain to the `web` service, port 3000. Variables are listed in
+# docker/production.env.example; see docs/deployment/coolify.md.
+#
+# No service publishes a port: the platform proxy reaches `web` on the project
+# network, and nothing else is reachable from outside.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-hardening: &hardening
+  security_opt:
+    - no-new-privileges:true
+  logging: *logging
+
+# Settings shared by the web application and the worker. They connect as the
+# restricted database account that the release job maintains.
+x-app-environment: &app-environment
+  NODE_ENV: production
+  # Fixed on purpose: a production stack must not start with unsafe settings.
+  PREFLIGHT_MODE: enforce
+  APP_URL: ${APP_URL:?}
+  AUTH_URL: ${APP_URL:?}
+  APP_TIMEZONE: Asia/Bangkok
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  DATABASE_URL: postgresql://${APP_DB_USER:-ccms_app}:${APP_DB_PASSWORD:?}@db:5432/${POSTGRES_DB:-sru_ccms}?schema=public
+  REDIS_URL: redis://:${REDIS_PASSWORD:?}@redis:6379
+  AUTH_SECRET: ${AUTH_SECRET:?}
+  AUTH_GOOGLE_ID: ${AUTH_GOOGLE_ID:-}
+  AUTH_GOOGLE_SECRET: ${AUTH_GOOGLE_SECRET:-}
+  AUTH_GOOGLE_AUTO_PROVISION: ${AUTH_GOOGLE_AUTO_PROVISION:-false}
+  ALLOWED_EMAIL_DOMAINS: ${ALLOWED_EMAIL_DOMAINS:-sru.ac.th}
+  ALLOWED_EMAILS: ${ALLOWED_EMAILS:-}
+  DENIED_EMAILS: ${DENIED_EMAILS:-}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_SECURE: ${SMTP_SECURE:-false}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  MAIL_FROM: ${MAIL_FROM:-SRU-CCMS <no-reply@sru.ac.th>}
+  # "s3" (recommended) or "local" (the appstorage volume).
+  STORAGE_DRIVER: ${STORAGE_DRIVER:?}
+  STORAGE_LOCAL_DIR: /app/storage
+  S3_ENDPOINT: ${S3_ENDPOINT:-}
+  S3_REGION: ${S3_REGION:-}
+  S3_BUCKET: ${S3_BUCKET:-}
+  S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+  S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+  S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-false}
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ccms_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:-sru_ccms}
+    volumes:
+      # PostgreSQL 18+ images expect the volume one level above the data directory.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: the temporary server of the first start listens on the socket only.
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    stop_grace_period: 60s
+    shm_size: 256mb
+    logging: *logging
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    # Through the image entrypoint so that Redis still drops root. BullMQ
+    # requires noeviction; the append-only file keeps queued jobs.
+    command:
+      - sh
+      - -c
+      - exec docker-entrypoint.sh redis-server --appendonly yes --maxmemory-policy noeviction --requirepass "$$REDIS_PASSWORD"
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?}
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+
+  release:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: release
+    image: ${IMAGE_PREFIX:-sru-ccms}-release:${APP_VERSION:-latest}
+    # One-shot. `exclude_from_hc` stops Coolify reporting the stack unhealthy
+    # because this container has exited.
+    restart: "no"
+    exclude_from_hc: true
+    environment:
+      NODE_ENV: production
+      PREFLIGHT_MODE: enforce
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      # The owner account: migrations change the structure.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ccms_owner}:${POSTGRES_PASSWORD:?}@db:5432/${POSTGRES_DB:-sru_ccms}?schema=public
+      APP_DB_USER: ${APP_DB_USER:-ccms_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?}
+      # Only needed until the first administrator exists.
+      SEED_ADMIN_USERNAME: ${SEED_ADMIN_USERNAME:-admin}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_ADMIN_DISPLAY_NAME: ${SEED_ADMIN_DISPLAY_NAME:-ผู้ดูแลระบบสูงสุด}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    <<: *hardening
+
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: runner
+    image: ${IMAGE_PREFIX:-sru-ccms}-web:${APP_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      <<: *app-environment
+      MONITORING_TOKEN: ${MONITORING_TOKEN:-}
+      BACKUP_MAX_AGE_HOURS: ${BACKUP_MAX_AGE_HOURS:-26}
+    expose:
+      - "3000"
+    volumes:
+      - appstorage:/app/storage
+    depends_on:
+      release:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    init: true
+    <<: *hardening
+
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: worker
+    image: ${IMAGE_PREFIX:-sru-ccms}-worker:${APP_VERSION:-latest}
+    restart: unless-stopped
+    environment: *app-environment
+    depends_on:
+      release:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    # The worker allows running jobs 30 seconds to finish.
+    stop_grace_period: 40s
+    <<: *hardening
+
+  backup:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: backup
+    image: ${IMAGE_PREFIX:-sru-ccms}-backup:${APP_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Bangkok
+      APP_VERSION: ${APP_VERSION:-latest}
+      # libpq form: no "?schema=" parameter.
+      BACKUP_DATABASE_URL: postgresql://${POSTGRES_USER:-ccms_owner}:${POSTGRES_PASSWORD:?}@db:5432/${POSTGRES_DB:-sru_ccms}
+      BACKUP_TIME: ${BACKUP_TIME:-01:00}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      BACKUP_RESTORE_CHECK_DAY: ${BACKUP_RESTORE_CHECK_DAY:-7}
+      BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:-}
+      BACKUP_OFFSITE_ENDPOINT: ${BACKUP_OFFSITE_ENDPOINT:-}
+      BACKUP_OFFSITE_REGION: ${BACKUP_OFFSITE_REGION:-}
+      BACKUP_OFFSITE_BUCKET: ${BACKUP_OFFSITE_BUCKET:-}
+      BACKUP_OFFSITE_PREFIX: ${BACKUP_OFFSITE_PREFIX:-sru-ccms}
+      BACKUP_OFFSITE_ACCESS_KEY_ID: ${BACKUP_OFFSITE_ACCESS_KEY_ID:-}
+      BACKUP_OFFSITE_SECRET_ACCESS_KEY: ${BACKUP_OFFSITE_SECRET_ACCESS_KEY:-}
+      BACKUP_OFFSITE_FORCE_PATH_STYLE: ${BACKUP_OFFSITE_FORCE_PATH_STYLE:-false}
+      STORAGE_DRIVER: ${STORAGE_DRIVER:?}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_REGION: ${S3_REGION:-}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-false}
+    volumes:
+      - backups:/backups
+      - appstorage:/app/storage:ro
+    depends_on:
+      release:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+    <<: *hardening
+
+volumes:
+  pgdata:
+  redisdata:
+  appstorage:
+  backups:

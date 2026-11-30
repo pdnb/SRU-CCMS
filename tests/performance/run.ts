@@ -19,6 +19,8 @@ const standalone = path.resolve(".next/standalone");
 const env: NodeJS.ProcessEnv = {
   ...process.env,
   NODE_ENV: "production",
+  // A scratch stack on plain HTTP with fixed test secrets.
+  PREFLIGHT_MODE: "warn",
   DATABASE_URL,
   REDIS_URL,
   AUTH_SECRET: "perf-scratch-secret-0123456789-0123456789-ab",

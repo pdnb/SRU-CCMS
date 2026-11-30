@@ -1,0 +1,25 @@
+# Disaster recovery only (docs/deployment/backup-restore.md). Used together with
+# docker-compose.prod.yml; not part of the deployed stack.
+#
+#   docker compose -f docker/docker-compose.prod.yml -f docker/docker-compose.restore.yml \
+#     run --rm --no-deps restore /opt/backup/restore.sh offsite:<name>
+
+services:
+  restore:
+    extends:
+      file: docker-compose.prod.yml
+      service: backup
+    restart: "no"
+    command: ["/opt/backup/restore.sh"]
+    environment:
+      # The owner account and an empty database.
+      RESTORE_DATABASE_URL: postgresql://${POSTGRES_USER:-ccms_owner}:${POSTGRES_PASSWORD:?}@db:5432/${POSTGRES_DB:-sru_ccms}
+      RESTORE_FILES_DIR: /app/storage
+      # "true" uploads attachments to the (empty) bucket in S3_*.
+      RESTORE_TO_S3: ${RESTORE_TO_S3:-false}
+      BACKUP_AGE_IDENTITY_FILE: /identity/age.key
+    volumes: !override
+      - backups:/backups:ro
+      - appstorage:/app/storage
+      # The private key is mounted only for the restore and removed afterwards.
+      - ${BACKUP_IDENTITY_DIR:-./identity}:/identity:ro

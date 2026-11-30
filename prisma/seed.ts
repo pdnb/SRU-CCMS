@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { PrismaClient } from "../src/generated/prisma/client";
+import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 import { createPgAdapter } from "../src/lib/db/adapter";
 import { getFiscalYear } from "../src/lib/datetime/fiscal-year";
 import { fiscalYearRange } from "../src/modules/system/fiscal-year";
@@ -53,8 +53,8 @@ async function seedSettings(): Promise<void> {
   for (const setting of defaultSettings) {
     await prisma.systemSetting.upsert({
       where: { key: setting.key },
+      // The value belongs to the installation once the row exists.
       update: {
-        value: setting.value,
         description: setting.description,
         isPublic: setting.isPublic,
       },
@@ -65,11 +65,20 @@ async function seedSettings(): Promise<void> {
   console.log(`Seeded ${defaultSettings.length} system settings.`);
 }
 
-async function seedPermissions(): Promise<Map<string, string>> {
+interface SeededPermissions {
+  ids: Map<string, string>;
+  /** Codes that did not exist before this run, i.e. added by this version. */
+  added: Set<string>;
+}
+
+async function seedPermissions(db: Prisma.TransactionClient): Promise<SeededPermissions> {
   const ids = new Map<string, string>();
+  const existing = new Set(
+    (await db.permission.findMany({ select: { code: true } })).map((row) => row.code),
+  );
 
   for (const permission of PERMISSIONS) {
-    const row = await prisma.permission.upsert({
+    const row = await db.permission.upsert({
       where: { code: permission.code },
       update: {
         name: permission.name,
@@ -84,22 +93,32 @@ async function seedPermissions(): Promise<Map<string, string>> {
     ids.set(row.code, row.id);
   }
 
-  console.log(`Seeded ${ids.size} permissions.`);
-  return ids;
+  const added = new Set([...ids.keys()].filter((code) => !existing.has(code)));
+  console.log(`Seeded ${ids.size} permissions (${added.size} new).`);
+  return { ids, added };
 }
 
-async function seedRoles(permissionIds: Map<string, string>): Promise<void> {
+/**
+ * The seed runs on every release, so it must not undo what administrators
+ * changed. Default permissions are linked only to a new role, or when the
+ * permission itself is new. SUPER_ADMIN always holds everything.
+ */
+
+async function seedRoles(
+  db: Prisma.TransactionClient,
+  { ids: permissionIds, added }: SeededPermissions,
+): Promise<void> {
   const resetRolePermissions = process.env.SEED_RESET_ROLE_PERMISSIONS === "true";
   let linked = 0;
 
   for (const definition of SYSTEM_ROLES) {
-    const role = await prisma.role.upsert({
+    const existing = await db.role.findUnique({
       where: { code: definition.code },
-      update: {
-        name: definition.name,
-        description: definition.description,
-        isSystem: definition.isSystem,
-      },
+      select: { id: true },
+    });
+    const role = await db.role.upsert({
+      where: { code: definition.code },
+      update: { isSystem: definition.isSystem },
       create: {
         code: definition.code,
         name: definition.name,
@@ -110,7 +129,7 @@ async function seedRoles(permissionIds: Map<string, string>): Promise<void> {
     });
 
     if (resetRolePermissions) {
-      await prisma.rolePermission.deleteMany({ where: { roleId: role.id } });
+      await db.rolePermission.deleteMany({ where: { roleId: role.id } });
     }
 
     const permissionIdsForRole = definition.permissions
@@ -121,8 +140,15 @@ async function seedRoles(permissionIds: Map<string, string>): Promise<void> {
       throw new Error(`Role ${definition.code} references an unknown permission code.`);
     }
 
-    const result = await prisma.rolePermission.createMany({
-      data: permissionIdsForRole.map((permissionId) => ({
+    const linkAll = resetRolePermissions || !existing || definition.code === "SUPER_ADMIN";
+    const toLink = linkAll
+      ? permissionIdsForRole
+      : definition.permissions
+          .filter((code) => added.has(code))
+          .map((code) => permissionIds.get(code)!);
+
+    const result = await db.rolePermission.createMany({
+      data: toLink.map((permissionId) => ({
         roleId: role.id,
         permissionId,
       })),
@@ -149,6 +175,13 @@ async function seedBootstrapAdmin(permissionIds: Map<string, string>): Promise<v
     where: { OR: [{ username }, ...(email ? [{ email }] : [])] },
     select: { id: true },
   });
+
+  // Once any super administrator exists, accounts are managed in the application.
+  const administrators = await prisma.userRole.count({ where: { role: { code: "SUPER_ADMIN" } } });
+  if (administrators > 0) {
+    console.log("A super administrator already exists; no bootstrap account is needed.");
+    return;
+  }
 
   if (existing) {
     console.log(`Bootstrap administrator "${username}" already exists; leaving it untouched.`);
@@ -376,8 +409,15 @@ async function seedBudgetCategories(): Promise<void> {
 
 async function main(): Promise<void> {
   await seedSettings();
-  const permissionIds = await seedPermissions();
-  await seedRoles(permissionIds);
+  // Together: a permission left unlinked by a failed run would never count as new again.
+  const permissionIds = await prisma.$transaction(
+    async (tx) => {
+      const permissions = await seedPermissions(tx);
+      await seedRoles(tx, permissions);
+      return permissions.ids;
+    },
+    { timeout: 120_000 },
+  );
   await seedBootstrapAdmin(permissionIds);
   await seedFiscalYears();
   await seedMasterData();

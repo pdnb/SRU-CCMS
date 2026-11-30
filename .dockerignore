@@ -18,3 +18,5 @@ test-results
 src/generated
 .e2e-output
 playwright.config.ts
+docker/.rehearsal.*
+docker/identity

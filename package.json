@@ -1,6 +1,6 @@
 {
   "name": "sru-ccms",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "description": "SRU Computer Center Management System (SRU-CCMS) — Suratthani Rajabhat University",
@@ -35,7 +35,8 @@
     "docker:up": "docker compose -f docker/docker-compose.yml up -d",
     "docker:down": "docker compose -f docker/docker-compose.yml down",
     "test:e2e": "playwright test",
-    "test:performance": "tsx --conditions=react-server tests/performance/run.ts"
+    "test:performance": "tsx --conditions=react-server tests/performance/run.ts",
+    "test:deploy": "tsx --conditions=react-server tests/deployment/rehearsal.ts"
   },
   "dependencies": {
     "@ant-design/cssinjs": "2.2.0",

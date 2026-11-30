@@ -52,6 +52,8 @@ async function main(): Promise<void> {
   const appEnv: NodeJS.ProcessEnv = {
     ...process.env,
     NODE_ENV: "production",
+    // A scratch stack on plain HTTP with fixed test secrets.
+    PREFLIGHT_MODE: "warn",
     DATABASE_URL,
     REDIS_URL,
     AUTH_SECRET: "e2e-scratch-secret-0123456789-0123456789-abc",

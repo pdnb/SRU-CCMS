@@ -28,6 +28,8 @@ const PUBLIC_PATHS = new Set([
   "/reset-password",
   "/forbidden",
   "/api/health",
+  // Authenticated by the monitoring token inside the handler.
+  "/api/ops/status",
 ]);
 
 const API_PERMISSIONS: ReadonlyArray<readonly [RegExp, PermissionCode]> = [

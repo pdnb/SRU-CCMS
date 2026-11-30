@@ -33,3 +33,9 @@ Thumbs.db
 
 # E2E scratch output
 .e2e-output/
+
+# Written and removed by the deployment rehearsal
+docker/.rehearsal.*
+
+# Private key mounted only during a disaster recovery
+docker/identity/

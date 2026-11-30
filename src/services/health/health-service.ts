@@ -54,11 +54,16 @@ async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T
   }
 }
 
-async function runProbe(name: keyof HealthChecks, probe: () => Promise<void>): Promise<ProbeCheck> {
+/** Runs one dependency check with a time limit. */
+export async function runProbe(
+  name: string,
+  probe: () => Promise<void>,
+  timeoutMs = PROBE_TIMEOUT_MS,
+): Promise<ProbeCheck> {
   const start = performance.now();
 
   try {
-    await withTimeout(probe(), PROBE_TIMEOUT_MS);
+    await withTimeout(probe(), timeoutMs);
     return { status: "ok", latencyMs: Math.round(performance.now() - start) };
   } catch (error) {
     // Details stay in server logs; the API response never exposes error text.
@@ -67,7 +72,7 @@ async function runProbe(name: keyof HealthChecks, probe: () => Promise<void>): P
   }
 }
 
-const defaultProbes: HealthProbes = {
+export const defaultProbes: HealthProbes = {
   database: async () => {
     await prisma.$queryRaw`SELECT 1`;
   },

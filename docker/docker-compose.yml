@@ -73,6 +73,8 @@ services:
       target: worker
     environment:
       NODE_ENV: production
+      # Local development only: report unsafe settings without refusing to start.
+      PREFLIGHT_MODE: warn
       APP_URL: http://localhost:3000
       LOG_LEVEL: info
       DATABASE_URL: postgresql://sru_ccms:sru_ccms@db:5432/sru_ccms?schema=public
