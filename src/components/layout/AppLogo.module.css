@@ -40,3 +40,20 @@
   font-size: 12px;
   color: rgba(255, 255, 255, 0.65);
 }
+
+.onPrimary {
+  min-height: 52px;
+  padding: 0 8px;
+  line-height: normal;
+}
+
+.onPrimary .mark {
+  width: 34px;
+  height: 34px;
+  background: #ffffff;
+  color: #0958d9;
+}
+
+.onPrimary .text small {
+  color: rgba(255, 255, 255, 0.85);
+}

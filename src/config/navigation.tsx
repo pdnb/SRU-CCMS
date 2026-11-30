@@ -42,6 +42,8 @@ export interface NavItem {
   label: string;
   icon?: ReactNode;
   href?: string;
+  /** Caption of the ribbon group holding the button; items of one section are adjacent. */
+  section?: string;
   phase: NavPhase;
   enabled: boolean;
   /** Permission required to see the route; with several, any one is enough. */
@@ -71,6 +73,7 @@ export const navigation: NavGroup[] = [
         label: "แดชบอร์ด",
         icon: <DashboardOutlined />,
         href: "/dashboard",
+        section: "ภาพรวม",
         phase: 1,
         enabled: true,
         permission: "dashboard.view",
@@ -80,6 +83,7 @@ export const navigation: NavGroup[] = [
         label: "สถานะระบบ",
         icon: <SafetyCertificateOutlined />,
         href: "/system/health",
+        section: "ภาพรวม",
         phase: 1,
         enabled: true,
         permission: "system.health.read",
@@ -95,6 +99,7 @@ export const navigation: NavGroup[] = [
         label: "หน่วยงาน",
         icon: <ApartmentOutlined />,
         href: "/organization/departments",
+        section: "โครงสร้าง",
         phase: 3,
         enabled: true,
         permission: "organization.departments.read",
@@ -104,6 +109,7 @@ export const navigation: NavGroup[] = [
         label: "ตำแหน่ง",
         icon: <IdcardOutlined />,
         href: "/organization/positions",
+        section: "โครงสร้าง",
         phase: 3,
         enabled: true,
         permission: "organization.positions.read",
@@ -113,6 +119,7 @@ export const navigation: NavGroup[] = [
         label: "ทีมงาน",
         icon: <TeamOutlined />,
         href: "/organization/teams",
+        section: "โครงสร้าง",
         phase: 3,
         enabled: true,
         permission: "organization.teams.read",
@@ -122,6 +129,7 @@ export const navigation: NavGroup[] = [
         label: "บุคลากร",
         icon: <UserOutlined />,
         href: "/organization/personnel",
+        section: "บุคลากร",
         phase: 3,
         enabled: true,
         permission: "organization.personnel.read",
@@ -137,6 +145,7 @@ export const navigation: NavGroup[] = [
         label: "แดชบอร์ดงาน",
         icon: <FundOutlined />,
         href: "/work/dashboard",
+        section: "ติดตามงาน",
         phase: 4,
         enabled: true,
         permission: "work.tasks.read",
@@ -146,6 +155,7 @@ export const navigation: NavGroup[] = [
         label: "งานและภารกิจ",
         icon: <ContainerOutlined />,
         href: "/work/tasks",
+        section: "ติดตามงาน",
         phase: 4,
         enabled: true,
         permission: "work.tasks.read",
@@ -155,6 +165,7 @@ export const navigation: NavGroup[] = [
         label: "แผนงาน",
         icon: <ScheduleOutlined />,
         href: "/work/plans",
+        section: "แผนและโครงการ",
         phase: 4,
         enabled: true,
         permission: "work.plans.read",
@@ -164,6 +175,7 @@ export const navigation: NavGroup[] = [
         label: "โครงการ",
         icon: <ProjectOutlined />,
         href: "/work/projects",
+        section: "แผนและโครงการ",
         phase: 4,
         enabled: true,
         permission: "work.projects.read",
@@ -173,6 +185,7 @@ export const navigation: NavGroup[] = [
         label: "ขั้นตอนอนุมัติ",
         icon: <CheckSquareOutlined />,
         href: "/work/approval-workflows",
+        section: "ตั้งค่า",
         phase: 4,
         enabled: true,
         permission: "work.workflows.manage",
@@ -188,6 +201,7 @@ export const navigation: NavGroup[] = [
         label: "แจ้งปัญหา (Helpdesk)",
         icon: <ToolOutlined />,
         href: "/helpdesk/tickets",
+        section: "Helpdesk",
         phase: 5,
         enabled: true,
         permission: ["helpdesk.tickets.create", "helpdesk.tickets.read"],
@@ -197,6 +211,7 @@ export const navigation: NavGroup[] = [
         label: "ตั้งค่า Helpdesk และ SLA",
         icon: <SettingOutlined />,
         href: "/helpdesk/settings",
+        section: "Helpdesk",
         phase: 5,
         enabled: true,
         permission: "helpdesk.config.manage",
@@ -206,6 +221,7 @@ export const navigation: NavGroup[] = [
         label: "ทะเบียนทรัพย์สินไอที",
         icon: <LaptopOutlined />,
         href: "/assets/registry",
+        section: "ทรัพย์สิน",
         phase: 5,
         enabled: true,
         permission: "assets.registry.read",
@@ -215,6 +231,7 @@ export const navigation: NavGroup[] = [
         label: "รายงานทรัพย์สิน",
         icon: <FundOutlined />,
         href: "/assets/reports",
+        section: "ทรัพย์สิน",
         phase: 5,
         enabled: true,
         permission: "assets.registry.read",
@@ -224,6 +241,7 @@ export const navigation: NavGroup[] = [
         label: "หมวดและสถานที่ทรัพย์สิน",
         icon: <AppstoreOutlined />,
         href: "/assets/settings",
+        section: "ทรัพย์สิน",
         phase: 5,
         enabled: true,
         permission: "assets.reference.manage",
@@ -233,6 +251,7 @@ export const navigation: NavGroup[] = [
         label: "ห้องปฏิบัติการ",
         icon: <ExperimentOutlined />,
         href: "/laboratories/rooms",
+        section: "ห้องปฏิบัติการ",
         phase: 5,
         enabled: true,
         permission: "labs.rooms.read",
@@ -242,6 +261,7 @@ export const navigation: NavGroup[] = [
         label: "ทะเบียนโครงสร้างพื้นฐาน",
         icon: <CloudServerOutlined />,
         href: "/infrastructure/systems",
+        section: "โครงสร้างพื้นฐาน",
         phase: 5,
         enabled: true,
         permission: "infrastructure.systems.read",
@@ -251,6 +271,7 @@ export const navigation: NavGroup[] = [
         label: "เหตุขัดข้อง",
         icon: <HistoryOutlined />,
         href: "/infrastructure/incidents",
+        section: "โครงสร้างพื้นฐาน",
         phase: 5,
         enabled: true,
         permission: "infrastructure.systems.read",
@@ -260,6 +281,7 @@ export const navigation: NavGroup[] = [
         label: "เครือข่ายและ IP",
         icon: <ApartmentOutlined />,
         href: "/infrastructure/subnets",
+        section: "โครงสร้างพื้นฐาน",
         phase: 5,
         enabled: true,
         permission: "infrastructure.systems.read",
@@ -275,6 +297,7 @@ export const navigation: NavGroup[] = [
         label: "แผนงบประมาณ",
         icon: <AccountBookOutlined />,
         href: "/budget/plans",
+        section: "งบประมาณ",
         phase: 6,
         enabled: true,
         permission: "budget.plans.read",
@@ -284,6 +307,7 @@ export const navigation: NavGroup[] = [
         label: "สรุปงบประมาณ",
         icon: <PieChartOutlined />,
         href: "/budget/reports",
+        section: "งบประมาณ",
         phase: 6,
         enabled: true,
         permission: "budget.plans.read",
@@ -293,6 +317,7 @@ export const navigation: NavGroup[] = [
         label: "หมวดรายจ่าย",
         icon: <TagsOutlined />,
         href: "/budget/categories",
+        section: "งบประมาณ",
         phase: 6,
         enabled: true,
         permission: "budget.categories.manage",
@@ -302,6 +327,7 @@ export const navigation: NavGroup[] = [
         label: "ภาระงานบุคลากร",
         icon: <SolutionOutlined />,
         href: "/workload/records",
+        section: "ภาระงาน",
         phase: 6,
         enabled: true,
         permission: ["workload.records.record", "workload.records.read", "workload.records.verify"],
@@ -311,6 +337,7 @@ export const navigation: NavGroup[] = [
         label: "ตรวจรับภาระงาน",
         icon: <FileDoneOutlined />,
         href: "/workload/review",
+        section: "ภาระงาน",
         phase: 6,
         enabled: true,
         permission: "workload.records.verify",
@@ -320,6 +347,7 @@ export const navigation: NavGroup[] = [
         label: "รายงานภาระงาน",
         icon: <BarChartOutlined />,
         href: "/workload/reports",
+        section: "ภาระงาน",
         phase: 6,
         enabled: true,
         permission: ["workload.records.record", "workload.records.read", "workload.records.verify"],
@@ -329,6 +357,7 @@ export const navigation: NavGroup[] = [
         label: "เกณฑ์และรอบประเมิน",
         icon: <ControlOutlined />,
         href: "/workload/settings",
+        section: "ภาระงาน",
         phase: 6,
         enabled: true,
         permission: "workload.config.manage",
@@ -344,6 +373,7 @@ export const navigation: NavGroup[] = [
         label: "ปฏิทินกลาง",
         icon: <CalendarOutlined />,
         href: "/calendar",
+        section: "ปฏิทิน",
         phase: 7,
         enabled: true,
         permission: "calendar.events.read",
@@ -353,6 +383,7 @@ export const navigation: NavGroup[] = [
         label: "ตารางเวร",
         icon: <ClockCircleOutlined />,
         href: "/calendar/duties",
+        section: "ปฏิทิน",
         phase: 7,
         enabled: true,
         permission: "calendar.events.read",
@@ -362,6 +393,7 @@ export const navigation: NavGroup[] = [
         label: "บำรุงรักษาเชิงป้องกัน",
         icon: <SyncOutlined />,
         href: "/maintenance/schedules",
+        section: "บำรุงรักษา",
         phase: 7,
         enabled: true,
         permission: "maintenance.schedules.read",
@@ -377,6 +409,7 @@ export const navigation: NavGroup[] = [
         label: "แดชบอร์ดผู้บริหาร",
         icon: <DashboardOutlined />,
         href: "/reports/executive",
+        section: "ผู้บริหาร",
         phase: 7,
         enabled: true,
         permission: "reports.executive.view",
@@ -386,6 +419,7 @@ export const navigation: NavGroup[] = [
         label: "ตัวชี้วัด (KPI)",
         icon: <LineChartOutlined />,
         href: "/kpi/targets",
+        section: "KPI",
         phase: 7,
         enabled: true,
         permission: "kpi.reports.read",
@@ -395,6 +429,7 @@ export const navigation: NavGroup[] = [
         label: "ตั้งค่า KPI",
         icon: <ControlOutlined />,
         href: "/kpi/settings",
+        section: "KPI",
         phase: 7,
         enabled: true,
         permission: "kpi.config.manage",
@@ -404,6 +439,7 @@ export const navigation: NavGroup[] = [
         label: "รายงานและส่งออก",
         icon: <FileExcelOutlined />,
         href: "/reports",
+        section: "รายงาน",
         phase: 7,
         enabled: true,
         permission: ["reports.operational.view", "kpi.reports.read"],
@@ -419,6 +455,7 @@ export const navigation: NavGroup[] = [
         label: "ผู้ใช้งานและสิทธิ์",
         icon: <IdcardOutlined />,
         href: "/system/users",
+        section: "ผู้ใช้และสิทธิ์",
         phase: 2,
         enabled: true,
         permission: "system.users.read",
@@ -428,6 +465,7 @@ export const navigation: NavGroup[] = [
         label: "บทบาทและสิทธิ์",
         icon: <TeamOutlined />,
         href: "/system/roles",
+        section: "ผู้ใช้และสิทธิ์",
         phase: 2,
         enabled: true,
         permission: "system.roles.read",
@@ -437,6 +475,7 @@ export const navigation: NavGroup[] = [
         label: "บันทึกการตรวจสอบ",
         icon: <AuditOutlined />,
         href: "/system/audit-logs",
+        section: "ตรวจสอบ",
         phase: 2,
         enabled: true,
         permission: "system.audit.read",
@@ -446,6 +485,7 @@ export const navigation: NavGroup[] = [
         label: "ประวัติเข้าสู่ระบบ",
         icon: <HistoryOutlined />,
         href: "/system/login-history",
+        section: "ตรวจสอบ",
         phase: 2,
         enabled: true,
         permission: "system.login_history.read",
@@ -455,6 +495,7 @@ export const navigation: NavGroup[] = [
         label: "ปีงบประมาณ",
         icon: <CalendarOutlined />,
         href: "/system/fiscal-years",
+        section: "ข้อมูลหลัก",
         phase: 3,
         enabled: true,
         permission: "system.fiscal_years.read",
@@ -464,6 +505,7 @@ export const navigation: NavGroup[] = [
         label: "ข้อมูลหลักกลาง",
         icon: <AppstoreOutlined />,
         href: "/system/master-data",
+        section: "ข้อมูลหลัก",
         phase: 3,
         enabled: true,
         permission: "system.master_data.read",
@@ -473,6 +515,7 @@ export const navigation: NavGroup[] = [
         label: "ตั้งค่าระบบ",
         icon: <SettingOutlined />,
         href: "/system/settings",
+        section: "ตั้งค่า",
         phase: 8,
         enabled: true,
         permission: "system.settings.manage",
@@ -482,6 +525,7 @@ export const navigation: NavGroup[] = [
         label: "โทเค็น API",
         icon: <ApiOutlined />,
         href: "/system/api-tokens",
+        section: "ตั้งค่า",
         phase: 8,
         enabled: true,
         permission: "system.api_tokens.manage",
@@ -504,6 +548,21 @@ export function visibleNavigation(permissions: readonly string[]): NavGroup[] {
     .filter((group) => group.items.length > 0);
 }
 
+export interface RibbonSection {
+  label: string;
+  items: NavItem[];
+}
+
+/** Splits a menu group into its ribbon sections, keeping the item order. */
+export function ribbonSections(group: NavGroup): RibbonSection[] {
+  const sections = new Map<string, NavItem[]>();
+  for (const item of group.items) {
+    const label = item.section ?? group.label;
+    sections.set(label, [...(sections.get(label) ?? []), item]);
+  }
+  return Array.from(sections, ([label, items]) => ({ label, items }));
+}
+
 function matchesPath(item: NavItem, pathname: string): boolean {
   if (!item.href) return false;
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -518,7 +577,7 @@ export function findNavGroup(pathname: string): NavGroup | undefined {
   return navigation.find((group) => group.items.some((item) => matchesPath(item, pathname)));
 }
 
-/** Pages reached from outside the sidebar menu. */
+/** Pages reached from outside the main menu. */
 const STANDALONE_PAGE_LABELS: Readonly<Record<string, string>> = {
   "/profile": "ข้อมูลส่วนตัว",
   "/notifications": "การแจ้งเตือน",

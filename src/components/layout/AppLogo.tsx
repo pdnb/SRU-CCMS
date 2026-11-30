@@ -1,17 +1,20 @@
 import styles from "./AppLogo.module.css";
 
-export function AppLogo({ collapsed = false }: { collapsed?: boolean }) {
+interface AppLogoProps {
+  /** `onPrimary` inverts the mark, which would vanish on the blue title bar. */
+  tone?: "default" | "onPrimary";
+}
+
+export function AppLogo({ tone = "default" }: AppLogoProps) {
   return (
-    <div className={styles.logo}>
+    <div className={tone === "onPrimary" ? `${styles.logo} ${styles.onPrimary}` : styles.logo}>
       <span className={styles.mark} aria-hidden="true">
         CC
       </span>
-      {collapsed ? null : (
-        <span className={styles.text}>
-          <strong>SRU-CCMS</strong>
-          <small>ศูนย์คอมพิวเตอร์</small>
-        </span>
-      )}
+      <span className={styles.text}>
+        <strong>SRU-CCMS</strong>
+        <small>ศูนย์คอมพิวเตอร์</small>
+      </span>
     </div>
   );
 }

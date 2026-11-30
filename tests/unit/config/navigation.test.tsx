@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { getPageLabel, navigation, visibleNavigation } from "@/config/navigation";
+import { getPageLabel, navigation, ribbonSections, visibleNavigation } from "@/config/navigation";
 
 describe("navigation", () => {
   it("hides permission-gated items the user cannot access", () => {
@@ -103,5 +103,38 @@ describe("IT service menu", () => {
 describe("getPageLabel", () => {
   it("names the profile page, which has no menu entry", () => {
     expect(getPageLabel("/profile")).toBe("ข้อมูลส่วนตัว");
+  });
+});
+
+describe("ribbon sections", () => {
+  it("captions every item", () => {
+    for (const item of navigation.flatMap((group) => group.items)) {
+      expect(item.section, item.key).toBeTruthy();
+    }
+  });
+
+  it("keeps the item order, so each caption forms one unbroken block", () => {
+    for (const group of navigation) {
+      const flattened = ribbonSections(group).flatMap((section) => section.items);
+      expect(flattened, group.key).toEqual(group.items);
+    }
+  });
+
+  it("groups the work tab", () => {
+    const work = navigation.find((group) => group.key === "work")!;
+
+    expect(
+      ribbonSections(work).map((section) => [section.label, section.items.map((i) => i.key)]),
+    ).toEqual([
+      ["ติดตามงาน", ["work-dashboard", "tasks"]],
+      ["แผนและโครงการ", ["work-plans", "projects"]],
+      ["ตั้งค่า", ["approval-workflows"]],
+    ]);
+  });
+
+  it("omits a section the user may open nothing in", () => {
+    const [work] = visibleNavigation(["work.tasks.read"]).filter((group) => group.key === "work");
+
+    expect(ribbonSections(work!).map((section) => section.label)).toEqual(["ติดตามงาน"]);
   });
 });

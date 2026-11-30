@@ -3,9 +3,8 @@
   --app-border: #d9d9d9;
   --app-text: rgba(0, 0, 0, 0.88);
   --app-muted: rgba(0, 0, 0, 0.65);
-  --app-header-height: 64px;
-  --app-sider-width: 260px;
-  --app-sider-collapsed-width: 80px;
+  --app-primary: #0958d9;
+  --app-ribbon-bg: #f8fafc;
 }
 
 * {
