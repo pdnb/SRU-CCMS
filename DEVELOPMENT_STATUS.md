@@ -16,7 +16,8 @@
 | **Phase 8 — Integration & Quality Assurance** | ✅ **ผ่าน Acceptance Criteria — รอตรวจรับ** (มีข้อจำกัดด้านล่าง) |
 | Phase 9 — Production Deployment | ⏸ ยังไม่เริ่ม |
 
-⚠️ **งานของ Phase 7 และ 8 ยังไม่ commit** (อยู่ใน working tree เดียวกัน)
+งานของ Phase 7 และ 8 อยู่ใน commit เดียวกัน `a0bda2e` บน branch
+`feat/phase-7-calendar-kpi-reporting` (ยังไม่ push และยังไม่ merge เข้า `main`)
 
 ⚠️ **ก่อนใช้ฐาน development:** `sru_ccms_dev` ยังไม่ได้ apply migration ของ Phase 7–8
 (4 รายการ ตรวจด้วย `pnpm db:status`) ต้องรัน `pnpm db:deploy` แล้ว `pnpm db:seed`
@@ -256,7 +257,7 @@ Route Handler ทุกตัว, E2E (anonymous, สิทธิ์ต่ำ, h
 ## งานที่เหลือ
 
 - ตรวจรับ Phase 8 และยืนยันนโยบายข้อ 1–8
-- commit งาน Phase 7 และ 8
+- push และ merge เข้า `main` เมื่อได้รับคำสั่ง
 - apply migration และ seed บนฐาน development
 - Phase 9 (Production Deployment) — **ยังไม่เริ่ม**: Coolify, worker service, S3, SMTP จริง,
   backup/restore, monitoring, rollback
