@@ -1,3 +1,5 @@
+import { statusActions } from "@/modules/work-management/components/planning-fields";
+import { RecordActions } from "@/components/common/RecordActions";
 import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import { Alert, Col, Descriptions, Row, Space, Tag } from "antd";
@@ -86,66 +88,19 @@ export default async function BudgetPlanDetailPage({
           </Tag>
         }
         back={{ href: "/budget/plans", label: "กลับรายการแผน" }}
-      />
-
-      {(await searchParams).created === "1" ? (
-        <Alert
-          type="success"
-          showIcon
-          title="สร้างแผนงบประมาณเรียบร้อยแล้ว"
-          style={{ marginBottom: 16 }}
-        />
-      ) : null}
-      {plan.fiscalYearClosed ? (
-        <Alert
-          type="info"
-          showIcon
-          title="ปีงบประมาณของแผนนี้ปิดแล้ว ดูข้อมูลได้อย่างเดียว"
-          style={{ marginBottom: 16 }}
-        />
-      ) : null}
-
-      <div className={styles.stack}>
-        <BudgetStats summary={summary} />
-
-        <SectionCard title={`รายการงบประมาณ (${items.length})`}>
-          <DataTable
-            minWidth={800}
-            emptyText="ยังไม่มีรายการงบประมาณ"
-            columns={[
-              { key: "item", title: "รายการ" },
-              { key: "category", title: "หมวดรายจ่าย", width: 180 },
-              { key: "allocated", title: "จัดสรร", width: 150, align: "right" },
-              { key: "spent", title: "เบิกจ่าย", width: 150, align: "right" },
-              { key: "remaining", title: "คงเหลือ", width: 150, align: "right" },
-            ]}
-            rows={items.map((item) => ({
-              key: item.id,
-              cells: {
-                item: {
-                  text: item.name,
-                  sub: item.project
-                    ? `โครงการ ${item.project.code} ${item.project.name}`
-                    : undefined,
-                },
-                category: item.categoryName,
-                allocated: bahtText(item.allocated),
-                spent: bahtText(item.spent),
-                remaining: bahtText(item.remaining),
-              },
-            }))}
-          />
-        </SectionCard>
-
-        <Row gutter={[16, 16]}>
-          <Col xs={24} xl={15}>
-            <div className={styles.stack}>
-              {detail.canSpend && items.length > 0 ? (
-                <SectionCard title="บันทึกการเบิกจ่าย">
+        extra={
+          <RecordActions
+            actions={[
+              {
+                key: "spend",
+                label: "บันทึกการเบิกจ่าย",
+                step: true,
+                offered: detail.canSpend && items.length > 0,
+                content: (
                   <ActionForm
                     action={recordExpenditureAction}
                     fields={{ planId: plan.id }}
-                    submitLabel="บันทึกการเบิกจ่าย"
+                    submitLabel="บันทึก"
                     resetOnSuccess
                     className={styles.form}
                   >
@@ -190,170 +145,228 @@ export default async function BudgetPlanDetailPage({
                       maxLength={500}
                     />
                   </ActionForm>
-                </SectionCard>
-              ) : null}
+                ),
+              },
+              ...statusActions({
+                action: setBudgetPlanStatusAction,
+                fields: { planId: plan.id },
+                offered: detail.canManage,
+                transitions: BUDGET_PLAN_TRANSITIONS[plan.status],
+                labels: BUDGET_PLAN_STATUS_LABELS,
+              }),
+            ]}
+          />
+        }
+      />
 
-              {editing ? (
-                <SectionCard
-                  title="จัดสรรงบประมาณ"
-                  extra={
-                    <Space wrap>
-                      <ActionPanel label="เพิ่มรายการงบประมาณ" size="small">
-                        <ActionForm
-                          action={createBudgetItemAction}
-                          fields={{ planId: plan.id }}
-                          submitLabel="เพิ่มรายการ"
-                          resetOnSuccess
-                          className={styles.form}
-                        >
-                          <BudgetItemFields
-                            idPrefix="new-item"
-                            categories={editing[2]}
-                            projects={editing[3]}
-                          />
-                          <TextField
-                            id="new-item-initialAmount"
-                            name="initialAmount"
-                            label="จัดสรรเริ่มต้น (บาท)"
-                            inputMode="decimal"
-                            hint={`ยังไม่จัดสรร ${bahtText(summary.unallocated)}`}
-                          />
-                        </ActionForm>
-                      </ActionPanel>
-                      {items.length > 0 ? (
-                        <ActionPanel label="จัดสรรเพิ่มหรือลดยอด" size="small">
+      {(await searchParams).created === "1" ? (
+        <Alert
+          type="success"
+          showIcon
+          title="สร้างแผนงบประมาณเรียบร้อยแล้ว"
+          style={{ marginBottom: 16 }}
+        />
+      ) : null}
+      {plan.fiscalYearClosed ? (
+        <Alert
+          type="info"
+          showIcon
+          title="ปีงบประมาณของแผนนี้ปิดแล้ว ดูข้อมูลได้อย่างเดียว"
+          style={{ marginBottom: 16 }}
+        />
+      ) : null}
+
+      <div className={styles.stack}>
+        <BudgetStats summary={summary} />
+
+        <SectionCard
+          title={`รายการงบประมาณ (${items.length})`}
+          extra={
+            editing ? (
+              <Space wrap>
+                <ActionPanel label="เพิ่มรายการงบประมาณ" size="small">
+                  <ActionForm
+                    action={createBudgetItemAction}
+                    fields={{ planId: plan.id }}
+                    submitLabel="เพิ่มรายการ"
+                    resetOnSuccess
+                    className={styles.form}
+                  >
+                    <BudgetItemFields
+                      idPrefix="new-item"
+                      categories={editing[2]}
+                      projects={editing[3]}
+                    />
+                    <TextField
+                      id="new-item-initialAmount"
+                      name="initialAmount"
+                      label="จัดสรรเริ่มต้น (บาท)"
+                      inputMode="decimal"
+                      hint={`ยังไม่จัดสรร ${bahtText(summary.unallocated)}`}
+                    />
+                  </ActionForm>
+                </ActionPanel>
+                {items.length > 0 ? (
+                  <ActionPanel label="จัดสรรเพิ่มหรือลดยอด" size="small">
+                    <ActionForm
+                      action={adjustAllocationAction}
+                      fields={{ planId: plan.id }}
+                      submitLabel="ปรับการจัดสรร"
+                      resetOnSuccess
+                      className={styles.form}
+                    >
+                      <SelectField
+                        id="adjust-itemId"
+                        name="itemId"
+                        label="รายการ"
+                        required
+                        options={itemOptions}
+                        emptyLabel="เลือกรายการ"
+                      />
+                      <SelectField
+                        id="adjust-direction"
+                        name="direction"
+                        label="การปรับ"
+                        required
+                        options={[
+                          { value: "ALLOCATION", label: "จัดสรรเพิ่ม" },
+                          { value: "REDUCTION", label: "ลดการจัดสรร" },
+                        ]}
+                      />
+                      <TextField
+                        id="adjust-amount"
+                        name="amount"
+                        label="จำนวนเงิน (บาท)"
+                        required
+                        inputMode="decimal"
+                      />
+                      <TextField
+                        id="adjust-description"
+                        name="description"
+                        label="เหตุผล"
+                        required
+                        maxLength={500}
+                      />
+                    </ActionForm>
+                  </ActionPanel>
+                ) : null}
+                {items.length > 1 ? (
+                  <ActionPanel label="โอนงบระหว่างรายการ" size="small">
+                    <ActionForm
+                      action={transferBudgetAction}
+                      fields={{ planId: plan.id }}
+                      submitLabel="โอนงบประมาณ"
+                      resetOnSuccess
+                      className={styles.form}
+                    >
+                      <SelectField
+                        id="transfer-from"
+                        name="fromItemId"
+                        label="โอนจาก"
+                        required
+                        options={itemOptions}
+                        emptyLabel="เลือกรายการต้นทาง"
+                      />
+                      <SelectField
+                        id="transfer-to"
+                        name="toItemId"
+                        label="โอนไป"
+                        required
+                        options={itemOptions}
+                        emptyLabel="เลือกรายการปลายทาง"
+                      />
+                      <TextField
+                        id="transfer-amount"
+                        name="amount"
+                        label="จำนวนเงิน (บาท)"
+                        required
+                        inputMode="decimal"
+                      />
+                      <TextField
+                        id="transfer-description"
+                        name="description"
+                        label="เหตุผล"
+                        required
+                        maxLength={500}
+                      />
+                    </ActionForm>
+                  </ActionPanel>
+                ) : null}
+              </Space>
+            ) : null
+          }
+        >
+          <DataTable
+            minWidth={800}
+            emptyText="ยังไม่มีรายการงบประมาณ"
+            columns={[
+              { key: "item", title: "รายการ" },
+              { key: "category", title: "หมวดรายจ่าย", width: 180 },
+              { key: "allocated", title: "จัดสรร", width: 150, align: "right" },
+              { key: "spent", title: "เบิกจ่าย", width: 150, align: "right" },
+              { key: "remaining", title: "คงเหลือ", width: 150, align: "right" },
+              ...(editing ? [{ key: "edit", title: "จัดการ", width: 100 }] : []),
+            ]}
+            rows={items.map((item) => ({
+              key: item.id,
+              cells: {
+                item: {
+                  text: item.name,
+                  sub: item.project
+                    ? `โครงการ ${item.project.code} ${item.project.name}`
+                    : undefined,
+                },
+                category: item.categoryName,
+                allocated: bahtText(item.allocated),
+                spent: bahtText(item.spent),
+                remaining: bahtText(item.remaining),
+                edit: editing
+                  ? {
+                      node: (
+                        <ActionPanel label="แก้ไข" title={`แก้ไขรายการ: ${item.name}`} size="small">
                           <ActionForm
-                            action={adjustAllocationAction}
-                            fields={{ planId: plan.id }}
-                            submitLabel="ปรับการจัดสรร"
-                            resetOnSuccess
+                            action={updateBudgetItemAction}
+                            fields={{ planId: plan.id, itemId: item.id }}
+                            submitLabel="บันทึกรายการ"
+                            primary={false}
                             className={styles.form}
                           >
-                            <SelectField
-                              id="adjust-itemId"
-                              name="itemId"
-                              label="รายการ"
-                              required
-                              options={itemOptions}
-                              emptyLabel="เลือกรายการ"
-                            />
-                            <SelectField
-                              id="adjust-direction"
-                              name="direction"
-                              label="การปรับ"
-                              required
-                              options={[
-                                { value: "ALLOCATION", label: "จัดสรรเพิ่ม" },
-                                { value: "REDUCTION", label: "ลดการจัดสรร" },
-                              ]}
-                            />
-                            <TextField
-                              id="adjust-amount"
-                              name="amount"
-                              label="จำนวนเงิน (บาท)"
-                              required
-                              inputMode="decimal"
-                            />
-                            <TextField
-                              id="adjust-description"
-                              name="description"
-                              label="เหตุผล"
-                              required
-                              maxLength={500}
+                            {item.hasSpending ? (
+                              <span className={styles.hint}>
+                                รายการนี้เคยเบิกจ่ายแล้ว จึงเปลี่ยนหมวดหรือโครงการไม่ได้
+                              </span>
+                            ) : null}
+                            <BudgetItemFields
+                              idPrefix={`item-${item.id}`}
+                              categories={withCurrent(editing[2], {
+                                value: item.categoryId,
+                                label: item.categoryName,
+                              })}
+                              projects={withCurrent(
+                                editing[3],
+                                item.project
+                                  ? { value: item.project.id, label: item.project.name }
+                                  : null,
+                              )}
+                              values={{
+                                name: item.name,
+                                categoryId: item.categoryId,
+                                projectId: item.project?.id ?? "",
+                              }}
                             />
                           </ActionForm>
                         </ActionPanel>
-                      ) : null}
-                      {items.length > 1 ? (
-                        <ActionPanel label="โอนงบระหว่างรายการ" size="small">
-                          <ActionForm
-                            action={transferBudgetAction}
-                            fields={{ planId: plan.id }}
-                            submitLabel="โอนงบประมาณ"
-                            resetOnSuccess
-                            className={styles.form}
-                          >
-                            <SelectField
-                              id="transfer-from"
-                              name="fromItemId"
-                              label="โอนจาก"
-                              required
-                              options={itemOptions}
-                              emptyLabel="เลือกรายการต้นทาง"
-                            />
-                            <SelectField
-                              id="transfer-to"
-                              name="toItemId"
-                              label="โอนไป"
-                              required
-                              options={itemOptions}
-                              emptyLabel="เลือกรายการปลายทาง"
-                            />
-                            <TextField
-                              id="transfer-amount"
-                              name="amount"
-                              label="จำนวนเงิน (บาท)"
-                              required
-                              inputMode="decimal"
-                            />
-                            <TextField
-                              id="transfer-description"
-                              name="description"
-                              label="เหตุผล"
-                              required
-                              maxLength={500}
-                            />
-                          </ActionForm>
-                        </ActionPanel>
-                      ) : null}
-                    </Space>
-                  }
-                >
-                  <div className={styles.stack}>
-                    {items.map((item) => (
-                      <ActionPanel
-                        key={item.id}
-                        label="แก้ไข"
-                        title={`แก้ไขรายการ: ${item.name}`}
-                        size="small"
-                      >
-                        <ActionForm
-                          action={updateBudgetItemAction}
-                          fields={{ planId: plan.id, itemId: item.id }}
-                          submitLabel="บันทึกรายการ"
-                          primary={false}
-                          className={styles.form}
-                        >
-                          {item.hasSpending ? (
-                            <span className={styles.hint}>
-                              รายการนี้เคยเบิกจ่ายแล้ว จึงเปลี่ยนหมวดหรือโครงการไม่ได้
-                            </span>
-                          ) : null}
-                          <BudgetItemFields
-                            idPrefix={`item-${item.id}`}
-                            categories={withCurrent(editing[2], {
-                              value: item.categoryId,
-                              label: item.categoryName,
-                            })}
-                            projects={withCurrent(
-                              editing[3],
-                              item.project
-                                ? { value: item.project.id, label: item.project.name }
-                                : null,
-                            )}
-                            values={{
-                              name: item.name,
-                              categoryId: item.categoryId,
-                              projectId: item.project?.id ?? "",
-                            }}
-                          />
-                        </ActionForm>
-                      </ActionPanel>
-                    ))}
-                  </div>
-                </SectionCard>
-              ) : null}
+                      ),
+                    }
+                  : null,
+              },
+            }))}
+          />
+        </SectionCard>
 
+        <Row gutter={[16, 16]}>
+          <Col xs={24} xl={15}>
+            <div className={styles.stack}>
               <SectionCard title={`รายการเคลื่อนไหว (${detail.transactionTotal})`}>
                 {detail.transactionTotal > transactions.length ? (
                   <p className={styles.hint}>แสดง {transactions.length} รายการล่าสุด</p>
@@ -384,7 +397,7 @@ export default async function BudgetPlanDetailPage({
                       .join(" · "),
                     extra:
                       detail.canReverse && reversible.includes(row) ? (
-                        <ActionPanel label="ยกเลิกการเบิกจ่ายนี้" size="small">
+                        <ActionPanel label="ยกเลิกการเบิกจ่ายนี้" kind="dialog" size="small" danger>
                           <ActionForm
                             action={reverseExpenditureAction}
                             fields={{ planId: plan.id, transactionId: row.id }}
@@ -466,24 +479,6 @@ export default async function BudgetPlanDetailPage({
                   />
                 </div>
               </SectionCard>
-
-              {detail.canManage && BUDGET_PLAN_TRANSITIONS[plan.status].length > 0 ? (
-                <SectionCard title="การดำเนินการ">
-                  <Space wrap align="start">
-                    {BUDGET_PLAN_TRANSITIONS[plan.status].map((status) => (
-                      <ActionForm
-                        key={status}
-                        action={setBudgetPlanStatusAction}
-                        fields={{ planId: plan.id, status }}
-                        submitLabel={`เปลี่ยนเป็น: ${BUDGET_PLAN_STATUS_LABELS[status]}`}
-                        confirmText={`เปลี่ยนสถานะแผนเป็น "${BUDGET_PLAN_STATUS_LABELS[status]}"?`}
-                        primary={status === "ACTIVE"}
-                        danger={status === "CANCELLED"}
-                      />
-                    ))}
-                  </Space>
-                </SectionCard>
-              ) : null}
 
               <SectionCard title="ประวัติการเปลี่ยนแปลง">
                 <RecordList

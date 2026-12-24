@@ -1,5 +1,5 @@
+import { StatBar } from "@/components/common/StatBar";
 import type { Metadata } from "next";
-import { Card, Col, Row, Statistic } from "antd";
 import { DataTable, type DataColumn } from "@/components/common/DataTable";
 import { FilterBar, FilterSelect } from "@/components/common/ListFilterForm";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -34,17 +34,7 @@ function Totals({ totals }: { totals: WorkloadTotals }) {
     { title: "รายการรอตรวจรับ", value: totals.pendingCount },
   ];
 
-  return (
-    <Row gutter={[12, 12]}>
-      {stats.map((stat) => (
-        <Col key={stat.title} xs={12} xl={6}>
-          <Card size="small">
-            <Statistic title={stat.title} value={String(stat.value)} />
-          </Card>
-        </Col>
-      ))}
-    </Row>
-  );
+  return <StatBar items={stats} />;
 }
 
 const NUMBER = { width: 140, align: "right" as const };

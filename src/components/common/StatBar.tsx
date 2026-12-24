@@ -1,4 +1,5 @@
 /** Headline numbers of a page, side by side in one card. */
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Card, Statistic } from "antd";
 import styles from "./StatBar.module.css";
@@ -12,7 +13,7 @@ export interface Stat {
   alert?: boolean;
 }
 
-export function StatBar({ items }: { items: Stat[] }) {
+export function StatBar({ items, children }: { items: Stat[]; children?: ReactNode }) {
   if (items.length === 0) return null;
 
   return (
@@ -36,6 +37,7 @@ export function StatBar({ items }: { items: Stat[] }) {
               <div key={title}>{statistic}</div>
             );
           })}
+          {children}
         </div>
       </Card>
     </div>
