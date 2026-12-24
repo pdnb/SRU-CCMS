@@ -1,8 +1,10 @@
+import { EmptyState } from "@/components/common/EmptyState";
+import { RecordActions } from "@/components/common/RecordActions";
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Alert, Col, Descriptions, Progress, Row, Space, Tag } from "antd";
+import { Alert, Col, Descriptions, Progress, Row, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { loadOrNotFound } from "@/lib/http/load-or-not-found";
@@ -14,7 +16,7 @@ import {
 import { ActivityTimeline } from "@/modules/work-management/components/detail/TaskRecords";
 import { withCurrent } from "@/components/common/field-utils";
 import {
-  StatusChangeButtons,
+  statusActions,
   WorkPlanFields,
 } from "@/modules/work-management/components/planning-fields";
 import { toPlanningOptions } from "@/modules/work-management/components/planning-options";
@@ -54,13 +56,18 @@ export default async function WorkPlanDetailPage({
       <PageHeader
         title={plan.name}
         description={`${plan.code} · ${plan.department.name}`}
+        status={<Tag>{WORK_PLAN_STATUS_LABELS[plan.status]}</Tag>}
+        back={{ href: "/work/plans", label: "กลับรายการแผนงาน" }}
         extra={
-          <Space wrap>
-            <Tag>{WORK_PLAN_STATUS_LABELS[plan.status]}</Tag>
-            <LinkButton href="/work/plans" back>
-              กลับรายการแผนงาน
-            </LinkButton>
-          </Space>
+          <RecordActions
+            actions={statusActions({
+              action: setWorkPlanStatusAction,
+              fields: { planId: plan.id },
+              offered: canManage,
+              transitions: WORK_PLAN_TRANSITIONS[plan.status],
+              labels: WORK_PLAN_STATUS_LABELS,
+            })}
+          />
         }
       />
 
@@ -71,30 +78,11 @@ export default async function WorkPlanDetailPage({
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={15}>
           <div className={styles.stack}>
-            <SectionCard title="ข้อมูลแผนงาน">
-              <div className={styles.stack}>
-                <Progress percent={rollup.progress} aria-label="ความคืบหน้ารวม" />
-                <div className={styles.preWrap}>{plan.description || "ไม่มีรายละเอียด"}</div>
-                <Descriptions
-                  column={{ xs: 1, md: 2 }}
-                  size="small"
-                  items={[
-                    {
-                      key: "year",
-                      label: "ปีงบประมาณ",
-                      children: fiscalYearLabel(plan.fiscalYear.year),
-                    },
-                    { key: "department", label: "หน่วยงาน", children: plan.department.name },
-                    {
-                      key: "tasks",
-                      label: "งานที่เสร็จ",
-                      children: `${rollup.completed} จาก ${rollup.total}`,
-                    },
-                  ]}
-                />
-                {options ? (
-                  <details className={styles.disclosure}>
-                    <summary>แก้ไขแผนงาน</summary>
+            <SectionCard
+              title="ข้อมูลแผนงาน"
+              extra={
+                options ? (
+                  <ActionPanel label="แก้ไข" title="แก้ไขแผนงาน" size="small">
                     <ActionForm
                       action={updateWorkPlanAction}
                       fields={{ planId: plan.id }}
@@ -119,14 +107,36 @@ export default async function WorkPlanDetailPage({
                         }}
                       />
                     </ActionForm>
-                  </details>
-                ) : null}
+                  </ActionPanel>
+                ) : null
+              }
+            >
+              <div className={styles.stack}>
+                <Progress percent={rollup.progress} aria-label="ความคืบหน้ารวม" />
+                <div className={styles.preWrap}>{plan.description || "ไม่มีรายละเอียด"}</div>
+                <Descriptions
+                  column={{ xs: 1, md: 2 }}
+                  size="small"
+                  items={[
+                    {
+                      key: "year",
+                      label: "ปีงบประมาณ",
+                      children: fiscalYearLabel(plan.fiscalYear.year),
+                    },
+                    { key: "department", label: "หน่วยงาน", children: plan.department.name },
+                    {
+                      key: "tasks",
+                      label: "งานที่เสร็จ",
+                      children: `${rollup.completed} จาก ${rollup.total}`,
+                    },
+                  ]}
+                />
               </div>
             </SectionCard>
 
             <SectionCard title={`โครงการในแผน (${projects.length})`}>
               {projects.length === 0 ? (
-                <span className={styles.meta}>ยังไม่มีโครงการในแผนนี้</span>
+                <EmptyState description="ยังไม่มีโครงการในแผนนี้" />
               ) : (
                 <ul className={styles.items}>
                   {projects.map((project) => (
@@ -154,17 +164,6 @@ export default async function WorkPlanDetailPage({
 
         <Col xs={24} xl={9}>
           <div className={styles.stack}>
-            {canManage ? (
-              <SectionCard title="การดำเนินการ">
-                <StatusChangeButtons
-                  action={setWorkPlanStatusAction}
-                  idField="planId"
-                  id={plan.id}
-                  transitions={WORK_PLAN_TRANSITIONS[plan.status]}
-                  labels={WORK_PLAN_STATUS_LABELS}
-                />
-              </SectionCard>
-            ) : null}
             <SectionCard title="ประวัติการเปลี่ยนแปลง">
               <ActivityTimeline
                 entries={activity.map((entry) => ({

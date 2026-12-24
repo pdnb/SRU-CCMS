@@ -1,8 +1,8 @@
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Descriptions, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { LinkButton } from "@/components/common/LinkButton";
 import { toDateInput, withCurrent } from "@/components/common/field-utils";
 import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -41,11 +41,7 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
       <PageHeader
         title={schedule.title}
         description={schedule.scheduleNo}
-        extra={
-          <LinkButton href="/maintenance/schedules" back>
-            กลับรายการ
-          </LinkButton>
-        }
+        back={{ href: "/maintenance/schedules", label: "กลับรายการ" }}
       />
       <div className={styles.stack}>
         <SectionCard title="ข้อมูลแผน">
@@ -94,8 +90,11 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
                 extra: occurrence.recordable ? (
                   <div className={styles.stack}>
                     {schedule.canPerform ? (
-                      <details className={styles.disclosure}>
-                        <summary>บันทึกผลรอบ {dateText(occurrence.dueDate)}</summary>
+                      <ActionPanel
+                        label="บันทึกผลรอบ"
+                        title={`บันทึกผลรอบ ${dateText(occurrence.dueDate)}`}
+                        size="small"
+                      >
                         <ActionForm
                           action={recordOccurrenceAction}
                           fields={{ scheduleId: schedule.id, dueDate: due }}
@@ -127,11 +126,14 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
                             maxLength={2000}
                           />
                         </ActionForm>
-                      </details>
+                      </ActionPanel>
                     ) : null}
                     {schedule.canManage ? (
-                      <details className={styles.disclosure}>
-                        <summary>ข้ามรอบ {dateText(occurrence.dueDate)}</summary>
+                      <ActionPanel
+                        label="ข้ามรอบ"
+                        title={`ข้ามรอบ ${dateText(occurrence.dueDate)}`}
+                        size="small"
+                      >
                         <ActionForm
                           action={skipOccurrenceAction}
                           fields={{ scheduleId: schedule.id, dueDate: due }}
@@ -149,7 +151,7 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
                             maxLength={2000}
                           />
                         </ActionForm>
-                      </details>
+                      </ActionPanel>
                     ) : null}
                   </div>
                 ) : null,
@@ -185,8 +187,7 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
 
         {schedule.canManage ? (
           <SectionCard title="แก้ไขแผน">
-            <details className={styles.disclosure}>
-              <summary>แก้ไขชื่อ ผู้รับผิดชอบ หรือสิ้นสุดแผน</summary>
+            <ActionPanel label="แก้ไขชื่อ ผู้รับผิดชอบ หรือสิ้นสุดแผน">
               <ActionForm
                 action={updateScheduleAction}
                 fields={{ scheduleId: schedule.id }}
@@ -235,7 +236,7 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
                   defaultValue={schedule.description ?? ""}
                 />
               </ActionForm>
-            </details>
+            </ActionPanel>
           </SectionCard>
         ) : null}
       </div>

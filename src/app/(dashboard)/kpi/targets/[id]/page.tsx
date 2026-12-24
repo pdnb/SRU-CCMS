@@ -1,7 +1,7 @@
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import { Descriptions, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { LinkButton } from "@/components/common/LinkButton";
 import { TextAreaField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
 import { RecordList } from "@/components/common/RecordList";
@@ -50,11 +50,7 @@ export default async function KpiTargetPage({ params }: { params: Promise<{ id: 
       <PageHeader
         title={target.definitionName}
         description={`${target.definitionCode} · ${target.periodName} · ${target.departmentName ?? ORGANIZATION_WIDE}`}
-        extra={
-          <LinkButton href="/kpi/targets" back>
-            กลับรายการ
-          </LinkButton>
-        }
+        back={{ href: "/kpi/targets", label: "กลับรายการ" }}
       />
       <div className={styles.stack}>
         <SectionCard
@@ -123,8 +119,7 @@ export default async function KpiTargetPage({ params }: { params: Promise<{ id: 
             <div className={styles.stack}>
               {/* Always open: tying it to the data would fold away the success message. */}
               {target.canRecord ? (
-                <details className={styles.disclosure} open>
-                  <summary>บันทึกผล</summary>
+                <ActionPanel label="บันทึกผล">
                   <ActionForm
                     action={recordResultAction}
                     fields={{ targetId: target.targetId }}
@@ -147,7 +142,7 @@ export default async function KpiTargetPage({ params }: { params: Promise<{ id: 
                       defaultValue={target.resultNote ?? ""}
                     />
                   </ActionForm>
-                </details>
+                </ActionPanel>
               ) : null}
               {target.canConfirm ? (
                 <ActionForm
@@ -158,8 +153,7 @@ export default async function KpiTargetPage({ params }: { params: Promise<{ id: 
                 />
               ) : null}
               {target.canReopen ? (
-                <details className={styles.disclosure}>
-                  <summary>เปิดผลกลับเพื่อแก้ไข</summary>
+                <ActionPanel label="เปิดผลกลับเพื่อแก้ไข">
                   <ActionForm
                     action={reopenResultAction}
                     fields={{ targetId: target.targetId }}
@@ -176,11 +170,10 @@ export default async function KpiTargetPage({ params }: { params: Promise<{ id: 
                       maxLength={2000}
                     />
                   </ActionForm>
-                </details>
+                </ActionPanel>
               ) : null}
               {target.canEdit ? (
-                <details className={styles.disclosure}>
-                  <summary>แก้ไขค่าเป้าหมาย</summary>
+                <ActionPanel label="แก้ไขค่าเป้าหมาย">
                   <ActionForm
                     action={updateTargetAction}
                     fields={{ targetId: target.targetId }}
@@ -213,7 +206,7 @@ export default async function KpiTargetPage({ params }: { params: Promise<{ id: 
                       defaultValue={target.targetNote ?? ""}
                     />
                   </ActionForm>
-                </details>
+                </ActionPanel>
               ) : null}
             </div>
           </SectionCard>

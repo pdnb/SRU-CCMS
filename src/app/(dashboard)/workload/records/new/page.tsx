@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Alert } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { LinkButton } from "@/components/common/LinkButton";
 import { toDateInput } from "@/components/common/field-utils";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
@@ -38,11 +37,7 @@ export default async function NewWorkloadRecordPage() {
       <PageHeader
         title="บันทึกภาระงาน"
         description="บันทึกเป็นร่างก่อน แนบหลักฐานแล้วจึงส่งตรวจ"
-        extra={
-          <LinkButton href="/workload/records" back>
-            กลับรายการ
-          </LinkButton>
-        }
+        back={{ href: "/workload/records", label: "กลับรายการ" }}
       />
       <SectionCard>
         {blocked ? (

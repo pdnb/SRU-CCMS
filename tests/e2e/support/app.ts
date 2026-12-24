@@ -114,6 +114,12 @@ export async function reveal(page: Page, submitLabel: string): Promise<void> {
   }
 }
 
+/** Chooses an entry of the record's "ดำเนินการ" menu. */
+export async function fromMenu(page: Page, label: string): Promise<void> {
+  await button(page, "ดำเนินการ").click();
+  await page.getByRole("menuitem", { name: label, exact: true }).click();
+}
+
 /** Picks the option containing `text` in the select that posts as `name`. */
 export async function choose(page: Page, name: string, text: string): Promise<void> {
   const posted = `input[type="hidden"][name="${name}"]`;

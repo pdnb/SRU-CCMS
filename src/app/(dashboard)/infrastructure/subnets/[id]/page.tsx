@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Space, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { LinkButton } from "@/components/common/LinkButton";
 import { toOptions, withCurrent } from "@/components/common/field-utils";
 import { SelectField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -50,14 +49,8 @@ export default async function SubnetDetailPage({ params }: { params: Promise<{ i
         ]
           .filter(Boolean)
           .join(" · ")}
-        extra={
-          <Space wrap>
-            {subnet.isActive ? null : <Tag>ปิดใช้งาน</Tag>}
-            <LinkButton href="/infrastructure/subnets" back>
-              กลับรายการเครือข่าย
-            </LinkButton>
-          </Space>
-        }
+        status={<>{subnet.isActive ? null : <Tag>ปิดใช้งาน</Tag>}</>}
+        back={{ href: "/infrastructure/subnets", label: "กลับรายการเครือข่าย" }}
       />
 
       <div className={styles.stack}>

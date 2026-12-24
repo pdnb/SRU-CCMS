@@ -1,8 +1,8 @@
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
-import { Alert, Col, Descriptions, Row, Space, Tag } from "antd";
+import { Alert, Col, Descriptions, Row, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
 import { FileUploadForm } from "@/components/common/FileUploadForm";
-import { LinkButton } from "@/components/common/LinkButton";
 import { toDateInput, withCurrent } from "@/components/common/field-utils";
 import { SelectField, TextAreaField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -58,16 +58,12 @@ export default async function WorkloadRecordPage({
       <PageHeader
         title={record.title}
         description={`${record.personName} · ${record.periodName}`}
-        extra={
-          <Space wrap>
-            <Tag color={RECORD_STATUS_COLORS[record.status]}>
-              {RECORD_STATUS_LABELS[record.status]}
-            </Tag>
-            <LinkButton href="/workload/records" back>
-              กลับรายการ
-            </LinkButton>
-          </Space>
+        status={
+          <Tag color={RECORD_STATUS_COLORS[record.status]}>
+            {RECORD_STATUS_LABELS[record.status]}
+          </Tag>
         }
+        back={{ href: "/workload/records", label: "กลับรายการ" }}
       />
 
       {(await searchParams).created === "1" && record.status === "DRAFT" ? (
@@ -120,8 +116,7 @@ export default async function WorkloadRecordPage({
                   <span className={styles.hint}>เกณฑ์ของรายการ: {record.itemDescription}</span>
                 ) : null}
                 {detail.canEdit ? (
-                  <details className={styles.disclosure}>
-                    <summary>แก้ไขบันทึก</summary>
+                  <ActionPanel label="แก้ไขบันทึก">
                     <ActionForm
                       action={updateRecordAction}
                       fields={{ recordId: record.id }}
@@ -146,7 +141,7 @@ export default async function WorkloadRecordPage({
                         }}
                       />
                     </ActionForm>
-                  </details>
+                  </ActionPanel>
                 ) : null}
               </div>
             </SectionCard>

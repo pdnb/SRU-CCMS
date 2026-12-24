@@ -1,6 +1,8 @@
+import { RecordActions } from "@/components/common/RecordActions";
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Alert, Col, Descriptions, Progress, Row, Space, Tag } from "antd";
+import { Alert, Col, Descriptions, Progress, Row, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
 import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -16,10 +18,7 @@ import {
 } from "@/modules/work-management/actions/planning-actions";
 import { ActivityTimeline } from "@/modules/work-management/components/detail/TaskRecords";
 import { toDateInput, withCurrent } from "@/components/common/field-utils";
-import {
-  ProjectFields,
-  StatusChangeButtons,
-} from "@/modules/work-management/components/planning-fields";
+import { ProjectFields, statusActions } from "@/modules/work-management/components/planning-fields";
 import { toPlanningOptions } from "@/modules/work-management/components/planning-options";
 import { toTaskTableRows } from "@/modules/work-management/components/table-rows";
 import { TaskTable } from "@/modules/work-management/components/work-tables";
@@ -68,18 +67,28 @@ export default async function ProjectDetailPage({
       <PageHeader
         title={project.name}
         description={`${project.code} · ${project.department.name}`}
+        status={<Tag>{PROJECT_STATUS_LABELS[project.status]}</Tag>}
+        back={{ href: "/work/projects", label: "กลับรายการโครงการ" }}
         extra={
-          <Space wrap>
-            <Tag>{PROJECT_STATUS_LABELS[project.status]}</Tag>
+          <>
             {open && can(context, "work.tasks.create") ? (
-              <LinkButton href={`/work/tasks/new?projectId=${project.id}`} type="primary">
+              <LinkButton
+                href={`/work/tasks/new?projectId=${project.id}`}
+                type={project.status === "ACTIVE" ? "primary" : "default"}
+              >
                 เพิ่มงานในโครงการ
               </LinkButton>
             ) : null}
-            <LinkButton href="/work/projects" back>
-              กลับรายการโครงการ
-            </LinkButton>
-          </Space>
+            <RecordActions
+              actions={statusActions({
+                action: setProjectStatusAction,
+                fields: { projectId: project.id },
+                offered: canManage,
+                transitions: PROJECT_TRANSITIONS[project.status],
+                labels: PROJECT_STATUS_LABELS,
+              })}
+            />
+          </>
         }
       />
 
@@ -89,42 +98,11 @@ export default async function ProjectDetailPage({
 
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={15}>
-          <SectionCard title="ข้อมูลโครงการ">
-            <div className={styles.stack}>
-              <Progress percent={rollup.progress} aria-label="ความคืบหน้าโครงการ" />
-              <div className={styles.preWrap}>{project.description || "ไม่มีรายละเอียด"}</div>
-              <Descriptions
-                column={{ xs: 1, md: 2 }}
-                size="small"
-                items={[
-                  {
-                    key: "plan",
-                    label: "แผนงาน",
-                    children: project.workPlan ? (
-                      <Link href={`/work/plans/${project.workPlan.id}`}>
-                        {project.workPlan.code} {project.workPlan.name}
-                      </Link>
-                    ) : (
-                      "—"
-                    ),
-                  },
-                  {
-                    key: "manager",
-                    label: "ผู้จัดการโครงการ",
-                    children: project.manager?.displayName ?? "—",
-                  },
-                  { key: "start", label: "วันเริ่มต้น", children: date(project.startDate) },
-                  { key: "end", label: "วันสิ้นสุด", children: date(project.endDate) },
-                  {
-                    key: "tasks",
-                    label: "งานที่เสร็จ",
-                    children: `${rollup.completed} จาก ${rollup.total}`,
-                  },
-                ]}
-              />
-              {options && editing ? (
-                <details className={styles.disclosure}>
-                  <summary>แก้ไขโครงการ</summary>
+          <SectionCard
+            title="ข้อมูลโครงการ"
+            extra={
+              options && editing ? (
+                <ActionPanel label="แก้ไข" title="แก้ไขโครงการ" size="small">
                   <ActionForm
                     action={updateProjectAction}
                     fields={{ projectId: project.id }}
@@ -166,25 +144,48 @@ export default async function ProjectDetailPage({
                       }}
                     />
                   </ActionForm>
-                </details>
-              ) : null}
+                </ActionPanel>
+              ) : null
+            }
+          >
+            <div className={styles.stack}>
+              <Progress percent={rollup.progress} aria-label="ความคืบหน้าโครงการ" />
+              <div className={styles.preWrap}>{project.description || "ไม่มีรายละเอียด"}</div>
+              <Descriptions
+                column={{ xs: 1, md: 2 }}
+                size="small"
+                items={[
+                  {
+                    key: "plan",
+                    label: "แผนงาน",
+                    children: project.workPlan ? (
+                      <Link href={`/work/plans/${project.workPlan.id}`}>
+                        {project.workPlan.code} {project.workPlan.name}
+                      </Link>
+                    ) : (
+                      "—"
+                    ),
+                  },
+                  {
+                    key: "manager",
+                    label: "ผู้จัดการโครงการ",
+                    children: project.manager?.displayName ?? "—",
+                  },
+                  { key: "start", label: "วันเริ่มต้น", children: date(project.startDate) },
+                  { key: "end", label: "วันสิ้นสุด", children: date(project.endDate) },
+                  {
+                    key: "tasks",
+                    label: "งานที่เสร็จ",
+                    children: `${rollup.completed} จาก ${rollup.total}`,
+                  },
+                ]}
+              />
             </div>
           </SectionCard>
         </Col>
 
         <Col xs={24} xl={9}>
           <div className={styles.stack}>
-            {canManage ? (
-              <SectionCard title="การดำเนินการ">
-                <StatusChangeButtons
-                  action={setProjectStatusAction}
-                  idField="projectId"
-                  id={project.id}
-                  transitions={PROJECT_TRANSITIONS[project.status]}
-                  labels={PROJECT_STATUS_LABELS}
-                />
-              </SectionCard>
-            ) : null}
             <SectionCard title="ประวัติการเปลี่ยนแปลง">
               <ActivityTimeline
                 entries={activity.map((entry) => ({

@@ -1,3 +1,4 @@
+import { ActionPanel } from "@/components/common/ActionPanel";
 import { ActionForm } from "@/components/common/ActionForm";
 import { toOptions, withCurrent, type Option } from "@/components/common/field-utils";
 import { CheckField, SelectField, TextAreaField, TextField } from "@/components/common/fields";
@@ -40,8 +41,7 @@ export function AssetActions({
   return (
     <div className={styles.stack}>
       {can.transfer ? (
-        <details className={styles.disclosure}>
-          <summary>โอนย้าย / มอบให้ผู้ถือครอง / คืน</summary>
+        <ActionPanel label="โอนย้าย / มอบให้ผู้ถือครอง / คืน">
           <ActionForm
             {...form}
             action={transferAssetAction}
@@ -72,12 +72,11 @@ export function AssetActions({
             />
             <TextField id="transfer-reason" name="reason" label="เหตุผลการโอน" required />
           </ActionForm>
-        </details>
+        </ActionPanel>
       ) : null}
 
       {can.openMaintenance ? (
-        <details className={styles.disclosure}>
-          <summary>เปิดรายการซ่อมบำรุง</summary>
+        <ActionPanel label="เปิดรายการซ่อมบำรุง">
           <ActionForm
             {...form}
             action={openAssetMaintenanceAction}
@@ -115,12 +114,11 @@ export function AssetActions({
             <TextAreaField id="maintenance-description" name="description" label="รายละเอียด" />
             <CheckField name="outOfService" label="นำออกจากการใช้งานระหว่างซ่อม" />
           </ActionForm>
-        </details>
+        </ActionPanel>
       ) : null}
 
       {can.changeStatus ? (
-        <details className={styles.disclosure}>
-          <summary>เปลี่ยนสถานะ</summary>
+        <ActionPanel label="เปลี่ยนสถานะ">
           <ActionForm
             {...form}
             action={setAssetStatusAction}
@@ -140,12 +138,11 @@ export function AssetActions({
             />
             <TextField id="status-reason" name="reason" label="เหตุผล" required />
           </ActionForm>
-        </details>
+        </ActionPanel>
       ) : null}
 
       {can.edit ? (
-        <details className={styles.disclosure}>
-          <summary>แก้ไขข้อมูลทรัพย์สิน</summary>
+        <ActionPanel label="แก้ไขข้อมูลทรัพย์สิน">
           <ActionForm {...form} action={updateAssetAction} submitLabel="บันทึกข้อมูล">
             <AssetDetailFields
               asset={asset}
@@ -155,7 +152,7 @@ export function AssetActions({
               })}
             />
           </ActionForm>
-        </details>
+        </ActionPanel>
       ) : null}
     </div>
   );

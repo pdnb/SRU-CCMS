@@ -1,3 +1,4 @@
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import { Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
@@ -106,8 +107,7 @@ export default async function DutyRosterPage({
                 .join(" · "),
               body: duty.cancelReason ? `เหตุผลที่ยกเลิก: ${duty.cancelReason}` : duty.note,
               extra: duty.canCancel ? (
-                <details className={styles.disclosure}>
-                  <summary>ยกเลิกเวรนี้</summary>
+                <ActionPanel label="ยกเลิกเวรนี้" size="small">
                   <ActionForm
                     action={cancelDutyAction}
                     fields={{ dutyId: duty.id }}
@@ -126,7 +126,7 @@ export default async function DutyRosterPage({
                       maxLength={500}
                     />
                   </ActionForm>
-                </details>
+                </ActionPanel>
               ) : null,
             }))}
           />

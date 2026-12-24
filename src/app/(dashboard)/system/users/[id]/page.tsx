@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Alert, Col, Descriptions, Row, Space, Tag } from "antd";
 import { Paragraph, Text, Title } from "@/components/common/antd";
-import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -71,15 +70,13 @@ export default async function UserDetailPage({ params, searchParams }: UserDetai
       <PageHeader
         title={displayName}
         description={user.username ? `@${user.username}` : "บัญชี Google (ไม่มีชื่อผู้ใช้ภายใน)"}
-        extra={
-          <Space>
+        status={
+          <Space wrap size={4}>
             {user.status === "ACTIVE" ? <Tag color="green">ใช้งาน</Tag> : <Tag>ปิดใช้งาน</Tag>}
             {locked ? <Tag color="red">ถูกล็อก</Tag> : null}
-            <LinkButton href="/system/users" back>
-              กลับรายการผู้ใช้
-            </LinkButton>
           </Space>
         }
+        back={{ href: "/system/users", label: "กลับรายการผู้ใช้" }}
       />
 
       {search.created === "1" ? (

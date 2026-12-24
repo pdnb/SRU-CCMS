@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Alert } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { LinkButton } from "@/components/common/LinkButton";
 import { toDateInput, toOptions } from "@/components/common/field-utils";
 import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -34,11 +33,7 @@ export default async function NewSchedulePage() {
       <PageHeader
         title="สร้างแผนบำรุงรักษา"
         description="เมื่อบันทึกผลรอบแรกแล้ว จะเปลี่ยนทรัพย์สิน รอบ และวันครบกำหนดแรกไม่ได้"
-        extra={
-          <LinkButton href="/maintenance/schedules" back>
-            กลับรายการ
-          </LinkButton>
-        }
+        back={{ href: "/maintenance/schedules", label: "กลับรายการ" }}
       />
       <SectionCard>
         {targets.length === 0 ? (

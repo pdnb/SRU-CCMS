@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { requirePagePermission } from "@/lib/auth/page-guard";
@@ -20,11 +19,7 @@ export default async function NewPositionPage() {
       <PageHeader
         title="สร้างตำแหน่ง"
         description="เพิ่มตำแหน่งงานใหม่"
-        extra={
-          <LinkButton href="/organization/positions" back>
-            กลับรายการตำแหน่ง
-          </LinkButton>
-        }
+        back={{ href: "/organization/positions", label: "กลับรายการตำแหน่ง" }}
       />
       <SectionCard>
         <PositionForm action={createPositionAction} />

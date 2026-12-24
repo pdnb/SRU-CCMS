@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { requirePagePermission } from "@/lib/auth/page-guard";
@@ -21,11 +20,7 @@ export default async function NewRolePage() {
       <PageHeader
         title="สร้างบทบาท"
         description="กำหนดบทบาทใหม่และเลือกสิทธิ์ที่บทบาทนั้นจะได้รับ"
-        extra={
-          <LinkButton href="/system/roles" back>
-            กลับรายการบทบาท
-          </LinkButton>
-        }
+        back={{ href: "/system/roles", label: "กลับรายการบทบาท" }}
       />
       <SectionCard>
         <RoleCreateForm

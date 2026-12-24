@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Alert, Col, Row, Space, Tag } from "antd";
 import { Paragraph } from "@/components/common/antd";
-import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
@@ -47,14 +46,8 @@ export default async function RoleDetailPage({ params, searchParams }: RoleDetai
       <PageHeader
         title={role.name}
         description={role.code}
-        extra={
-          <Space>
-            {role.isSystem ? <Tag color="gold">บทบาทระบบ</Tag> : <Tag>กำหนดเอง</Tag>}
-            <LinkButton href="/system/roles" back>
-              กลับรายการบทบาท
-            </LinkButton>
-          </Space>
-        }
+        status={<>{role.isSystem ? <Tag color="gold">บทบาทระบบ</Tag> : <Tag>กำหนดเอง</Tag>}</>}
+        back={{ href: "/system/roles", label: "กลับรายการบทบาท" }}
       />
 
       {search.created === "1" ? (

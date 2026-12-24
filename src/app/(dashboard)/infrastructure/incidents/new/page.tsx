@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Alert } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { LinkButton } from "@/components/common/LinkButton";
 import { toOptions } from "@/components/common/field-utils";
 import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -42,11 +41,7 @@ export default async function NewIncidentPage({
     <>
       <PageHeader
         title="บันทึกเหตุขัดข้อง"
-        extra={
-          <LinkButton href="/infrastructure/incidents" back>
-            กลับรายการ
-          </LinkButton>
-        }
+        back={{ href: "/infrastructure/incidents", label: "กลับรายการ" }}
       />
       <SectionCard title="รายละเอียดเหตุการณ์">
         {reportable.length === 0 ? (

@@ -1,6 +1,7 @@
 /** Planning, budget and results shown on the project detail page. */
+import { ActionPanel } from "@/components/common/ActionPanel";
 import Link from "next/link";
-import { Descriptions, Tag } from "antd";
+import { Descriptions, Space, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
 import { DataTable } from "@/components/common/DataTable";
 import { toDateInput } from "@/components/common/field-utils";
@@ -41,31 +42,64 @@ export function ProjectPlanningSections({
 
   return (
     <div className={styles.stack} style={{ marginTop: 16 }}>
-      <SectionCard title={`แผนโครงการ (เป้าหมายสำเร็จ ${done} จาก ${planning.milestones.length})`}>
+      <SectionCard
+        title={`แผนโครงการ (เป้าหมายสำเร็จ ${done} จาก ${planning.milestones.length})`}
+        extra={
+          <Space wrap>
+            {planning.canEditPlan ? (
+              <ActionPanel label="แก้ไขวัตถุประสงค์" kind="dialog" size="small">
+                <ActionForm
+                  action={setProjectObjectiveAction}
+                  fields={{ projectId }}
+                  submitLabel="บันทึกวัตถุประสงค์"
+                  className={styles.form}
+                >
+                  <TextAreaField
+                    id="objective"
+                    name="objective"
+                    label="วัตถุประสงค์"
+                    maxLength={2000}
+                    defaultValue={planning.objective ?? ""}
+                  />
+                </ActionForm>
+              </ActionPanel>
+            ) : null}
+            {planning.canEditPlan ? (
+              <ActionPanel label="เพิ่มเป้าหมาย" kind="dialog" size="small">
+                <ActionForm
+                  action={addMilestoneAction}
+                  fields={{ projectId }}
+                  submitLabel="เพิ่มเป้าหมาย"
+                  resetOnSuccess
+                  className={styles.form}
+                >
+                  <div className={styles.grid}>
+                    <TextField
+                      id="milestone-name"
+                      name="name"
+                      label="ชื่อเป้าหมาย"
+                      required
+                      maxLength={200}
+                    />
+                    <TextField
+                      id="milestone-due"
+                      name="dueDate"
+                      type="date"
+                      label="กำหนดเสร็จ"
+                      required
+                    />
+                  </div>
+                </ActionForm>
+              </ActionPanel>
+            ) : null}
+          </Space>
+        }
+      >
         <div className={styles.stack}>
           <div>
             <strong>วัตถุประสงค์</strong>
             <div className={styles.preWrap}>{planning.objective ?? "ยังไม่ได้ระบุ"}</div>
           </div>
-          {planning.canEditPlan ? (
-            <details className={styles.disclosure}>
-              <summary>แก้ไขวัตถุประสงค์</summary>
-              <ActionForm
-                action={setProjectObjectiveAction}
-                fields={{ projectId }}
-                submitLabel="บันทึกวัตถุประสงค์"
-                className={styles.form}
-              >
-                <TextAreaField
-                  id="objective"
-                  name="objective"
-                  label="วัตถุประสงค์"
-                  maxLength={2000}
-                  defaultValue={planning.objective ?? ""}
-                />
-              </ActionForm>
-            </details>
-          ) : null}
 
           <RecordList
             emptyText="ยังไม่มีเป้าหมายของโครงการ"
@@ -85,8 +119,7 @@ export function ProjectPlanningSections({
               ),
               by: `กำหนด ${dateText(milestone.dueDate)}`,
               extra: planning.canEditPlan ? (
-                <details className={styles.disclosure}>
-                  <summary>ปรับปรุงเป้าหมาย</summary>
+                <ActionPanel label="ปรับปรุง" title={`ปรับปรุงเป้าหมาย ${milestone.name}`} size="small">
                   <div className={styles.stack}>
                     <ActionForm
                       action={updateMilestoneAction}
@@ -132,40 +165,10 @@ export function ProjectPlanningSections({
                       danger
                     />
                   </div>
-                </details>
+                </ActionPanel>
               ) : null,
             }))}
           />
-
-          {planning.canEditPlan ? (
-            <details className={styles.disclosure}>
-              <summary>เพิ่มเป้าหมาย</summary>
-              <ActionForm
-                action={addMilestoneAction}
-                fields={{ projectId }}
-                submitLabel="เพิ่มเป้าหมาย"
-                resetOnSuccess
-                className={styles.form}
-              >
-                <div className={styles.grid}>
-                  <TextField
-                    id="milestone-name"
-                    name="name"
-                    label="ชื่อเป้าหมาย"
-                    required
-                    maxLength={200}
-                  />
-                  <TextField
-                    id="milestone-due"
-                    name="dueDate"
-                    type="date"
-                    label="กำหนดเสร็จ"
-                    required
-                  />
-                </div>
-              </ActionForm>
-            </details>
-          ) : null}
         </div>
       </SectionCard>
 
@@ -207,7 +210,33 @@ export function ProjectPlanningSections({
         </SectionCard>
       ) : null}
 
-      <SectionCard title="ผลโครงการ">
+      <SectionCard
+        title="ผลโครงการ"
+        extra={
+          planning.canRecordResult ? (
+            <ActionPanel label={planning.result ? "แก้ไขผลโครงการ" : "บันทึกผลโครงการ"} size="small">
+              <ActionForm
+                action={saveProjectResultAction}
+                fields={{ projectId }}
+                submitLabel="บันทึกผลโครงการ"
+                className={styles.form}
+              >
+                {RESULT_FIELDS.map((field) => (
+                  <TextAreaField
+                    key={field.name}
+                    id={`result-${field.name}`}
+                    name={field.name}
+                    label={field.label}
+                    required={field.name === "summary"}
+                    maxLength={5000}
+                    defaultValue={planning.result?.[field.name] ?? ""}
+                  />
+                ))}
+              </ActionForm>
+            </ActionPanel>
+          ) : null
+        }
+      >
         <div className={styles.stack}>
           {planning.result ? (
             <>
@@ -227,29 +256,6 @@ export function ProjectPlanningSections({
               ยังไม่มีผลโครงการ บันทึกได้เมื่อโครงการกำลังดำเนินการหรือเสร็จสิ้น
             </span>
           )}
-          {planning.canRecordResult ? (
-            <details className={styles.disclosure}>
-              <summary>{planning.result ? "แก้ไขผลโครงการ" : "บันทึกผลโครงการ"}</summary>
-              <ActionForm
-                action={saveProjectResultAction}
-                fields={{ projectId }}
-                submitLabel="บันทึกผลโครงการ"
-                className={styles.form}
-              >
-                {RESULT_FIELDS.map((field) => (
-                  <TextAreaField
-                    key={field.name}
-                    id={`result-${field.name}`}
-                    name={field.name}
-                    label={field.label}
-                    required={field.name === "summary"}
-                    maxLength={5000}
-                    defaultValue={planning.result?.[field.name] ?? ""}
-                  />
-                ))}
-              </ActionForm>
-            </details>
-          ) : null}
         </div>
       </SectionCard>
     </div>

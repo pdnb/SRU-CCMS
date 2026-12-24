@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Alert } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { LinkButton } from "@/components/common/LinkButton";
 import { toOptions } from "@/components/common/field-utils";
 import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -25,11 +24,7 @@ export default async function NewDutyPage() {
       <PageHeader
         title="จัดเวร"
         description="คนเดียวกันมีเวรซ้อนเวลากันไม่ได้ เวรหนึ่งรายการยาวไม่เกิน 24 ชั่วโมง"
-        extra={
-          <LinkButton href="/calendar/duties" back>
-            กลับตารางเวร
-          </LinkButton>
-        }
+        back={{ href: "/calendar/duties", label: "กลับตารางเวร" }}
       />
       <SectionCard>
         {people.length === 0 ? (

@@ -1,3 +1,4 @@
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import { Space, Tag } from "antd";
 import { Paragraph, Text, Title } from "@/components/common/antd";
@@ -74,8 +75,7 @@ export default async function MasterDataPage() {
             ) : null}
 
             {canManage ? (
-              <details className={styles.disclosure}>
-                <summary>แก้ไขหมวดหมู่</summary>
+              <ActionPanel label="แก้ไขหมวดหมู่" size="small">
                 <MasterDataCategoryEditForm
                   action={updateCategoryAction}
                   lockCode={category.isSystem}
@@ -86,7 +86,7 @@ export default async function MasterDataPage() {
                     description: category.description ?? "",
                   }}
                 />
-              </details>
+              </ActionPanel>
             ) : null}
 
             <div
@@ -146,8 +146,7 @@ export default async function MasterDataPage() {
                               />
                             ) : null}
                           </Space>
-                          <details className={styles.disclosure}>
-                            <summary>แก้ไข {item.code}</summary>
+                          <ActionPanel label="แก้ไข" title={`แก้ไข ${item.code}`} size="small">
                             <MasterDataItemEditForm
                               action={updateItemAction}
                               lockCode={category.isSystem}
@@ -161,7 +160,7 @@ export default async function MasterDataPage() {
                                 isActive: item.isActive,
                               }}
                             />
-                          </details>
+                          </ActionPanel>
                         </td>
                       ) : null}
                     </tr>

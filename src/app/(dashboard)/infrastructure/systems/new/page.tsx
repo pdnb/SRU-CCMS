@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { SystemForm } from "@/modules/infrastructure/components/SystemForm";
@@ -21,11 +20,7 @@ export default async function NewSystemPage() {
     <>
       <PageHeader
         title="ขึ้นทะเบียนระบบ"
-        extra={
-          <LinkButton href="/infrastructure/systems" back>
-            กลับทะเบียน
-          </LinkButton>
-        }
+        back={{ href: "/infrastructure/systems", label: "กลับทะเบียน" }}
       />
       <SectionCard title="ข้อมูลระบบ">
         <SystemForm options={options} />

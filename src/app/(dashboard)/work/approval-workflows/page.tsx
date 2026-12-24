@@ -1,10 +1,8 @@
+import { DataTable } from "@/components/common/DataTable";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Space, Tag } from "antd";
 import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
-import styles from "@/components/common/records.module.css";
 import { requireWorkPage } from "@/modules/work-management/page-access";
 import { listWorkflows } from "@/modules/work-management/workflow-service";
 
@@ -29,36 +27,37 @@ export default async function ApprovalWorkflowsPage() {
         }
       />
       <SectionCard title={`ขั้นตอนอนุมัติทั้งหมด (${workflows.length})`}>
-        {workflows.length === 0 ? (
-          <span className={styles.meta}>ยังไม่มีขั้นตอนอนุมัติ</span>
-        ) : (
-          <ul className={styles.items}>
-            {workflows.map((workflow) => (
-              <li key={workflow.id} className={styles.item}>
-                <div className={styles.row}>
-                  <Link href={`/work/approval-workflows/${workflow.id}`}>
-                    <strong>{workflow.name}</strong>
-                  </Link>
-                  <Space>
-                    {workflow.isDefault ? <Tag color="blue">ค่าเริ่มต้น</Tag> : null}
-                    {workflow.isActive ? <Tag color="green">ใช้งาน</Tag> : <Tag>ปิดใช้งาน</Tag>}
-                  </Space>
-                </div>
-                <div className={styles.meta}>
-                  {workflow.code} · ใช้กับ {workflow._count.tasks} งาน
-                </div>
-                <div>
-                  {workflow.steps
-                    .map(
-                      (step) =>
-                        `${step.stepOrder}. ${step.name} (${step.role?.name ?? "ผู้บังคับบัญชา"})`,
-                    )
-                    .join("  →  ")}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+        <DataTable
+          emptyText="ยังไม่มีขั้นตอนอนุมัติ"
+          columns={[
+            { key: "name", title: "ขั้นตอนอนุมัติ", width: 260 },
+            { key: "steps", title: "ลำดับผู้ตรวจ" },
+            { key: "tasks", title: "ใช้กับ", width: 110, align: "right" },
+            { key: "status", title: "สถานะ", width: 190 },
+          ]}
+          rows={workflows.map((workflow) => ({
+            key: workflow.id,
+            cells: {
+              name: {
+                text: workflow.name,
+                href: `/work/approval-workflows/${workflow.id}`,
+                sub: workflow.code,
+              },
+              steps: workflow.steps
+                .map(
+                  (step) => `${step.stepOrder}. ${step.name} (${step.role?.name ?? "ผู้บังคับบัญชา"})`,
+                )
+                .join("  →  "),
+              tasks: `${workflow._count.tasks} งาน`,
+              status: {
+                tags: [
+                  ...(workflow.isDefault ? [{ label: "ค่าเริ่มต้น", color: "blue" }] : []),
+                  workflow.isActive ? { label: "ใช้งาน", color: "green" } : { label: "ปิดใช้งาน" },
+                ],
+              },
+            },
+          }))}
+        />
       </SectionCard>
     </>
   );

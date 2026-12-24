@@ -1,4 +1,5 @@
 /** Manager-only forms: details, assignees and predecessors. */
+import { ActionPanel } from "@/components/common/ActionPanel";
 import Link from "next/link";
 import { ActionForm } from "@/components/common/ActionForm";
 import { ConfirmActionForm } from "@/components/common/ConfirmActionForm";
@@ -32,8 +33,7 @@ export async function TaskEditSection({
   const options = toTaskFieldOptions(await listTaskFormOptions(context, "work.tasks.update"));
 
   return (
-    <details className={styles.disclosure}>
-      <summary>แก้ไขรายละเอียดงาน</summary>
+    <ActionPanel label="แก้ไขรายละเอียดงาน" size="small">
       <ActionForm
         action={updateTaskAction}
         fields={{ taskId: task.id }}
@@ -75,7 +75,7 @@ export async function TaskEditSection({
           }}
         />
       </ActionForm>
-    </details>
+    </ActionPanel>
   );
 }
 
@@ -98,9 +98,11 @@ export async function TaskAssigneeForm({
   const assigneeIds = detail.assignees.map((row) => row.personnelId);
 
   return (
-    <details className={styles.disclosure}>
-      <summary>มอบหมาย / เปลี่ยนผู้รับผิดชอบ</summary>
-      {/* Not remounted after saving, so the confirmation stays visible. */}
+    <ActionPanel
+      label={assigneeIds.length > 0 ? "เปลี่ยนผู้รับผิดชอบ" : "มอบหมาย"}
+      title="ผู้รับผิดชอบงาน"
+      size="small"
+    >
       <ActionForm
         action={setAssigneesAction}
         fields={{ taskId: detail.task.id }}
@@ -109,19 +111,46 @@ export async function TaskAssigneeForm({
       >
         <AssigneeFields people={people} primaryId={primaryId} assigneeIds={assigneeIds} />
       </ActionForm>
-    </details>
+    </ActionPanel>
   );
 }
 
-export async function TaskDependencies({
+export async function AddDependency({
   detail,
   context,
 }: {
   detail: TaskDetail;
   context: WorkContext;
 }) {
+  const candidates = await listDependencyCandidates(detail.task.id, context);
+  if (candidates.length === 0) return null;
+
+  return (
+    <ActionPanel label="เพิ่ม" title="เพิ่มงานที่ต้องทำก่อน" kind="dialog" size="small">
+      <ActionForm
+        action={addDependencyAction}
+        fields={{ taskId: detail.task.id }}
+        submitLabel="เพิ่มงานที่ต้องทำก่อน"
+        className={styles.form}
+      >
+        <SelectField
+          id="dependency-task"
+          name="dependsOnTaskId"
+          label="งานที่ต้องเสร็จก่อนเริ่มงานนี้"
+          required
+          emptyLabel="— เลือกงาน —"
+          options={candidates.map((row) => ({
+            value: row.id,
+            label: `${row.taskNo} ${row.title}`,
+          }))}
+        />
+      </ActionForm>
+    </ActionPanel>
+  );
+}
+
+export function TaskDependencies({ detail }: { detail: TaskDetail }) {
   const { task, dependencies, actions } = detail;
-  const candidates = actions.canEdit ? await listDependencyCandidates(task.id, context) : [];
 
   return (
     <div className={styles.stack}>
@@ -154,29 +183,6 @@ export async function TaskDependencies({
           ))}
         </ul>
       )}
-      {actions.canEdit && candidates.length > 0 ? (
-        <ActionForm
-          action={addDependencyAction}
-          fields={{ taskId: task.id }}
-          submitLabel="เพิ่มงานที่ต้องทำก่อน"
-          resetOnSuccess
-          primary={false}
-          className={styles.form}
-        >
-          <SelectField
-            id="dependency-task"
-            name="dependsOnTaskId"
-            label="งานที่ต้องเสร็จก่อนเริ่มงานนี้"
-            required
-            emptyLabel="— เลือกงาน —"
-            options={candidates.map((row) => ({
-              value: row.id,
-              label: `${row.taskNo} ${row.title}`,
-            }))}
-            defaultValue=""
-          />
-        </ActionForm>
-      ) : null}
     </div>
   );
 }

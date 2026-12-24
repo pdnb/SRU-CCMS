@@ -2,6 +2,8 @@
 import { Button, Tag, Timeline } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
 import { ConfirmActionForm } from "@/components/common/ConfirmActionForm";
+import { EmptyState } from "@/components/common/EmptyState";
+import { RecordList } from "@/components/common/RecordList";
 import { formatThaiDateTime } from "@/lib/datetime/format";
 import { displayNameOf } from "@/modules/identity/access";
 import {
@@ -21,7 +23,7 @@ import styles from "@/components/common/records.module.css";
 
 export function TaskApprovals({ detail }: { detail: TaskDetail }) {
   if (detail.approvals.length === 0) {
-    return <span className={styles.meta}>ยังไม่เคยส่งงานให้ตรวจ</span>;
+    return <EmptyState description="ยังไม่เคยส่งงานให้ตรวจ" />;
   }
 
   return (
@@ -69,7 +71,7 @@ export function TaskAttachments({ detail, viewerId }: { detail: TaskDetail; view
   return (
     <div className={styles.stack}>
       {attachments.length === 0 ? (
-        <span className={styles.meta}>ยังไม่มีไฟล์แนบ</span>
+        <EmptyState description="ยังไม่มีไฟล์แนบ" />
       ) : (
         <ul className={styles.items}>
           {attachments.map((file) => (
@@ -82,9 +84,9 @@ export function TaskAttachments({ detail, viewerId }: { detail: TaskDetail; view
                   {file.originalName}
                 </span>
                 <span className={styles.row}>
-                  <a href={`/api/attachments/${file.id}`} download>
-                    <Button size="small">ดาวน์โหลด</Button>
-                  </a>
+                  <Button size="small" href={`/api/attachments/${file.id}`} download>
+                    ดาวน์โหลด
+                  </Button>
                   {mayDelete(file.uploadedById) ? (
                     <ConfirmActionForm
                       action={deleteAttachmentAction}
@@ -116,20 +118,17 @@ export function TaskAttachments({ detail, viewerId }: { detail: TaskDetail; view
 export function TaskComments({ detail }: { detail: TaskDetail }) {
   return (
     <div className={styles.stack}>
-      {detail.comments.length === 0 ? (
-        <span className={styles.meta}>ยังไม่มีความคิดเห็น</span>
-      ) : (
-        <ul className={styles.items}>
-          {detail.comments.map((comment) => (
-            <li key={comment.id} className={styles.item}>
-              <div className={styles.meta}>
-                {displayNameOf(comment.author)} · {formatThaiDateTime(comment.createdAt)}
-              </div>
-              <div className={styles.preWrap}>{comment.body}</div>
-            </li>
-          ))}
-        </ul>
-      )}
+      <RecordList
+        variant="comments"
+        emptyText="ยังไม่มีความคิดเห็น"
+        entries={detail.comments.map((comment) => ({
+          id: comment.id,
+          title: null,
+          by: displayNameOf(comment.author),
+          at: comment.createdAt,
+          body: comment.body,
+        }))}
+      />
       {detail.actions.canComment ? (
         <ActionForm
           action={addCommentAction}
@@ -181,7 +180,7 @@ export function ActivityTimeline({
       items={entries.map((entry) => ({
         key: entry.id,
         color: entry.color,
-        children: (
+        content: (
           <div>
             <div>{entry.title}</div>
             {entry.note ? <div className={styles.preWrap}>{entry.note}</div> : null}

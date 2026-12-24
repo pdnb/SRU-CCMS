@@ -1,3 +1,4 @@
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import { Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
@@ -93,10 +94,9 @@ export default async function BudgetCategoriesPage() {
                 </>
               ),
               extra: (
-                <details className={styles.disclosure}>
-                  <summary>แก้ไข {category.name}</summary>
+                <ActionPanel label="แก้ไข" title={`แก้ไข ${category.name}`} size="small">
                   <CategoryForm values={category} />
-                </details>
+                </ActionPanel>
               ),
             }))}
           />

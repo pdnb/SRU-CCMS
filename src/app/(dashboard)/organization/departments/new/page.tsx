@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { requirePagePermission } from "@/lib/auth/page-guard";
@@ -27,11 +26,7 @@ export default async function NewDepartmentPage() {
       <PageHeader
         title="สร้างหน่วยงาน"
         description="เพิ่มหน่วยงานใหม่ในโครงสร้างองค์กร"
-        extra={
-          <LinkButton href="/organization/departments" back>
-            กลับรายการหน่วยงาน
-          </LinkButton>
-        }
+        back={{ href: "/organization/departments", label: "กลับรายการหน่วยงาน" }}
       />
       <SectionCard>
         <DepartmentForm action={createDepartmentAction} departments={departments} />

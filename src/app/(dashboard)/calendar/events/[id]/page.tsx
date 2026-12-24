@@ -1,7 +1,7 @@
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import { Alert, Descriptions } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { LinkButton } from "@/components/common/LinkButton";
 import { withCurrent } from "@/components/common/field-utils";
 import { TextAreaField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -34,14 +34,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
 
   return (
     <>
-      <PageHeader
-        title={event.title}
-        extra={
-          <LinkButton href="/calendar" back>
-            กลับปฏิทิน
-          </LinkButton>
-        }
-      />
+      <PageHeader title={event.title} back={{ href: "/calendar", label: "กลับปฏิทิน" }} />
       <div className={styles.stack}>
         {event.status === "CANCELLED" ? (
           <Alert type="warning" showIcon title={`ยกเลิกแล้ว: ${event.cancelReason}`} />
@@ -66,8 +59,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         {event.canManage ? (
           <SectionCard title="จัดการกิจกรรม">
             <div className={styles.stack}>
-              <details className={styles.disclosure}>
-                <summary>แก้ไขกิจกรรม</summary>
+              <ActionPanel label="แก้ไขกิจกรรม">
                 <ActionForm
                   action={updateEventAction}
                   fields={{ eventId: event.id }}
@@ -85,9 +77,8 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                     values={event}
                   />
                 </ActionForm>
-              </details>
-              <details className={styles.disclosure}>
-                <summary>ยกเลิกกิจกรรม</summary>
+              </ActionPanel>
+              <ActionPanel label="ยกเลิกกิจกรรม">
                 <ActionForm
                   action={cancelEventAction}
                   fields={{ eventId: event.id }}
@@ -105,7 +96,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                     maxLength={500}
                   />
                 </ActionForm>
-              </details>
+              </ActionPanel>
             </div>
           </SectionCard>
         ) : null}

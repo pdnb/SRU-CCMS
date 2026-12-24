@@ -1,6 +1,6 @@
-import { Space } from "antd";
-import { ConfirmActionForm } from "@/components/common/ConfirmActionForm";
-import type { ActionState } from "@/modules/identity/action-state";
+import { ActionForm } from "@/components/common/ActionForm";
+import type { RecordAction } from "@/components/common/RecordActions";
+import type { ServerAction } from "@/components/common/useAction";
 import type { Option } from "@/components/common/field-utils";
 import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import styles from "@/components/common/records.module.css";
@@ -155,36 +155,46 @@ export function ProjectFields({
   );
 }
 
-/** One confirmed button per status the record may move to. */
-export function StatusChangeButtons<S extends string>({
+/**
+ * Status changes a record may go through. Setting it to work is a step of its
+ * course; closing, pausing or reopening it is an occasional decision.
+ */
+export function statusActions<S extends string>({
   action,
-  idField,
-  id,
+  fields,
+  offered,
   transitions,
   labels,
 }: {
-  action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
-  idField: "planId" | "projectId";
-  id: string;
+  action: ServerAction;
+  fields: Record<string, string>;
+  offered: boolean;
   transitions: readonly S[];
   labels: Readonly<Record<S, string>>;
-}) {
-  if (transitions.length === 0) {
-    return <span className={styles.meta}>ไม่มีการเปลี่ยนสถานะเพิ่มเติม</span>;
-  }
+}): RecordAction[] {
+  return transitions.map((status) => {
+    const label = `เปลี่ยนเป็น${labels[status]}`;
 
-  return (
-    <Space wrap align="start">
-      {transitions.map((status) => (
-        <ConfirmActionForm
-          key={status}
+    return {
+      key: `status-${status}`,
+      label,
+      offered,
+      step: status === "ACTIVE" && transitions.includes("CANCELLED" as S),
+      danger: status === "CANCELLED",
+      kind: "dialog",
+      content: (
+        <ActionForm
           action={action}
-          fields={{ [idField]: id, status }}
-          confirmText={`ยืนยันเปลี่ยนสถานะเป็น “${labels[status]}”?`}
-          label={`เปลี่ยนเป็น ${labels[status]}`}
+          fields={{ ...fields, status }}
+          submitLabel="ยืนยันเปลี่ยนสถานะ"
           danger={status === "CANCELLED"}
-        />
-      ))}
-    </Space>
-  );
+          className={styles.form}
+        >
+          <span>
+            สถานะจะเปลี่ยนเป็น <strong>{labels[status]}</strong>
+          </span>
+        </ActionForm>
+      ),
+    };
+  });
 }

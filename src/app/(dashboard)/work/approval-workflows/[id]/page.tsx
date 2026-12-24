@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Alert } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { loadOrNotFound } from "@/lib/http/load-or-not-found";
@@ -32,11 +31,7 @@ export default async function ApprovalWorkflowDetailPage({
       <PageHeader
         title={workflow.name}
         description={workflow.code}
-        extra={
-          <LinkButton href="/work/approval-workflows" back>
-            กลับรายการ
-          </LinkButton>
-        }
+        back={{ href: "/work/approval-workflows", label: "กลับรายการ" }}
       />
       {(await searchParams).created === "1" ? (
         <Alert

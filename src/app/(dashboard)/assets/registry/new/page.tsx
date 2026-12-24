@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Alert } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -36,11 +35,7 @@ export default async function NewAssetPage() {
       <PageHeader
         title="ขึ้นทะเบียนทรัพย์สิน"
         description="ระบบออกรหัสทรัพย์สินให้อัตโนมัติและแก้ไขไม่ได้"
-        extra={
-          <LinkButton href="/assets/registry" back>
-            กลับทะเบียน
-          </LinkButton>
-        }
+        back={{ href: "/assets/registry", label: "กลับทะเบียน" }}
       />
       <SectionCard title="ข้อมูลทรัพย์สิน">
         {categories.length === 0 || departments.length === 0 ? (

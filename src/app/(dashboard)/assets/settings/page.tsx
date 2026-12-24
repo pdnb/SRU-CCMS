@@ -1,3 +1,4 @@
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import { Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
@@ -97,10 +98,9 @@ export default async function AssetSettingsPage() {
               ),
 
               extra: (
-                <details className={styles.disclosure}>
-                  <summary>แก้ไข {row.name}</summary>
+                <ActionPanel label="แก้ไข" title={`แก้ไข ${row.name}`} size="small">
                   <CategoryForm row={row} />
-                </details>
+                </ActionPanel>
               ),
             }))}
           />
@@ -121,10 +121,9 @@ export default async function AssetSettingsPage() {
               ),
 
               extra: (
-                <details className={styles.disclosure}>
-                  <summary>แก้ไข {row.name}</summary>
+                <ActionPanel label="แก้ไข" title={`แก้ไข ${row.name}`} size="small">
                   <LocationForm row={row} />
-                </details>
+                </ActionPanel>
               ),
             }))}
           />

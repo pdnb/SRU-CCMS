@@ -1,3 +1,4 @@
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import { Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
@@ -51,10 +52,9 @@ export default async function KpiSettingsPage() {
       <div className={styles.stack}>
         <SectionCard title={`รอบรายงาน (${periods.length})`}>
           <div className={styles.stack}>
-            <details className={styles.disclosure}>
-              <summary>เพิ่มรอบรายงาน</summary>
+            <ActionPanel label="เพิ่มรอบรายงาน">
               <KpiPeriodForm fiscalYears={years} />
-            </details>
+            </ActionPanel>
             <RecordList
               emptyText="ยังไม่มีรอบรายงาน"
               entries={periods.map((period) => {
@@ -80,8 +80,7 @@ export default async function KpiSettingsPage() {
                         primary={false}
                         size="small"
                       />
-                      <details className={styles.disclosure}>
-                        <summary>แก้ไขรอบ {period.code}</summary>
+                      <ActionPanel label="แก้ไข" title={`แก้ไขรอบ ${period.code}`} size="small">
                         <KpiPeriodForm
                           fiscalYears={withCurrent(years, {
                             value: period.fiscalYearId,
@@ -89,7 +88,7 @@ export default async function KpiSettingsPage() {
                           })}
                           values={period}
                         />
-                      </details>
+                      </ActionPanel>
                     </div>
                   ),
                 };
@@ -100,10 +99,9 @@ export default async function KpiSettingsPage() {
 
         <SectionCard title={`หมวดตัวชี้วัด (${categories.length})`}>
           <div className={styles.stack}>
-            <details className={styles.disclosure}>
-              <summary>เพิ่มหมวด</summary>
+            <ActionPanel label="เพิ่มหมวด">
               <KpiCategoryForm />
-            </details>
+            </ActionPanel>
             <RecordList
               emptyText="ยังไม่มีหมวดตัวชี้วัด"
               entries={categories.map((category) => ({
@@ -115,10 +113,9 @@ export default async function KpiSettingsPage() {
                   </>
                 ),
                 extra: (
-                  <details className={styles.disclosure}>
-                    <summary>แก้ไขหมวด {category.code}</summary>
+                  <ActionPanel label="แก้ไข" title={`แก้ไขหมวด ${category.code}`} size="small">
                     <KpiCategoryForm values={category} />
-                  </details>
+                  </ActionPanel>
                 ),
               }))}
             />
@@ -130,10 +127,9 @@ export default async function KpiSettingsPage() {
             {categories.length === 0 ? (
               <span className={styles.meta}>เพิ่มหมวดตัวชี้วัดก่อน</span>
             ) : (
-              <details className={styles.disclosure}>
-                <summary>เพิ่มตัวชี้วัด</summary>
+              <ActionPanel label="เพิ่มตัวชี้วัด">
                 <KpiDefinitionForm categories={categoryOptions} />
-              </details>
+              </ActionPanel>
             )}
             <RecordList
               emptyText="ยังไม่มีตัวชี้วัด"
@@ -154,10 +150,9 @@ export default async function KpiSettingsPage() {
                 ].join(" · "),
                 body: definition.description,
                 extra: (
-                  <details className={styles.disclosure}>
-                    <summary>แก้ไขตัวชี้วัด {definition.code}</summary>
+                  <ActionPanel label="แก้ไข" title={`แก้ไขตัวชี้วัด ${definition.code}`} size="small">
                     <KpiDefinitionForm categories={categoryOptions} values={definition} />
-                  </details>
+                  </ActionPanel>
                 ),
               }))}
             />

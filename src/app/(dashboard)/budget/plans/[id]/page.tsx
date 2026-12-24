@@ -1,8 +1,8 @@
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import { Alert, Col, Descriptions, Row, Space, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
 import { DataTable } from "@/components/common/DataTable";
-import { LinkButton } from "@/components/common/LinkButton";
 import { toDateInput, withCurrent } from "@/components/common/field-utils";
 import { SelectField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -80,16 +80,12 @@ export default async function BudgetPlanDetailPage({
       <PageHeader
         title={plan.name}
         description={`${plan.code} · ${plan.departmentName} · ปีงบประมาณ ${plan.fiscalYear}`}
-        extra={
-          <Space wrap>
-            <Tag color={BUDGET_PLAN_STATUS_COLORS[plan.status]}>
-              {BUDGET_PLAN_STATUS_LABELS[plan.status]}
-            </Tag>
-            <LinkButton href="/budget/plans" back>
-              กลับรายการแผน
-            </LinkButton>
-          </Space>
+        status={
+          <Tag color={BUDGET_PLAN_STATUS_COLORS[plan.status]}>
+            {BUDGET_PLAN_STATUS_LABELS[plan.status]}
+          </Tag>
         }
+        back={{ href: "/budget/plans", label: "กลับรายการแผน" }}
       />
 
       {(await searchParams).created === "1" ? (
@@ -200,8 +196,7 @@ export default async function BudgetPlanDetailPage({
               {editing ? (
                 <SectionCard title="จัดสรรงบประมาณ">
                   <div className={styles.stack}>
-                    <details className={styles.disclosure}>
-                      <summary>เพิ่มรายการงบประมาณ</summary>
+                    <ActionPanel label="เพิ่มรายการงบประมาณ">
                       <ActionForm
                         action={createBudgetItemAction}
                         fields={{ planId: plan.id }}
@@ -222,11 +217,10 @@ export default async function BudgetPlanDetailPage({
                           hint={`ยังไม่จัดสรร ${bahtText(summary.unallocated)}`}
                         />
                       </ActionForm>
-                    </details>
+                    </ActionPanel>
 
                     {items.length > 0 ? (
-                      <details className={styles.disclosure}>
-                        <summary>จัดสรรเพิ่มหรือลดยอด</summary>
+                      <ActionPanel label="จัดสรรเพิ่มหรือลดยอด">
                         <ActionForm
                           action={adjustAllocationAction}
                           fields={{ planId: plan.id }}
@@ -267,12 +261,11 @@ export default async function BudgetPlanDetailPage({
                             maxLength={500}
                           />
                         </ActionForm>
-                      </details>
+                      </ActionPanel>
                     ) : null}
 
                     {items.length > 1 ? (
-                      <details className={styles.disclosure}>
-                        <summary>โอนงบระหว่างรายการ</summary>
+                      <ActionPanel label="โอนงบระหว่างรายการ">
                         <ActionForm
                           action={transferBudgetAction}
                           fields={{ planId: plan.id }}
@@ -311,12 +304,16 @@ export default async function BudgetPlanDetailPage({
                             maxLength={500}
                           />
                         </ActionForm>
-                      </details>
+                      </ActionPanel>
                     ) : null}
 
                     {items.map((item) => (
-                      <details key={item.id} className={styles.disclosure}>
-                        <summary>แก้ไขรายการ: {item.name}</summary>
+                      <ActionPanel
+                        key={item.id}
+                        label="แก้ไข"
+                        title={`แก้ไขรายการ: ${item.name}`}
+                        size="small"
+                      >
                         <ActionForm
                           action={updateBudgetItemAction}
                           fields={{ planId: plan.id, itemId: item.id }}
@@ -348,7 +345,7 @@ export default async function BudgetPlanDetailPage({
                             }}
                           />
                         </ActionForm>
-                      </details>
+                      </ActionPanel>
                     ))}
                   </div>
                 </SectionCard>
@@ -384,8 +381,7 @@ export default async function BudgetPlanDetailPage({
                       .join(" · "),
                     extra:
                       detail.canReverse && reversible.includes(row) ? (
-                        <details className={styles.disclosure}>
-                          <summary>ยกเลิกการเบิกจ่ายนี้</summary>
+                        <ActionPanel label="ยกเลิกการเบิกจ่ายนี้" size="small">
                           <ActionForm
                             action={reverseExpenditureAction}
                             fields={{ planId: plan.id, transactionId: row.id }}
@@ -402,7 +398,7 @@ export default async function BudgetPlanDetailPage({
                               maxLength={500}
                             />
                           </ActionForm>
-                        </details>
+                        </ActionPanel>
                       ) : null,
                   }))}
                 />
@@ -431,8 +427,7 @@ export default async function BudgetPlanDetailPage({
                     ]}
                   />
                   {editing ? (
-                    <details className={styles.disclosure}>
-                      <summary>แก้ไขข้อมูลแผน</summary>
+                    <ActionPanel label="แก้ไขข้อมูลแผน">
                       <ActionForm
                         action={updateBudgetPlanAction}
                         fields={{ planId: plan.id }}
@@ -460,7 +455,7 @@ export default async function BudgetPlanDetailPage({
                           }}
                         />
                       </ActionForm>
-                    </details>
+                    </ActionPanel>
                   ) : null}
                 </div>
               </SectionCard>

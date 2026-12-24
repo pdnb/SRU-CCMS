@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { requirePagePermission } from "@/lib/auth/page-guard";
@@ -27,11 +26,7 @@ export default async function NewTeamPage() {
       <PageHeader
         title="สร้างทีมงาน"
         description="สร้างทีมภายใต้หน่วยงานที่กำหนด"
-        extra={
-          <LinkButton href="/organization/teams" back>
-            กลับรายการทีมงาน
-          </LinkButton>
-        }
+        back={{ href: "/organization/teams", label: "กลับรายการทีมงาน" }}
       />
       <SectionCard>
         <TeamForm action={createTeamAction} departments={departments} />

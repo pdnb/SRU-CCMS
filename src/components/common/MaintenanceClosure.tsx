@@ -1,3 +1,4 @@
+import { ActionPanel } from "@/components/common/ActionPanel";
 import { ActionForm } from "@/components/common/ActionForm";
 import type { Option } from "@/components/common/field-utils";
 import { SelectField, TextField } from "@/components/common/fields";
@@ -24,8 +25,7 @@ export function MaintenanceClosure({
   const all = { ...fields, maintenanceId: recordId };
 
   return (
-    <details className={styles.disclosure}>
-      <summary>ปิดรายการนี้</summary>
+    <ActionPanel label="ปิดรายการนี้">
       <div className={styles.stack}>
         <ActionForm
           action={complete}
@@ -72,6 +72,6 @@ export function MaintenanceClosure({
           <TextField id={`${recordId}-reason`} name="reason" label="เหตุผลที่ยกเลิก" required />
         </ActionForm>
       </div>
-    </details>
+    </ActionPanel>
   );
 }

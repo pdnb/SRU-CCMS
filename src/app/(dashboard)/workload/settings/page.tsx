@@ -1,3 +1,4 @@
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import { Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
@@ -46,10 +47,9 @@ export default async function WorkloadSettingsPage() {
       <div className={styles.stack}>
         <SectionCard title={`รอบประเมิน (${periods.length})`}>
           <div className={styles.stack}>
-            <details className={styles.disclosure}>
-              <summary>เพิ่มรอบประเมิน</summary>
+            <ActionPanel label="เพิ่มรอบประเมิน">
               <PeriodForm fiscalYears={years} />
-            </details>
+            </ActionPanel>
             <RecordList
               emptyText="ยังไม่มีรอบประเมิน"
               entries={periods.map((period) => ({
@@ -76,8 +76,7 @@ export default async function WorkloadSettingsPage() {
                         size="small"
                       />
                     ))}
-                    <details className={styles.disclosure}>
-                      <summary>แก้ไขรอบ {period.code}</summary>
+                    <ActionPanel label="แก้ไข" title={`แก้ไขรอบ ${period.code}`} size="small">
                       <PeriodForm
                         fiscalYears={withCurrent(years, {
                           value: period.fiscalYearId,
@@ -85,7 +84,7 @@ export default async function WorkloadSettingsPage() {
                         })}
                         values={period}
                       />
-                    </details>
+                    </ActionPanel>
                   </div>
                 ),
               }))}
@@ -95,10 +94,9 @@ export default async function WorkloadSettingsPage() {
 
         <SectionCard title="ลำดับชั้นภาระงาน: ด้าน › กลุ่ม › รายการ">
           <div className={styles.stack}>
-            <details className={styles.disclosure}>
-              <summary>เพิ่มด้านภาระงาน</summary>
+            <ActionPanel label="เพิ่มด้านภาระงาน">
               <CategoryForm />
-            </details>
+            </ActionPanel>
             {categories.length === 0 ? (
               <span className={styles.meta}>ยังไม่ได้กำหนดเกณฑ์ภาระงาน</span>
             ) : null}
@@ -108,20 +106,18 @@ export default async function WorkloadSettingsPage() {
                   <strong>{category.name}</strong> · {category.code} {inactive(category.isActive)}
                 </legend>
                 <div className={styles.stack}>
-                  <details className={styles.disclosure}>
-                    <summary>แก้ไขด้าน {category.code}</summary>
+                  <ActionPanel label="แก้ไข" title={`แก้ไขด้าน ${category.code}`} size="small">
                     <CategoryForm values={category} />
-                  </details>
+                  </ActionPanel>
                   {category.groups.map((group) => (
                     <fieldset key={group.id} className={styles.fieldset}>
                       <legend>
                         {group.name} · {group.code} {inactive(group.isActive)}
                       </legend>
                       <div className={styles.stack}>
-                        <details className={styles.disclosure}>
-                          <summary>แก้ไขกลุ่ม {group.code}</summary>
+                        <ActionPanel label="แก้ไข" title={`แก้ไขกลุ่ม ${group.code}`} size="small">
                           <GroupForm categoryId={category.id} values={group} />
-                        </details>
+                        </ActionPanel>
                         <RecordList
                           emptyText="ยังไม่มีรายการในกลุ่มนี้"
                           entries={group.items.map((item) => ({
@@ -134,27 +130,32 @@ export default async function WorkloadSettingsPage() {
                             by: `${item.scorePerUnit.toFixed(2)} ต่อ${item.unitName} · หลักฐานขั้นต่ำ ${item.minEvidenceCount} ไฟล์`,
                             body: item.description,
                             extra: (
-                              <details className={styles.disclosure}>
-                                <summary>แก้ไขรายการ {item.code}</summary>
+                              <ActionPanel
+                                label="แก้ไข"
+                                title={`แก้ไขรายการ ${item.code}`}
+                                size="small"
+                              >
                                 <ItemForm
                                   groupId={group.id}
                                   values={{ ...item, scorePerUnit: item.scorePerUnit.toFixed(2) }}
                                 />
-                              </details>
+                              </ActionPanel>
                             ),
                           }))}
                         />
-                        <details className={styles.disclosure}>
-                          <summary>เพิ่มรายการในกลุ่ม {group.code}</summary>
+                        <ActionPanel
+                          label="เพิ่มรายการ"
+                          title={`เพิ่มรายการในกลุ่ม ${group.code}`}
+                          size="small"
+                        >
                           <ItemForm groupId={group.id} />
-                        </details>
+                        </ActionPanel>
                       </div>
                     </fieldset>
                   ))}
-                  <details className={styles.disclosure}>
-                    <summary>เพิ่มกลุ่มในด้าน {category.code}</summary>
+                  <ActionPanel label="เพิ่มกลุ่ม" title={`เพิ่มกลุ่มในด้าน ${category.code}`} size="small">
                     <GroupForm categoryId={category.id} />
-                  </details>
+                  </ActionPanel>
                 </div>
               </fieldset>
             ))}

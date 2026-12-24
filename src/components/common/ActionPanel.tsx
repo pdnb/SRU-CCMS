@@ -78,7 +78,12 @@ export function ActionPanel({
 
   return (
     <>
-      <Button {...button} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <Button
+        {...button}
+        aria-label={title === label ? undefined : title}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
         {label}
       </Button>
       <PanelSurface open={open} title={title} kind={kind} onClose={() => setOpen(false)}>

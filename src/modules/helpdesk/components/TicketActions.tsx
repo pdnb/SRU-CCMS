@@ -1,8 +1,7 @@
 import { ActionForm } from "@/components/common/ActionForm";
-import { ActionMenu, type MenuAction } from "@/components/common/ActionMenu";
-import { ActionPanel } from "@/components/common/ActionPanel";
 import { toOptions, type Option } from "@/components/common/field-utils";
 import { RateField, SelectField, TextAreaField, TextField } from "@/components/common/fields";
+import { RecordActions, type RecordAction } from "@/components/common/RecordActions";
 import styles from "@/components/common/records.module.css";
 import {
   assignTicketAction,
@@ -22,17 +21,7 @@ import type { TicketDetail } from "@/modules/helpdesk/ticket-query-service";
 
 const RATING_LEVELS = ["ไม่พอใจ", "ควรปรับปรุง", "ปานกลาง", "ดี", "ดีมาก"];
 
-interface TicketAction extends MenuAction {
-  /** Whether the viewer may do this now. */
-  offered: boolean;
-  /** Nothing to fill in: the button itself does it. */
-  direct?: boolean;
-}
-
-/**
- * What the viewer can do with a ticket: the likeliest next step as a button, the
- * rest in a menu. Follows `detail.can`; the server authorizes each action again.
- */
+/** What the viewer can do with a ticket, following `detail.can`. */
 export function TicketActions({
   detail,
   assignees,
@@ -46,12 +35,12 @@ export function TicketActions({
   const form = { fields: { ticketId: ticket.id }, className: styles.form };
   const unassigned = !detail.assigneeName;
 
-  // The first one offered becomes the button, so the order is that of the work.
-  const steps: TicketAction[] = [
+  const actions: RecordAction[] = [
     {
       key: "assign",
       label: unassigned ? "มอบหมายผู้รับผิดชอบ" : "เปลี่ยนผู้รับผิดชอบ",
       offered: can.assign,
+      step: unassigned,
       kind: "dialog",
       content: (
         <ActionForm
@@ -76,6 +65,7 @@ export function TicketActions({
       key: "start",
       label: "เริ่มดำเนินการ",
       offered: can.start,
+      step: true,
       direct: true,
       kind: "dialog",
       content: <ActionForm {...form} action={startTicketAction} submitLabel="เริ่มดำเนินการ" />,
@@ -84,6 +74,7 @@ export function TicketActions({
       key: "resume",
       label: "ดำเนินการต่อ",
       offered: can.resume,
+      step: true,
       direct: true,
       kind: "dialog",
       content: <ActionForm {...form} action={resumeTicketAction} submitLabel="ดำเนินการต่อ" />,
@@ -92,6 +83,7 @@ export function TicketActions({
       key: "resolve",
       label: "บันทึกผลการแก้ไข",
       offered: can.resolve,
+      step: true,
       kind: "dialog",
       content: (
         <ActionForm {...form} action={resolveTicketAction} submitLabel="บันทึกว่าแก้ไขแล้ว">
@@ -103,6 +95,7 @@ export function TicketActions({
       key: "confirm",
       label: "ยืนยันผลการแก้ไข",
       offered: can.confirm,
+      step: true,
       kind: "dialog",
       content: (
         <ActionForm {...form} action={confirmTicketAction} submitLabel="ยืนยันว่าใช้งานได้ ปิดเรื่อง">
@@ -111,9 +104,6 @@ export function TicketActions({
         </ActionForm>
       ),
     },
-  ];
-
-  const others: TicketAction[] = [
     {
       key: "reject",
       label: "ยังพบปัญหา ส่งกลับให้ดำเนินการต่อ",
@@ -214,26 +204,5 @@ export function TicketActions({
     },
   ];
 
-  const next = steps.find((step) => step.offered && !(step.key === "assign" && !unassigned));
-  const rest = [...steps, ...others].filter((action) => action.offered && action !== next);
-
-  return (
-    <>
-      <ActionMenu
-        actions={rest.map(({ key, label, danger, kind, content }) => ({
-          key,
-          label,
-          danger,
-          kind,
-          content,
-        }))}
-      />
-      {next?.direct ? next.content : null}
-      {next && !next.direct ? (
-        <ActionPanel key={next.key} label={next.label} kind={next.kind} type="primary">
-          {next.content}
-        </ActionPanel>
-      ) : null}
-    </>
-  );
+  return <RecordActions actions={actions} />;
 }

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Col, Descriptions, Row, Space, Tag } from "antd";
 import { MaintenanceClosure } from "@/components/common/MaintenanceClosure";
-import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { RecordList } from "@/components/common/RecordList";
@@ -87,14 +86,10 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
       <PageHeader
         title={asset.name}
         description={asset.assetCode}
-        extra={
-          <Space wrap>
-            <Tag color={ASSET_STATUS_COLORS[asset.status]}>{ASSET_STATUS_LABELS[asset.status]}</Tag>
-            <LinkButton href="/assets/registry" back>
-              กลับทะเบียน
-            </LinkButton>
-          </Space>
+        status={
+          <Tag color={ASSET_STATUS_COLORS[asset.status]}>{ASSET_STATUS_LABELS[asset.status]}</Tag>
         }
+        back={{ href: "/assets/registry", label: "กลับทะเบียน" }}
       />
 
       <Row gutter={[16, 16]}>

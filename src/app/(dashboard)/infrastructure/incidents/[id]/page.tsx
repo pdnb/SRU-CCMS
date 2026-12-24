@@ -1,8 +1,8 @@
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Col, Descriptions, Row, Space, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { LinkButton } from "@/components/common/LinkButton";
 import { toOptions, withCurrent } from "@/components/common/field-utils";
 import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -93,19 +93,17 @@ export default async function IncidentDetailPage({ params }: { params: Promise<{
       <PageHeader
         title={incident.title}
         description={incident.incidentNo}
-        extra={
-          <Space wrap>
+        status={
+          <Space wrap size={4}>
             <Tag color={INCIDENT_STATUS_COLORS[incident.status]}>
               {INCIDENT_STATUS_LABELS[incident.status]}
             </Tag>
             <Tag color={SEVERITY_COLORS[incident.severity]}>
               ความรุนแรง{SEVERITY_LABELS[incident.severity]}
             </Tag>
-            <LinkButton href="/infrastructure/incidents" back>
-              กลับรายการ
-            </LinkButton>
           </Space>
         }
+        back={{ href: "/infrastructure/incidents", label: "กลับรายการ" }}
       />
 
       <Row gutter={[16, 16]}>
@@ -142,8 +140,7 @@ export default async function IncidentDetailPage({ params }: { params: Promise<{
                   </ActionForm>
                 ) : null}
                 {can.resolve ? (
-                  <details className={styles.disclosure}>
-                    <summary>บันทึกการแก้ไขเสร็จ</summary>
+                  <ActionPanel label="บันทึกการแก้ไขเสร็จ">
                     <ActionForm
                       {...form}
                       action={resolveIncidentAction}
@@ -164,7 +161,7 @@ export default async function IncidentDetailPage({ params }: { params: Promise<{
                         label="สาเหตุที่แท้จริง (ถ้าทราบ)"
                       />
                     </ActionForm>
-                  </details>
+                  </ActionPanel>
                 ) : null}
                 {can.close ? (
                   <ActionForm
@@ -183,8 +180,7 @@ export default async function IncidentDetailPage({ params }: { params: Promise<{
                   </ActionForm>
                 ) : null}
                 {can.reopen ? (
-                  <details className={styles.disclosure}>
-                    <summary>อาการกลับมา เปิดตรวจสอบอีกครั้ง</summary>
+                  <ActionPanel label="อาการกลับมา เปิดตรวจสอบอีกครั้ง">
                     <ActionForm
                       {...form}
                       action={reopenIncidentAction}
@@ -193,11 +189,10 @@ export default async function IncidentDetailPage({ params }: { params: Promise<{
                     >
                       <TextField id="reopen-note" name="note" label="อาการที่พบ" required />
                     </ActionForm>
-                  </details>
+                  </ActionPanel>
                 ) : null}
                 {can.update ? (
-                  <details className={styles.disclosure}>
-                    <summary>ปรับความรุนแรง ผลกระทบ และผู้รับผิดชอบ</summary>
+                  <ActionPanel label="ปรับความรุนแรง ผลกระทบ และผู้รับผิดชอบ">
                     <ActionForm
                       {...form}
                       action={updateIncidentAction}
@@ -236,11 +231,10 @@ export default async function IncidentDetailPage({ params }: { params: Promise<{
                         defaultValue={incident.impact ?? ""}
                       />
                     </ActionForm>
-                  </details>
+                  </ActionPanel>
                 ) : null}
                 {can.cancel ? (
-                  <details className={styles.disclosure}>
-                    <summary>ยกเลิก (แจ้งผิด)</summary>
+                  <ActionPanel label="ยกเลิก (แจ้งผิด)">
                     <ActionForm
                       {...form}
                       action={cancelIncidentAction}
@@ -250,7 +244,7 @@ export default async function IncidentDetailPage({ params }: { params: Promise<{
                     >
                       <TextField id="cancel-reason" name="reason" label="เหตุผล" required />
                     </ActionForm>
-                  </details>
+                  </ActionPanel>
                 ) : null}
                 {!can.note && !can.close && !can.reopen && !can.update ? (
                   <span className={styles.meta}>ไม่มีการดำเนินการที่คุณทำได้</span>
