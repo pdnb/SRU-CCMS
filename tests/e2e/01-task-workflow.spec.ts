@@ -62,7 +62,8 @@ test("a task goes from assignment to verified completion", async ({ as }) => {
     await waitForMail(emailOf(USERS.staff), "งานถูกส่งกลับให้แก้ไข");
     await open(staff, taskUrl);
     await act(staff, "เริ่มแก้ไขงาน");
-    await fromMenu(staff, "ส่งงาน");
+    // Reported as finished, so handing it in is now the main button.
+    await button(staff, "ส่งงาน").click();
     await act(staff, "ส่งงานให้ตรวจ");
     await expect(button(staff, "ส่งงานให้ตรวจ")).toBeHidden();
     await expect(staff.getByText("ส่งงานแล้ว").first()).toBeVisible();

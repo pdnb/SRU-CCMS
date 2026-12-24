@@ -37,94 +37,98 @@ export default async function SystemSettingsPage() {
 
       <div className={styles.stack}>
         <SectionCard title="การแจ้งเตือน">
-          {mail ? null : (
-            <Alert
-              type="warning"
-              showIcon
-              title="ยังไม่ได้ตั้งค่า SMTP (SMTP_HOST) ระบบจึงไม่ส่งอีเมล การแจ้งเตือนในระบบทำงานตามปกติ"
-            />
-          )}
-          <ActionForm
-            action={saveNotificationSettingsAction}
-            submitLabel="บันทึกการตั้งค่า"
-            className={styles.form}
-          >
-            <CheckField
-              name="emailEnabled"
-              label="ส่งอีเมลแจ้งเตือน"
-              defaultChecked={settings.emailEnabled}
-            />
-            <CheckGroup label="หมวดที่ส่งอีเมล">
-              {NOTIFICATION_CATEGORIES.map((category) => (
-                <CheckField
-                  key={category}
-                  name={category}
-                  label={CATEGORY_LABELS[category]}
-                  defaultChecked={settings.categories[category]}
-                />
-              ))}
-            </CheckGroup>
-            <TextField
-              id="due-soon-days"
-              name="dueSoonDays"
-              label="เตือนงานและบำรุงรักษาล่วงหน้า (วัน)"
-              type="number"
-              min={1}
-              max={30}
-              defaultValue={settings.dueSoonDays}
-              required
-            />
-          </ActionForm>
+          <div className={styles.stack}>
+            {mail ? null : (
+              <Alert
+                type="warning"
+                showIcon
+                title="ยังไม่ได้ตั้งค่า SMTP (SMTP_HOST) ระบบจึงไม่ส่งอีเมล การแจ้งเตือนในระบบทำงานตามปกติ"
+              />
+            )}
+            <ActionForm
+              action={saveNotificationSettingsAction}
+              submitLabel="บันทึกการตั้งค่า"
+              className={styles.form}
+            >
+              <CheckField
+                name="emailEnabled"
+                label="ส่งอีเมลแจ้งเตือน"
+                defaultChecked={settings.emailEnabled}
+              />
+              <CheckGroup label="หมวดที่ส่งอีเมล">
+                {NOTIFICATION_CATEGORIES.map((category) => (
+                  <CheckField
+                    key={category}
+                    name={category}
+                    label={CATEGORY_LABELS[category]}
+                    defaultChecked={settings.categories[category]}
+                  />
+                ))}
+              </CheckGroup>
+              <TextField
+                id="due-soon-days"
+                name="dueSoonDays"
+                label="เตือนงานและบำรุงรักษาล่วงหน้า (วัน)"
+                type="number"
+                min={1}
+                max={30}
+                defaultValue={settings.dueSoonDays}
+                required
+              />
+            </ActionForm>
+          </div>
         </SectionCard>
 
         <SectionCard title="งานพื้นหลัง">
-          {heartbeat ? (
-            <Alert
-              type="success"
-              showIcon
-              title={`Worker ทำงานอยู่ (ล่าสุด ${formatThaiDateTime(heartbeat)})`}
-            />
-          ) : (
-            <Alert
-              type="error"
-              showIcon
-              title="ไม่พบสัญญาณจาก Worker: อีเมลและการเตือนตามกำหนดจะรอจนกว่า Worker จะทำงาน"
-            />
-          )}
-          <p className={styles.meta}>
-            อีเมลรอส่ง {overview.counts.PENDING ?? 0} · กำลังส่ง {overview.counts.SENDING ?? 0} · ส่งแล้ว{" "}
-            {overview.counts.SENT ?? 0} · ข้าม {overview.counts.SKIPPED ?? 0} · ไม่สำเร็จ{" "}
-            {overview.counts.FAILED ?? 0}
-          </p>
-          <DataTable
-            minWidth={720}
-            emptyText="ไม่มีอีเมลที่ส่งไม่สำเร็จ"
-            columns={[
-              { key: "subject", title: "เรื่อง" },
-              { key: "error", title: "สาเหตุ" },
-              { key: "at", title: "ล่าสุด", width: 180 },
-              { key: "retry", title: "จัดการ", width: 120 },
-            ]}
-            rows={overview.failures.map((row) => ({
-              key: row.id,
-              cells: {
-                subject: { text: row.title, sub: row.body },
-                error: { text: row.lastError ?? "—", sub: `พยายาม ${row.attempts} ครั้ง` },
-                at: formatThaiDateTime(row.updatedAt),
-                retry: {
-                  node: (
-                    <ActionForm
-                      action={retryDeliveryAction}
-                      fields={{ deliveryId: row.id }}
-                      submitLabel={`ส่งใหม่: ${row.body}`}
-                      primary={false}
-                      size="small"
-                    />
-                  ),
+          <div className={styles.stack}>
+            {heartbeat ? (
+              <Alert
+                type="success"
+                showIcon
+                title={`Worker ทำงานอยู่ (ล่าสุด ${formatThaiDateTime(heartbeat)})`}
+              />
+            ) : (
+              <Alert
+                type="error"
+                showIcon
+                title="ไม่พบสัญญาณจาก Worker: อีเมลและการเตือนตามกำหนดจะรอจนกว่า Worker จะทำงาน"
+              />
+            )}
+            <span className={styles.meta}>
+              อีเมลรอส่ง {overview.counts.PENDING ?? 0} · กำลังส่ง {overview.counts.SENDING ?? 0} ·
+              ส่งแล้ว {overview.counts.SENT ?? 0} · ข้าม {overview.counts.SKIPPED ?? 0} · ไม่สำเร็จ{" "}
+              {overview.counts.FAILED ?? 0}
+            </span>
+            <DataTable
+              minWidth={720}
+              emptyText="ไม่มีอีเมลที่ส่งไม่สำเร็จ"
+              columns={[
+                { key: "subject", title: "เรื่อง" },
+                { key: "error", title: "สาเหตุ" },
+                { key: "at", title: "ล่าสุด", width: 180 },
+                { key: "retry", title: "จัดการ", width: 120 },
+              ]}
+              rows={overview.failures.map((row) => ({
+                key: row.id,
+                cells: {
+                  subject: { text: row.title, sub: row.body },
+                  error: { text: row.lastError ?? "—", sub: `พยายาม ${row.attempts} ครั้ง` },
+                  at: formatThaiDateTime(row.updatedAt),
+                  retry: {
+                    node: (
+                      <ActionForm
+                        action={retryDeliveryAction}
+                        fields={{ deliveryId: row.id }}
+                        submitLabel={`ส่งใหม่: ${row.body}`}
+                        primary={false}
+                        size="small"
+                      />
+                    ),
+                  },
                 },
-              },
-            }))}
-          />
+              }))}
+            />
+          </div>
         </SectionCard>
       </div>
     </>

@@ -101,19 +101,6 @@ export async function act(page: Page, label: string): Promise<void> {
   await page.waitForLoadState("networkidle");
 }
 
-/** Opens the `<details>` holding a form, when the form is collapsed. */
-export async function reveal(page: Page, submitLabel: string): Promise<void> {
-  const target = button(page, submitLabel);
-  if (await target.isVisible()) return;
-  const details = page.locator("details").filter({ has: page.locator("form") });
-  for (const entry of await details.all()) {
-    if ((await entry.getByRole("button", { name: submitLabel, exact: true }).count()) > 0) {
-      await entry.locator("summary").first().click();
-      return;
-    }
-  }
-}
-
 /** Chooses an entry of the record's "ดำเนินการ" menu. */
 export async function fromMenu(page: Page, label: string): Promise<void> {
   await button(page, "ดำเนินการ").click();
@@ -128,7 +115,8 @@ export async function choose(page: Page, name: string, text: string): Promise<vo
   const search = select.locator("input");
   if (await search.isEditable()) await search.fill(text);
   await page
-    .locator(".ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option")
+    // The menu of the previous select may still be on its way out.
+    .locator(".ant-select-dropdown:visible:not(.ant-slide-up-leave) .ant-select-item-option")
     .filter({ hasText: text })
     .first()
     .click();

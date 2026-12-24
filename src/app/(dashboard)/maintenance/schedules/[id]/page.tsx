@@ -1,7 +1,7 @@
 import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Descriptions, Tag } from "antd";
+import { Space, Descriptions, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
 import { toDateInput, withCurrent } from "@/components/common/field-utils";
 import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
@@ -44,7 +44,63 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
         back={{ href: "/maintenance/schedules", label: "กลับรายการ" }}
       />
       <div className={styles.stack}>
-        <SectionCard title="ข้อมูลแผน">
+        <SectionCard
+          title="ข้อมูลแผน"
+          extra={
+            schedule.canManage ? (
+              <ActionPanel label="แก้ไขแผน" size="small">
+                <ActionForm
+                  action={updateScheduleAction}
+                  fields={{ scheduleId: schedule.id }}
+                  submitLabel="บันทึกการแก้ไข"
+                  className={styles.form}
+                >
+                  <TextField
+                    id="pm-edit-title"
+                    name="title"
+                    label="ชื่อแผน"
+                    required
+                    maxLength={200}
+                    defaultValue={schedule.title}
+                  />
+                  <div className={styles.grid}>
+                    <SelectField
+                      id="pm-edit-assignee"
+                      name="assigneePersonnelId"
+                      label="ผู้รับผิดชอบ"
+                      emptyLabel="— ไม่กำหนด —"
+                      options={withCurrent(
+                        people,
+                        schedule.assigneePersonnelId
+                          ? {
+                              value: schedule.assigneePersonnelId,
+                              label: schedule.assigneeName!,
+                            }
+                          : null,
+                      )}
+                      defaultValue={schedule.assigneePersonnelId ?? ""}
+                    />
+                    <TextField
+                      id="pm-edit-end"
+                      name="endDate"
+                      label="วันสิ้นสุดแผน"
+                      type="date"
+                      defaultValue={toDateInput(schedule.endDate)}
+                      hint="เปลี่ยนเป็นวันก่อนเมื่อวานไม่ได้ เพื่อไม่ให้งานค้างหายไป"
+                    />
+                  </div>
+                  <TextAreaField
+                    id="pm-edit-description"
+                    name="description"
+                    label="รายการตรวจ/รายละเอียด"
+                    maxLength={2000}
+                    defaultValue={schedule.description ?? ""}
+                  />
+                </ActionForm>
+              </ActionPanel>
+            ) : null
+          }
+        >
           <Descriptions
             column={{ xs: 1, md: 2 }}
             items={[
@@ -88,7 +144,7 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
                   </>
                 ),
                 extra: occurrence.recordable ? (
-                  <div className={styles.stack}>
+                  <Space wrap size={8}>
                     {schedule.canPerform ? (
                       <ActionPanel
                         label="บันทึกผลรอบ"
@@ -153,7 +209,7 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
                         </ActionForm>
                       </ActionPanel>
                     ) : null}
-                  </div>
+                  </Space>
                 ) : null,
               };
             })}
@@ -162,6 +218,7 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
 
         <SectionCard title={`ประวัติการบำรุงรักษา (${schedule.historyTotal})`}>
           <RecordList
+            variant="timeline"
             emptyText="ยังไม่มีประวัติ"
             entries={schedule.history.map((record) => ({
               id: record.id,
@@ -184,61 +241,6 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
             }))}
           />
         </SectionCard>
-
-        {schedule.canManage ? (
-          <SectionCard title="แก้ไขแผน">
-            <ActionPanel label="แก้ไขชื่อ ผู้รับผิดชอบ หรือสิ้นสุดแผน">
-              <ActionForm
-                action={updateScheduleAction}
-                fields={{ scheduleId: schedule.id }}
-                submitLabel="บันทึกการแก้ไข"
-                className={styles.form}
-              >
-                <TextField
-                  id="pm-edit-title"
-                  name="title"
-                  label="ชื่อแผน"
-                  required
-                  maxLength={200}
-                  defaultValue={schedule.title}
-                />
-                <div className={styles.grid}>
-                  <SelectField
-                    id="pm-edit-assignee"
-                    name="assigneePersonnelId"
-                    label="ผู้รับผิดชอบ"
-                    emptyLabel="— ไม่กำหนด —"
-                    options={withCurrent(
-                      people,
-                      schedule.assigneePersonnelId
-                        ? {
-                            value: schedule.assigneePersonnelId,
-                            label: schedule.assigneeName!,
-                          }
-                        : null,
-                    )}
-                    defaultValue={schedule.assigneePersonnelId ?? ""}
-                  />
-                  <TextField
-                    id="pm-edit-end"
-                    name="endDate"
-                    label="วันสิ้นสุดแผน"
-                    type="date"
-                    defaultValue={toDateInput(schedule.endDate)}
-                    hint="เปลี่ยนเป็นวันก่อนเมื่อวานไม่ได้ เพื่อไม่ให้งานค้างหายไป"
-                  />
-                </div>
-                <TextAreaField
-                  id="pm-edit-description"
-                  name="description"
-                  label="รายการตรวจ/รายละเอียด"
-                  maxLength={2000}
-                  defaultValue={schedule.description ?? ""}
-                />
-              </ActionForm>
-            </ActionPanel>
-          </SectionCard>
-        ) : null}
       </div>
     </>
   );

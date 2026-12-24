@@ -16,3 +16,10 @@
 .link:hover {
   background: #f0f6ff;
 }
+
+/* Two columns on a phone: an amount and its unit stay on one line. */
+@media (max-width: 767px) {
+  .stats.stats :global(.ant-statistic .ant-statistic-content) {
+    font-size: 18px;
+  }
+}

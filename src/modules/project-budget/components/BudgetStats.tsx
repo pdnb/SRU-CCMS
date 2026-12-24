@@ -16,7 +16,7 @@ export function BudgetStats({ summary }: { summary: BudgetSummary }) {
     >
       <div>
         <div>เบิกจ่ายเทียบวงเงิน</div>
-        <Progress percent={summary.spentPercent} aria-label="ร้อยละการเบิกจ่าย" />
+        <Progress status="normal" percent={summary.spentPercent} aria-label="ร้อยละการเบิกจ่าย" />
       </div>
     </StatBar>
   );

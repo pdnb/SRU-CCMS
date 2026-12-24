@@ -23,7 +23,6 @@ function Entry({ entry, meta }: { entry: RecordEntry; meta: string }) {
       <div>{entry.title}</div>
       {meta ? <div className={styles.meta}>{meta}</div> : null}
       {entry.body ? <div className={styles.preWrap}>{entry.body}</div> : null}
-      {entry.extra}
     </>
   );
 }
@@ -47,7 +46,12 @@ export function RecordList({
       <Timeline
         items={entries.map((entry) => ({
           key: entry.id,
-          content: <Entry entry={entry} meta={metaOf(entry)} />,
+          content: (
+            <>
+              <Entry entry={entry} meta={metaOf(entry)} />
+              {entry.extra}
+            </>
+          ),
         }))}
       />
     );
@@ -79,8 +83,11 @@ export function RecordList({
   return (
     <ul className={styles.items}>
       {entries.map((entry) => (
-        <li key={entry.id} className={styles.item}>
-          <Entry entry={entry} meta={metaOf(entry)} />
+        <li key={entry.id} className={`${styles.item} ${styles.entry}`}>
+          <div className={styles.entryBody}>
+            <Entry entry={entry} meta={metaOf(entry)} />
+          </div>
+          {entry.extra}
         </li>
       ))}
     </ul>

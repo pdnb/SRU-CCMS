@@ -46,7 +46,15 @@ export function ThaiDatePicker({
   const { shown, stored } = KINDS[kind];
 
   return (
-    <>
+    <div
+      style={{ display: "contents" }}
+      // Enter confirms the typed date; it must not also send a half-filled form.
+      onKeyDown={(event) => {
+        if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
+          event.preventDefault();
+        }
+      }}
+    >
       <BuddhistDatePicker
         {...aria}
         picker={kind === "month" ? "month" : "date"}
@@ -62,6 +70,6 @@ export function ThaiDatePicker({
         style={{ width: "100%" }}
       />
       {name ? <input type="hidden" name={name} value={value ?? ""} disabled={disabled} /> : null}
-    </>
+    </div>
   );
 }

@@ -2,7 +2,7 @@ import { EmptyState } from "@/components/common/EmptyState";
 import calendar from "@/modules/calendar/components/calendar.module.css";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Tag } from "antd";
+import { Space, Tag } from "antd";
 import { FilterBar, FilterInput, FilterSelect } from "@/components/common/ListFilterForm";
 import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -117,12 +117,12 @@ export default async function CalendarPage({
                       entries={items.map((item) => ({
                         id: `${item.type}:${item.key}`,
                         title: (
-                          <>
+                          <Space size={8} wrap>
                             <Tag color={CALENDAR_TYPE_COLORS[item.type]}>
                               {CALENDAR_TYPE_LABELS[item.type]}
                             </Tag>
                             {item.href ? <Link href={item.href}>{item.title}</Link> : item.title}
-                          </>
+                          </Space>
                         ),
                         by: [
                           item.time,

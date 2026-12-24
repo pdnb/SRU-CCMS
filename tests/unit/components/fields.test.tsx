@@ -115,6 +115,20 @@ describe("shared form fields", () => {
     ]);
   });
 
+  it.each([
+    ["date", "24/12/2569", "2026-12-24"],
+    ["datetime-local", "24/12/2569 08:30", "2026-12-24T08:30"],
+  ])("takes a typed %s on Enter without sending the form", async (type, typed, stored) => {
+    const action = setup(<TextField id="f-due" name="due" label="กำหนด" type={type} />);
+    await userEvent.type(screen.getByLabelText("กำหนด"), `${typed}{Enter}`);
+
+    await waitFor(() =>
+      expect(document.querySelector('input[type="hidden"][name="due"]')).toHaveValue(stored),
+    );
+    expect(action).not.toHaveBeenCalled();
+    expect(await posted(action)).toEqual([["due", stored]]);
+  });
+
   it("does not send a form with an empty required field", async () => {
     const action = setup(
       <>

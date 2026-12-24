@@ -24,6 +24,8 @@ export function Shares({
           <Progress
             percent={Math.round((item.count * 100) / total)}
             size="small"
+            // Not `success`, which would replace the number with a tick.
+            status="normal"
             aria-label={`${item.label} ${item.count} จาก ${total}`}
           />
         </li>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Button, Drawer, Modal, type ButtonProps } from "antd";
 import { ActionDoneContext } from "@/components/common/action-context";
 
@@ -27,10 +27,24 @@ export function PanelSurface({
   afterClose?: () => void;
   children: ReactNode;
 }) {
-  const content = <ActionDoneContext value={onClose}>{children}</ActionDoneContext>;
+  const inside = useRef<HTMLDivElement>(null);
+  const content = (
+    <ActionDoneContext value={onClose}>
+      <div ref={inside}>{children}</div>
+    </ActionDoneContext>
+  );
 
   const afterOpenChange = (isOpen: boolean) => {
-    if (!isOpen) afterClose?.();
+    if (!isOpen) {
+      afterClose?.();
+      return;
+    }
+    // A drawer focuses the layer around the dialog, so its title would not be read out.
+    const dialog = inside.current?.closest<HTMLElement>('[role="dialog"]');
+    if (!dialog || dialog.contains(document.activeElement)) return;
+    dialog.tabIndex = -1;
+    dialog.style.outline = "none";
+    dialog.focus({ preventScroll: true });
   };
 
   // Contents are dropped on closing, so a reopened form starts from the record.
@@ -61,6 +75,10 @@ export function PanelSurface({
   );
 }
 
+/** Names the button after its panel; the visible words stay whole, as speech control needs. */
+const accessibleName = (label: string, title: string) =>
+  title.startsWith(label) ? `${label} ${title.slice(label.length).trim()}` : `${label}: ${title}`;
+
 /** Button that opens a form in a drawer or dialog. */
 export function ActionPanel({
   label,
@@ -80,7 +98,7 @@ export function ActionPanel({
     <>
       <Button
         {...button}
-        aria-label={title === label ? undefined : title}
+        aria-label={title === label ? undefined : accessibleName(label, title)}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >

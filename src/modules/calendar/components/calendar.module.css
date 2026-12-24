@@ -5,8 +5,30 @@
   }
 }
 
-.month :global(.ant-picker-cell-disabled) {
-  opacity: 0.4;
+.month :global(tbody tr:not(:has(.ant-picker-cell-in-view))) {
+  display: none;
+}
+
+/* A day is not a choice here, so only today stands out. */
+.month:global(.ant-picker-calendar.ant-picker-calendar-full)
+  :global(
+    .ant-picker-cell-selected .ant-picker-calendar-date:not(.ant-picker-calendar-date-today)
+  ) {
+  background: transparent;
+}
+
+.month:global(.ant-picker-calendar.ant-picker-calendar-full)
+  :global(
+    .ant-picker-cell-selected
+      .ant-picker-calendar-date:not(.ant-picker-calendar-date-today)
+      .ant-picker-calendar-date-value
+  ) {
+  color: var(--app-text);
+}
+
+/* Days of the neighbouring months only fill the grid. */
+.month :global(.ant-picker-cell-disabled .ant-picker-calendar-date) {
+  visibility: hidden;
 }
 
 .entries {

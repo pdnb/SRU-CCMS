@@ -71,14 +71,6 @@ export default async function ProjectDetailPage({
         back={{ href: "/work/projects", label: "กลับรายการโครงการ" }}
         extra={
           <>
-            {open && can(context, "work.tasks.create") ? (
-              <LinkButton
-                href={`/work/tasks/new?projectId=${project.id}`}
-                type={project.status === "ACTIVE" ? "primary" : "default"}
-              >
-                เพิ่มงานในโครงการ
-              </LinkButton>
-            ) : null}
             <RecordActions
               actions={statusActions({
                 action: setProjectStatusAction,
@@ -88,6 +80,14 @@ export default async function ProjectDetailPage({
                 labels: PROJECT_STATUS_LABELS,
               })}
             />
+            {open && can(context, "work.tasks.create") ? (
+              <LinkButton
+                href={`/work/tasks/new?projectId=${project.id}`}
+                type={project.status === "ACTIVE" ? "primary" : "default"}
+              >
+                เพิ่มงานในโครงการ
+              </LinkButton>
+            ) : null}
           </>
         }
       />

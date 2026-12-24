@@ -26,10 +26,23 @@ describe("ActionPanel", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "พักเรื่อง" }));
     const dialog = await screen.findByRole("dialog", { name: "พักเรื่อง" });
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
     await userEvent.click(within(dialog).getByRole("button", { name: "บันทึก" }));
 
     expect(await screen.findByText("พักเรื่องแล้ว")).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByLabelText("เหตุผล")).toBeNull());
+  });
+
+  it.each([
+    ["แก้ไขตัวชี้วัด K1", "แก้ไข ตัวชี้วัด K1"],
+    ["ตัวชี้วัด K1", "แก้ไข: ตัวชี้วัด K1"],
+  ])("keeps the visible label whole in the name for “%s”", (title, name) => {
+    renderApp(
+      <ActionPanel label="แก้ไข" title={title}>
+        {form({ status: "idle" })}
+      </ActionPanel>,
+    );
+    expect(screen.getByRole("button", { name })).toHaveTextContent("แก้ไข");
   });
 
   it("stays open with what was typed when the server refuses", async () => {
