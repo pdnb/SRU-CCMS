@@ -186,7 +186,7 @@ export function PersonnelStatusForm({
     <ActionForm
       action={action}
       fields={{ personnelId }}
-      submitLabel="เปลี่ยนสถานะ"
+      submitLabel="บันทึกสถานะ"
       className={styles.form}
     >
       <div className={styles.grid}>
@@ -292,8 +292,7 @@ export function EndTeamMemberForm({
       action={endTeamMemberAction}
       fields={{ memberId, teamId }}
       submitLabel="ถอดออก"
-      className={styles.inlineForm}
-      primary={false}
+      className={styles.form}
       danger
     >
       <TextField

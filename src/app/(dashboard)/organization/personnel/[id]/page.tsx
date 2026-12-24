@@ -1,7 +1,10 @@
+import { EmptyState } from "@/components/common/EmptyState";
+import { RecordActions } from "@/components/common/RecordActions";
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Alert, Col, Row, Space, Tag } from "antd";
-import { Paragraph, Text, Title } from "@/components/common/antd";
+import { Alert, Col, Row, Space, Tag, Descriptions } from "antd";
+import { Paragraph, Text } from "@/components/common/antd";
 import { PageHeader } from "@/components/common/PageHeader";
 import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
@@ -106,6 +109,39 @@ export default async function PersonnelDetailPage({
           </Space>
         }
         back={{ href: "/organization/personnel", label: "กลับทะเบียนบุคลากร" }}
+        extra={
+          <RecordActions
+            actions={[
+              {
+                key: "status",
+                label: "เปลี่ยนสถานะบุคลากร",
+                kind: "dialog",
+                offered: canDeactivate,
+                content: (
+                  <PersonnelStatusForm
+                    personnelId={personnel.id}
+                    currentStatus={personnel.status}
+                    action={setPersonnelStatusAction}
+                  />
+                ),
+              },
+              {
+                key: "link",
+                label: "เชื่อมบัญชีผู้ใช้",
+                kind: "dialog",
+                offered: canLinkUser,
+                content: (
+                  <LinkUserForm
+                    personnelId={personnel.id}
+                    currentUserId={personnel.userId ?? ""}
+                    users={users}
+                    action={linkPersonnelUserAction}
+                  />
+                ),
+              },
+            ]}
+          />
+        }
       />
 
       {search.created === "1" ? (
@@ -120,62 +156,87 @@ export default async function PersonnelDetailPage({
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={13}>
           <div className={styles.stack}>
-            <SectionCard title="ข้อมูลบุคลากร">
-              {canUpdate ? (
-                <PersonnelEditForm
-                  action={updatePersonnelAction}
-                  data={{
-                    id: personnel.id,
-                    employeeCode: personnel.employeeCode,
-                    firstName: personnel.firstName,
-                    lastName: personnel.lastName,
-                    displayName: personnel.displayName,
-                    email: personnel.email ?? "",
-                    phone: personnel.phone ?? "",
-                    hiredAt: toDateInput(personnel.hiredAt),
-                    status: personnel.status,
-                    departmentId: currentAssignment?.departmentId ?? "",
-                    positionId: currentAssignment?.positionId ?? "",
-                    userId: personnel.userId ?? "",
-                  }}
-                />
-              ) : (
-                <Paragraph type="secondary">
-                  {personnel.email ?? "ไม่มีอีเมล"} · {personnel.phone ?? "ไม่มีเบอร์โทร"}
-                </Paragraph>
-              )}
+            <SectionCard
+              title="ข้อมูลบุคลากร"
+              extra={
+                canUpdate ? (
+                  <ActionPanel label="แก้ไขข้อมูล" size="small">
+                    <PersonnelEditForm
+                      action={updatePersonnelAction}
+                      data={{
+                        id: personnel.id,
+                        employeeCode: personnel.employeeCode,
+                        firstName: personnel.firstName,
+                        lastName: personnel.lastName,
+                        displayName: personnel.displayName,
+                        email: personnel.email ?? "",
+                        phone: personnel.phone ?? "",
+                        hiredAt: toDateInput(personnel.hiredAt),
+                        status: personnel.status,
+                        departmentId: currentAssignment?.departmentId ?? "",
+                        positionId: currentAssignment?.positionId ?? "",
+                        userId: personnel.userId ?? "",
+                      }}
+                    />
+                  </ActionPanel>
+                ) : null
+              }
+            >
+              <Descriptions
+                column={{ xs: 1, md: 2 }}
+                size="small"
+                items={[
+                  { key: "code", label: "รหัสบุคลากร", children: personnel.employeeCode },
+                  {
+                    key: "name",
+                    label: "ชื่อ-นามสกุล",
+                    children: `${personnel.firstName} ${personnel.lastName}`,
+                  },
+                  { key: "email", label: "อีเมล", children: personnel.email ?? "—" },
+                  { key: "phone", label: "โทรศัพท์", children: personnel.phone ?? "—" },
+                  {
+                    key: "hired",
+                    label: "วันที่เริ่มงาน",
+                    children: personnel.hiredAt ? formatThaiDate(personnel.hiredAt) : "—",
+                  },
+                  {
+                    key: "user",
+                    label: "บัญชีผู้ใช้",
+                    children: personnel.user ? `@${personnel.user.username}` : "ยังไม่เชื่อมบัญชี",
+                  },
+                ]}
+              />
             </SectionCard>
-
-            <SectionCard title="การเชื่อมบัญชีผู้ใช้">
-              {canLinkUser ? (
-                <LinkUserForm
-                  personnelId={personnel.id}
-                  currentUserId={personnel.userId ?? ""}
-                  users={users}
-                  action={linkPersonnelUserAction}
-                />
-              ) : (
-                <Text type="secondary">
-                  {personnel.user ? `เชื่อมกับ @${personnel.user.username}` : "ยังไม่เชื่อมบัญชี"}
-                </Text>
-              )}
-            </SectionCard>
-
-            {canDeactivate ? (
-              <SectionCard title="สถานะบุคลากร">
-                <PersonnelStatusForm
-                  personnelId={personnel.id}
-                  currentStatus={personnel.status}
-                  action={setPersonnelStatusAction}
-                />
-              </SectionCard>
-            ) : null}
           </div>
         </Col>
 
         <Col xs={24} xl={11}>
           <div className={styles.stack}>
-            <SectionCard title="การดำรงตำแหน่งปัจจุบัน">
+            <SectionCard
+              title="การดำรงตำแหน่งปัจจุบัน"
+              extra={
+                canAssign && personnel.status === "ACTIVE" ? (
+                  <ActionPanel
+                    label="มอบหมายใหม่"
+                    title="มอบหมายตำแหน่งใหม่ (เก็บประวัติเดิม)"
+                    size="small"
+                  >
+                    <PersonnelAssignForm
+                      personnelId={personnel.id}
+                      departments={departments.map((department) => ({
+                        id: department.id,
+                        label: `${department.name} (${department.code})`,
+                      }))}
+                      positions={positions.map((position) => ({
+                        id: position.id,
+                        label: `${position.name} (${position.code})`,
+                      }))}
+                      action={assignPersonnelAction}
+                    />
+                  </ActionPanel>
+                ) : null
+              }
+            >
               {currentAssignment ? (
                 <>
                   <Paragraph>
@@ -187,30 +248,13 @@ export default async function PersonnelDetailPage({
                   </Paragraph>
                 </>
               ) : (
-                <Text type="secondary">ไม่มีตำแหน่งปัจจุบัน</Text>
+                <EmptyState description="ไม่มีตำแหน่งปัจจุบัน" />
               )}
-
-              {canAssign && personnel.status === "ACTIVE" ? (
-                <div className={styles.section}>
-                  <Title level={5}>มอบหมายใหม่ (เก็บประวัติเดิม)</Title>
-                  <PersonnelAssignForm
-                    personnelId={personnel.id}
-                    departments={departments.map((department) => ({
-                      id: department.id,
-                      label: `${department.name} (${department.code})`,
-                    }))}
-                    positions={positions.map((position) => ({
-                      id: position.id,
-                      label: `${position.name} (${position.code})`,
-                    }))}
-                    action={assignPersonnelAction}
-                  />
-                </div>
-              ) : null}
             </SectionCard>
 
             <SectionCard title={`ประวัติการดำรงตำแหน่ง (${personnel.assignments.length})`}>
               <RecordList
+                variant="timeline"
                 emptyText="ยังไม่มีประวัติ"
                 entries={personnel.assignments.map((assignment) => ({
                   id: assignment.id,
@@ -230,6 +274,7 @@ export default async function PersonnelDetailPage({
 
             <SectionCard title={`ประวัติทีม (${personnel.teamMemberships.length})`}>
               <RecordList
+                variant="timeline"
                 emptyText="ยังไม่มีประวัติทีม"
                 entries={personnel.teamMemberships.map((membership) => ({
                   id: membership.id,

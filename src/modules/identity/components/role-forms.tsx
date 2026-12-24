@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Checkbox, Typography } from "antd";
+import { Checkbox, Collapse, Flex, Tag, Typography } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
 import { TextField } from "@/components/common/fields";
 import {
@@ -19,18 +19,38 @@ export interface PermissionOption {
   action: string;
 }
 
-function groupPermissions(
-  permissions: PermissionOption[],
-): Array<{ module: string; items: PermissionOption[] }> {
+/** Permission modules start with the area of the system they belong to. */
+const AREA_LABELS: Record<string, string> = {
+  dashboard: "แดชบอร์ด",
+  profile: "โปรไฟล์ของตนเอง",
+  organization: "องค์กรและบุคลากร",
+  work: "งาน แผน และโครงการ",
+  helpdesk: "แจ้งปัญหา (Helpdesk)",
+  assets: "ทรัพย์สินไอที",
+  labs: "ห้องปฏิบัติการ",
+  infrastructure: "โครงสร้างพื้นฐานและเหตุขัดข้อง",
+  budget: "งบประมาณ",
+  workload: "ภาระงานบุคลากร",
+  calendar: "ปฏิทินและเวร",
+  maintenance: "บำรุงรักษาเชิงป้องกัน",
+  kpi: "ตัวชี้วัด (KPI)",
+  reports: "รายงาน",
+  system: "ผู้ดูแลระบบ",
+};
+
+function groupPermissions(permissions: PermissionOption[]) {
   const grouped = new Map<string, PermissionOption[]>();
   for (const permission of permissions) {
-    const list = grouped.get(permission.module) ?? [];
-    list.push(permission);
-    grouped.set(permission.module, list);
+    const area = permission.module.split(".")[0]!;
+    grouped.set(area, [...(grouped.get(area) ?? []), permission]);
   }
-  return [...grouped.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([module, items]) => ({ module, items }));
+  const known = Object.keys(AREA_LABELS).filter((area) => grouped.has(area));
+  const other = [...grouped.keys()].filter((area) => !(area in AREA_LABELS));
+  return [...known, ...other].map((area) => ({
+    area,
+    label: AREA_LABELS[area] ?? area,
+    items: grouped.get(area)!,
+  }));
 }
 
 function PermissionChecklist({
@@ -46,42 +66,56 @@ function PermissionChecklist({
   name: string;
   disabled?: boolean;
 }) {
-  const groups = groupPermissions(permissions);
-  const toggle = (code: string) => {
-    onChange(
-      selected.includes(code) ? selected.filter((item) => item !== code) : [...selected, code],
-    );
-  };
-
   return (
-    <div className={styles.form}>
+    <>
       {selected.map((code) => (
         <input key={code} type="hidden" name={name} value={code} />
       ))}
-      {groups.map((group) => (
-        <div key={group.module} className={styles.field}>
-          <span className={styles.label}>{group.module}</span>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
-              gap: "4px 8px",
-            }}
-          >
-            {group.items.map((permission) => (
-              <Checkbox
-                key={permission.id}
-                checked={selected.includes(permission.code)}
-                onChange={() => toggle(permission.code)}
-                disabled={disabled}
-              >
-                {permission.name}
-              </Checkbox>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
+      <Collapse
+        items={groupPermissions(permissions).map(({ area, label, items }) => {
+          const codes = items.map((permission) => permission.code);
+          const chosen = codes.filter((code) => selected.includes(code));
+          const replace = (next: string[]) =>
+            onChange([...selected.filter((code) => !codes.includes(code)), ...next]);
+
+          return {
+            key: area,
+            label: (
+              <Flex justify="space-between" gap={8}>
+                <span>{label}</span>
+                <Tag color={chosen.length > 0 ? "blue" : undefined}>
+                  {chosen.length}/{items.length}
+                </Tag>
+              </Flex>
+            ),
+            children: (
+              <Flex vertical gap={8}>
+                {items.length > 1 ? (
+                  <Checkbox
+                    checked={chosen.length === codes.length}
+                    indeterminate={chosen.length > 0 && chosen.length < codes.length}
+                    onChange={(event) => replace(event.target.checked ? codes : [])}
+                    disabled={disabled}
+                  >
+                    เลือกทั้งหมดในหมวดนี้
+                  </Checkbox>
+                ) : null}
+                <Checkbox.Group
+                  className={styles.permissions}
+                  value={chosen}
+                  onChange={replace}
+                  disabled={disabled}
+                  options={items.map((permission) => ({
+                    value: permission.code,
+                    label: permission.name,
+                  }))}
+                />
+              </Flex>
+            ),
+          };
+        })}
+      />
+    </>
   );
 }
 

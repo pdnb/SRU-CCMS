@@ -1,7 +1,9 @@
+import { ActionForm } from "@/components/common/ActionForm";
+import { RecordActions } from "@/components/common/RecordActions";
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Alert, Col, Row, Space, Tag } from "antd";
-import { Paragraph, Title } from "@/components/common/antd";
+import { Alert, Col, Row, Space, Tag, Descriptions } from "antd";
 import { PageHeader } from "@/components/common/PageHeader";
 import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
@@ -19,7 +21,6 @@ import {
   EndTeamMemberForm,
   TeamMemberForm,
 } from "@/modules/organization/components/personnel-forms";
-import { ConfirmActionForm } from "@/components/common/ConfirmActionForm";
 import { deleteTeamAction, updateTeamAction } from "@/modules/organization/actions/team-actions";
 
 export const dynamic = "force-dynamic";
@@ -58,8 +59,32 @@ export default async function TeamDetailPage({ params, searchParams }: TeamDetai
       <PageHeader
         title={team.name}
         description={`${team.code} · ${team.department.name}`}
-        status={<>{team.isActive ? <Tag color="green">ใช้งาน</Tag> : <Tag>ปิดใช้งาน</Tag>}</>}
+        status={team.isActive ? <Tag color="green">ใช้งาน</Tag> : <Tag>ปิดใช้งาน</Tag>}
         back={{ href: "/organization/teams", label: "กลับรายการทีมงาน" }}
+        extra={
+          <RecordActions
+            actions={[
+              {
+                key: "delete",
+                label: "ลบทีมงาน",
+                danger: true,
+                kind: "dialog",
+                offered: canDelete,
+                content: (
+                  <ActionForm
+                    action={deleteTeamAction}
+                    fields={{ teamId: team.id }}
+                    submitLabel="ยืนยันลบทีมงาน"
+                    danger
+                    className={styles.form}
+                  >
+                    <span>ลบได้เฉพาะทีมที่ไม่มีประวัติสมาชิก การลบย้อนกลับไม่ได้</span>
+                  </ActionForm>
+                ),
+              },
+            ]}
+          />
+        }
       />
 
       {search.created === "1" ? (
@@ -69,26 +94,54 @@ export default async function TeamDetailPage({ params, searchParams }: TeamDetai
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={13}>
           <div className={styles.stack}>
-            <SectionCard title="ข้อมูลทีมงาน">
-              {canUpdate ? (
-                <TeamForm
-                  action={updateTeamAction}
-                  departments={departments}
-                  data={{
-                    id: team.id,
-                    departmentId: team.departmentId,
-                    code: team.code,
-                    name: team.name,
-                    description: team.description ?? "",
-                    isActive: team.isActive,
-                  }}
-                />
-              ) : (
-                <Paragraph type="secondary">{team.description || "ไม่มีคำอธิบาย"}</Paragraph>
-              )}
+            <SectionCard
+              title="ข้อมูลทีมงาน"
+              extra={
+                canUpdate ? (
+                  <ActionPanel label="แก้ไขทีมงาน" size="small">
+                    <TeamForm
+                      action={updateTeamAction}
+                      departments={departments}
+                      data={{
+                        id: team.id,
+                        departmentId: team.departmentId,
+                        code: team.code,
+                        name: team.name,
+                        description: team.description ?? "",
+                        isActive: team.isActive,
+                      }}
+                    />
+                  </ActionPanel>
+                ) : null
+              }
+            >
+              <Descriptions
+                column={{ xs: 1, md: 2 }}
+                size="small"
+                items={[
+                  { key: "code", label: "รหัส", children: team.code },
+                  { key: "dep", label: "หน่วยงาน", children: team.department.name },
+                  { key: "desc", label: "คำอธิบาย", children: team.description ?? "—" },
+                ]}
+              />
             </SectionCard>
 
-            <SectionCard title={`สมาชิกปัจจุบัน (${currentMembers.length})`}>
+            <SectionCard
+              title={`สมาชิกปัจจุบัน (${currentMembers.length})`}
+              extra={
+                canManageMembers ? (
+                  <ActionPanel label="เพิ่มสมาชิก" title="เพิ่มสมาชิกในทีม" size="small">
+                    <TeamMemberForm
+                      teamId={team.id}
+                      personnel={personnel.map((person) => ({
+                        id: person.id,
+                        label: `${person.displayName} (${person.employeeCode})`,
+                      }))}
+                    />
+                  </ActionPanel>
+                ) : null
+              }
+            >
               <RecordList
                 emptyText="ยังไม่มีสมาชิกในทีมนี้"
                 entries={currentMembers.map((member) => ({
@@ -107,40 +160,23 @@ export default async function TeamDetailPage({ params, searchParams }: TeamDetai
                   ),
                   at: `ตั้งแต่ ${formatThaiDate(member.startDate)}`,
                   extra: canManageMembers ? (
-                    <EndTeamMemberForm
-                      memberId={member.id}
-                      memberName={member.personnel.displayName}
-                      teamId={team.id}
-                    />
+                    <ActionPanel
+                      label="ถอดออกจากทีม"
+                      title={`ถอด ${member.personnel.displayName} ออกจากทีม`}
+                      kind="dialog"
+                      size="small"
+                      danger
+                    >
+                      <EndTeamMemberForm
+                        memberId={member.id}
+                        memberName={member.personnel.displayName}
+                        teamId={team.id}
+                      />
+                    </ActionPanel>
                   ) : null,
                 }))}
               />
-              {canManageMembers ? (
-                <div className={styles.section}>
-                  <Title level={5}>เพิ่มสมาชิก</Title>
-                  <TeamMemberForm
-                    teamId={team.id}
-                    personnel={personnel.map((person) => ({
-                      id: person.id,
-                      label: `${person.displayName} (${person.employeeCode})`,
-                    }))}
-                  />
-                </div>
-              ) : null}
             </SectionCard>
-
-            {canDelete ? (
-              <SectionCard title="โซนอันตราย">
-                <Paragraph type="secondary">ลบได้เฉพาะทีมที่ไม่มีประวัติสมาชิก</Paragraph>
-                <ConfirmActionForm
-                  action={deleteTeamAction}
-                  confirmText="ยืนยันลบทีมงานนี้?"
-                  fields={{ teamId: team.id }}
-                  label="ลบทีมงาน"
-                  danger
-                />
-              </SectionCard>
-            ) : null}
           </div>
         </Col>
 

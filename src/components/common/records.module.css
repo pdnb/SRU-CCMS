@@ -96,6 +96,17 @@ input.control:read-only {
   border-radius: 6px;
 }
 
+.permissions.permissions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 4px 8px;
+}
+
+/* The stack already leaves the space below the headline numbers. */
+.stack > [data-stat-bar] {
+  margin-bottom: 0;
+}
+
 .stack {
   display: flex;
   flex-direction: column;

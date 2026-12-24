@@ -1,7 +1,9 @@
+import { ActionForm } from "@/components/common/ActionForm";
+import { RecordActions } from "@/components/common/RecordActions";
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Alert, Col, Row, Tag } from "antd";
-import { Paragraph } from "@/components/common/antd";
+import { Alert, Col, Row, Tag, Descriptions } from "antd";
 import { PageHeader } from "@/components/common/PageHeader";
 import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
@@ -16,7 +18,6 @@ import {
 } from "@/modules/organization/department-service";
 import { canManageDepartment } from "@/modules/organization/scope";
 import { DepartmentForm } from "@/modules/organization/components/org-forms";
-import { ConfirmActionForm } from "@/components/common/ConfirmActionForm";
 import {
   deleteDepartmentAction,
   updateDepartmentAction,
@@ -66,8 +67,34 @@ export default async function DepartmentDetailPage({
       <PageHeader
         title={department.name}
         description={`${department.code}${department.shortName ? ` · ${department.shortName}` : ""}`}
-        status={<>{department.isActive ? <Tag color="green">ใช้งาน</Tag> : <Tag>ปิดใช้งาน</Tag>}</>}
+        status={department.isActive ? <Tag color="green">ใช้งาน</Tag> : <Tag>ปิดใช้งาน</Tag>}
         back={{ href: "/organization/departments", label: "กลับรายการหน่วยงาน" }}
+        extra={
+          <RecordActions
+            actions={[
+              {
+                key: "delete",
+                label: "ลบหน่วยงาน",
+                danger: true,
+                kind: "dialog",
+                offered: canDelete,
+                content: (
+                  <ActionForm
+                    action={deleteDepartmentAction}
+                    fields={{ departmentId: department.id }}
+                    submitLabel="ยืนยันลบหน่วยงาน"
+                    danger
+                    className={styles.form}
+                  >
+                    <span>
+                      ลบได้เฉพาะหน่วยงานที่ไม่มีหน่วยงานย่อย ไม่มีทีม และไม่มีประวัติการดำรงตำแหน่ง การลบย้อนกลับไม่ได้
+                    </span>
+                  </ActionForm>
+                ),
+              },
+            ]}
+          />
+        }
       />
 
       {search.created === "1" ? (
@@ -77,41 +104,40 @@ export default async function DepartmentDetailPage({
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={13}>
           <div className={styles.stack}>
-            <SectionCard title="ข้อมูลหน่วยงาน">
-              {canUpdate ? (
-                <DepartmentForm
-                  action={updateDepartmentAction}
-                  departments={departments}
-                  data={{
-                    id: department.id,
-                    code: department.code,
-                    name: department.name,
-                    shortName: department.shortName ?? "",
-                    description: department.description ?? "",
-                    parentId: department.parentId ?? "",
-                    sortOrder: department.sortOrder,
-                    isActive: department.isActive,
-                  }}
-                />
-              ) : (
-                <Paragraph type="secondary">{department.description || "ไม่มีคำอธิบาย"}</Paragraph>
-              )}
+            <SectionCard
+              title="ข้อมูลหน่วยงาน"
+              extra={
+                canUpdate ? (
+                  <ActionPanel label="แก้ไขหน่วยงาน" size="small">
+                    <DepartmentForm
+                      action={updateDepartmentAction}
+                      departments={departments}
+                      data={{
+                        id: department.id,
+                        code: department.code,
+                        name: department.name,
+                        shortName: department.shortName ?? "",
+                        description: department.description ?? "",
+                        parentId: department.parentId ?? "",
+                        sortOrder: department.sortOrder,
+                        isActive: department.isActive,
+                      }}
+                    />
+                  </ActionPanel>
+                ) : null
+              }
+            >
+              <Descriptions
+                column={{ xs: 1, md: 2 }}
+                size="small"
+                items={[
+                  { key: "code", label: "รหัส", children: department.code },
+                  { key: "short", label: "ชื่อย่อ", children: department.shortName ?? "—" },
+                  { key: "parent", label: "หน่วยงานแม่", children: department.parent?.name ?? "—" },
+                  { key: "desc", label: "คำอธิบาย", children: department.description ?? "—" },
+                ]}
+              />
             </SectionCard>
-
-            {canDelete ? (
-              <SectionCard title="โซนอันตราย">
-                <Paragraph type="secondary">
-                  ลบได้เฉพาะหน่วยงานที่ไม่มีหน่วยงานย่อย ไม่มีทีม และไม่มีประวัติการดำรงตำแหน่ง
-                </Paragraph>
-                <ConfirmActionForm
-                  action={deleteDepartmentAction}
-                  confirmText="ยืนยันลบหน่วยงานนี้? การดำเนินการไม่สามารถย้อนกลับได้"
-                  fields={{ departmentId: department.id }}
-                  label="ลบหน่วยงาน"
-                  danger
-                />
-              </SectionCard>
-            ) : null}
           </div>
         </Col>
 

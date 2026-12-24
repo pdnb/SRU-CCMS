@@ -1,14 +1,15 @@
+import { EmptyState } from "@/components/common/EmptyState";
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Alert, Col, Descriptions, Row, Space, Tag } from "antd";
-import { Paragraph, Text, Title } from "@/components/common/antd";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
 import { formatThaiDateTime } from "@/lib/datetime/format";
 import { requirePagePermission } from "@/lib/auth/page-guard";
 import { isLockActive } from "@/modules/identity/auth-policy";
-import { hasPermission } from "@/modules/identity/permissions";
+import { DATA_SCOPE_LABELS, hasPermission } from "@/modules/identity/permissions";
 import { getUserDetail } from "@/modules/identity/user-service";
 import { listRoleOptions } from "@/modules/identity/role-service";
 import { displayNameOf } from "@/modules/identity/access";
@@ -65,6 +66,9 @@ export default async function UserDetailPage({ params, searchParams }: UserDetai
 
   const locked = isLockActive(user.lockedUntil);
 
+  const canUpdate = hasPermission(access.permissions, "system.users.update");
+  const canResetPassword = hasPermission(access.permissions, "system.users.reset_password");
+
   return (
     <>
       <PageHeader
@@ -93,7 +97,16 @@ export default async function UserDetailPage({ params, searchParams }: UserDetai
         <Row gutter={[16, 16]}>
           <Col xs={24} xl={13}>
             <div className={styles.stack}>
-              <SectionCard title="ข้อมูลผู้ใช้งาน">
+              <SectionCard
+                title="ข้อมูลผู้ใช้งาน"
+                extra={
+                  canUpdate ? (
+                    <ActionPanel label="แก้ไขข้อมูล" size="small">
+                      <UserEditDataForm user={user} />
+                    </ActionPanel>
+                  ) : null
+                }
+              >
                 <Descriptions
                   column={{ xs: 1, md: 2 }}
                   size="small"
@@ -129,66 +142,72 @@ export default async function UserDetailPage({ params, searchParams }: UserDetai
                     },
                   ]}
                 />
-
-                {hasPermission(access.permissions, "system.users.update") ? (
-                  <div className={styles.section}>
-                    <Title level={5}>แก้ไขข้อมูล</Title>
-                    <UserEditDataForm user={user} />
-                  </div>
-                ) : null}
               </SectionCard>
             </div>
           </Col>
 
           <Col xs={24} xl={11}>
             <div className={styles.stack}>
-              <SectionCard title="บทบาทและขอบเขตข้อมูล">
-                {hasPermission(access.permissions, "system.users.assign_roles") ? (
-                  <RoleAssignmentForm
-                    userId={user.id}
-                    roles={roles}
-                    assigned={user.roles.map((assignment) => ({
-                      roleId: assignment.roleId,
-                      scope: assignment.scope,
-                    }))}
-                  />
-                ) : (
+              <SectionCard
+                title="บทบาทและขอบเขตข้อมูล"
+                extra={
+                  hasPermission(access.permissions, "system.users.assign_roles") ? (
+                    <ActionPanel label="กำหนดบทบาท" size="small">
+                      <RoleAssignmentForm
+                        userId={user.id}
+                        roles={roles}
+                        assigned={user.roles.map((assignment) => ({
+                          roleId: assignment.roleId,
+                          scope: assignment.scope,
+                        }))}
+                      />
+                    </ActionPanel>
+                  ) : null
+                }
+              >
+                {user.roles.length > 0 ? (
                   <Space wrap>
-                    {user.roles.length > 0 ? (
-                      user.roles.map((assignment) => (
-                        <Tag key={assignment.roleId} color="blue">
-                          {assignment.role.name}
-                        </Tag>
-                      ))
-                    ) : (
-                      <Text type="secondary">ยังไม่ได้รับบทบาท</Text>
-                    )}
+                    {user.roles.map((assignment) => (
+                      <Tag key={assignment.roleId} color="blue">
+                        {assignment.role.name} · {DATA_SCOPE_LABELS[assignment.scope]}
+                      </Tag>
+                    ))}
                   </Space>
+                ) : (
+                  <EmptyState description="ยังไม่ได้รับบทบาท" />
                 )}
               </SectionCard>
-
-              {hasPermission(access.permissions, "system.users.update") ? (
+              {canUpdate || canResetPassword ? (
                 <SectionCard title="จัดการบัญชี">
-                  <Space wrap>
-                    {!isSelf ? (
-                      <ToggleStatusForm userId={user.id} currentStatus={user.status} />
+                  <div className={styles.stack}>
+                    <Space wrap>
+                      {canResetPassword ? (
+                        <>
+                          <ActionPanel
+                            label="ตั้งรหัสผ่านใหม่"
+                            title="ตั้งรหัสผ่านชั่วคราวให้ผู้ใช้"
+                            kind="dialog"
+                          >
+                            <AdminResetPasswordForm userId={user.id} />
+                          </ActionPanel>
+                          <ActionPanel label="ส่งลิงก์ตั้งรหัสผ่าน" kind="dialog">
+                            <GenerateResetLinkForm userId={user.id} />
+                          </ActionPanel>
+                        </>
+                      ) : null}
+                      {canUpdate ? (
+                        <>
+                          {locked ? <UnlockUserForm userId={user.id} /> : null}
+                          <ForceSignOutForm userId={user.id} />
+                          {!isSelf ? (
+                            <ToggleStatusForm userId={user.id} currentStatus={user.status} />
+                          ) : null}
+                        </>
+                      ) : null}
+                    </Space>
+                    {isSelf ? (
+                      <span className={styles.hint}>ไม่สามารถปิดใช้งานบัญชีของตนเองได้</span>
                     ) : null}
-                    {locked ? <UnlockUserForm userId={user.id} /> : null}
-                    <ForceSignOutForm userId={user.id} />
-                  </Space>
-                  {isSelf ? (
-                    <Paragraph type="secondary" className={styles.hint}>
-                      ไม่สามารถปิดใช้งานบัญชีของตนเองได้
-                    </Paragraph>
-                  ) : null}
-                </SectionCard>
-              ) : null}
-
-              {hasPermission(access.permissions, "system.users.reset_password") ? (
-                <SectionCard title="รหัสผ่าน">
-                  <AdminResetPasswordForm userId={user.id} />
-                  <div className={styles.section}>
-                    <GenerateResetLinkForm userId={user.id} />
                   </div>
                 </SectionCard>
               ) : null}
