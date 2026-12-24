@@ -1,13 +1,12 @@
+import { DataTable } from "@/components/common/DataTable";
 import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
-import { Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
 import { LinkButton } from "@/components/common/LinkButton";
 import { TextField } from "@/components/common/fields";
 import { FilterBar, FilterInput, FilterSelect } from "@/components/common/ListFilterForm";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PaginationLinks } from "@/components/common/Pagination";
-import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
 import { todayInBangkok } from "@/lib/datetime/date-only";
@@ -88,46 +87,64 @@ export default async function DutyRosterPage({
             />
           </FilterBar>
           <MonthNav month={month} href={href} />
-          <RecordList
+          <DataTable
+            minWidth={860}
             emptyText="ไม่มีเวรตามตัวกรองที่เลือก"
-            entries={result.rows.map((duty) => ({
-              id: duty.id,
-              title: (
-                <>
-                  <strong>{duty.personName}</strong> · {DUTY_TYPE_LABELS[duty.type]}{" "}
-                  {duty.status === "CANCELLED" ? <Tag>ยกเลิก</Tag> : null}
-                </>
-              ),
-              by: [
-                `${formatThaiDateTime(duty.startsAt)} – ${formatThaiDateTime(duty.endsAt)}`,
-                duty.departmentName,
-                duty.location,
-              ]
-                .filter(Boolean)
-                .join(" · "),
-              body: duty.cancelReason ? `เหตุผลที่ยกเลิก: ${duty.cancelReason}` : duty.note,
-              extra: duty.canCancel ? (
-                <ActionPanel label="ยกเลิกเวรนี้" size="small">
-                  <ActionForm
-                    action={cancelDutyAction}
-                    fields={{ dutyId: duty.id }}
-                    submitLabel="ยกเลิกเวร"
-                    confirmText={`ยกเลิกเวรของ ${duty.personName}?`}
-                    danger
-                    primary={false}
-                    size="small"
-                    className={styles.form}
-                  >
-                    <TextField
-                      id={`reason-${duty.id}`}
-                      name="reason"
-                      label="เหตุผล"
-                      required
-                      maxLength={500}
-                    />
-                  </ActionForm>
-                </ActionPanel>
-              ) : null,
+            columns={[
+              { key: "person", title: "ผู้ปฏิบัติ" },
+              { key: "type", title: "ประเภท", width: 150 },
+              { key: "time", title: "เวลา", width: 200 },
+              { key: "place", title: "สถานที่ / หมายเหตุ" },
+              { key: "action", title: "จัดการ", width: 130 },
+            ]}
+            rows={result.rows.map((duty) => ({
+              key: duty.id,
+              cells: {
+                person: { text: duty.personName, sub: duty.departmentName ?? undefined },
+                type: DUTY_TYPE_LABELS[duty.type],
+                time: {
+                  text: formatThaiDateTime(duty.startsAt),
+                  sub: `ถึง ${formatThaiDateTime(duty.endsAt)}`,
+                },
+                place: {
+                  text: duty.location ?? "—",
+                  sub:
+                    (duty.cancelReason ? `เหตุผลที่ยกเลิก: ${duty.cancelReason}` : duty.note) ??
+                    undefined,
+                },
+                action:
+                  duty.status === "CANCELLED"
+                    ? { tags: [{ label: "ยกเลิก" }] }
+                    : duty.canCancel
+                      ? {
+                          node: (
+                            <ActionPanel
+                              label="ยกเลิกเวร"
+                              title={`ยกเลิกเวรของ ${duty.personName}`}
+                              kind="dialog"
+                              size="small"
+                              danger
+                            >
+                              <ActionForm
+                                action={cancelDutyAction}
+                                fields={{ dutyId: duty.id }}
+                                submitLabel="ยืนยันยกเลิกเวร"
+                                danger
+                                className={styles.form}
+                              >
+                                <TextField
+                                  id={`reason-${duty.id}`}
+                                  name="reason"
+                                  label="เหตุผล"
+                                  required
+                                  maxLength={500}
+                                />
+                              </ActionForm>
+                            </ActionPanel>
+                          ),
+                        }
+                      : null,
+              },
             }))}
           />
           <PaginationLinks
