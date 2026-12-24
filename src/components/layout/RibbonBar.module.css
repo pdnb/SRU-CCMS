@@ -4,7 +4,8 @@
 
 .ribbon .strip {
   margin: 0;
-  padding: 3px 8px 0;
+  /* The button that collapses the ribbon sits at the end. */
+  padding: 3px 44px 0 8px;
   background: var(--app-primary);
 }
 
@@ -12,25 +13,17 @@
   border-bottom: 0;
 }
 
-.strip :global(.ant-tabs-tab) {
-  border-color: transparent;
-}
-
 .strip :global(.ant-tabs-tab:not(.ant-tabs-tab-active):hover) {
   background: rgba(255, 255, 255, 0.14);
 }
 
-.ribbon .strip :global(.ant-tabs-tab-active) {
-  background: var(--app-ribbon-bg);
-}
-
 /* Collapsed: no panel to join, so the tab of the current group is only underlined. */
-.ribbon .closed :global(.ant-tabs-tab-active) {
+.ribbon .closed.closed :global(.ant-tabs-tab-active) {
   background: transparent;
   box-shadow: inset 0 -3px 0 #ffffff;
 }
 
-.ribbon .closed :global(.ant-tabs-tab-active .ant-tabs-tab-btn) {
+.ribbon .closed.closed :global(.ant-tabs-tab-active .ant-tabs-tab-btn) {
   color: #ffffff;
 }
 
@@ -39,15 +32,22 @@
   display: none;
 }
 
-.ribbon .strip .toggle,
 .ribbon .strip :global(.ant-tabs-nav-more) {
   color: #ffffff;
 }
 
-.ribbon .strip .toggle:hover {
+.ribbon .toggle.toggle {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  color: #ffffff;
+}
+
+.ribbon .toggle.toggle:hover {
   background: rgba(255, 255, 255, 0.14);
 }
 
+.toggle:focus-visible,
 .strip :focus-visible {
   outline-color: #ffffff;
 }

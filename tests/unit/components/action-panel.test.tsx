@@ -67,6 +67,10 @@ describe("ActionMenu", () => {
     await userEvent.click(items[0]!);
     const dialog = await screen.findByRole("dialog", { name: "พักเรื่อง" });
     expect(within(dialog).getByRole("button", { name: "บันทึกสถานะรอ" })).toBeInTheDocument();
+
+    // The menu item that opened it is gone, so focus returns to the menu's button.
+    await userEvent.click(within(dialog).getByRole("button", { name: "ปิด" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "ดำเนินการ" })).toHaveFocus());
   });
 
   it("is absent without actions", () => {

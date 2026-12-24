@@ -144,7 +144,7 @@ input.control:read-only {
   gap: 12px;
 }
 
-.avatar {
+.comment .avatar.avatar {
   flex-shrink: 0;
   background: #e6f4ff;
   color: #003eb3;
@@ -162,7 +162,7 @@ input.control:read-only {
   gap: 2px 8px;
 }
 
-.dropIcon {
+.field .dropIcon.dropIcon {
   font-size: 28px;
   color: var(--app-primary);
 }

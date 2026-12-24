@@ -77,9 +77,13 @@ const STRIP_THEME: ThemeConfig = {
       cardPadding: "6px 14px",
       cardGutter: 2,
       horizontalMargin: "0",
+      colorBorderSecondary: "transparent",
       itemColor: "#ffffff",
       itemHoverColor: "#ffffff",
-      itemActiveColor: "#ffffff",
+      // The selected tab joins the panel below it.
+      itemActiveColor: "#0958d9",
+      itemSelectedColor: "#0958d9",
+      colorBgContainer: "#f8fafc",
     },
   },
 };
@@ -248,21 +252,20 @@ export function RibbonBar({ groups }: { groups: NavGroup[] }) {
                 <div className={styles.panel}>{panel}</div>
               ) : null,
           }))}
-          tabBarExtraContent={
-            <Tooltip title={toggleLabel}>
-              <Button
-                type="text"
-                size="small"
-                className={styles.toggle}
-                aria-expanded={!collapsed}
-                aria-label={toggleLabel}
-                icon={collapsed ? <DownOutlined /> : <UpOutlined />}
-                onClick={toggleCollapsed}
-              />
-            </Tooltip>
-          }
         />
       </ConfigProvider>
+      {/* Not `tabBarExtraContent`: that puts a button inside the tab list. */}
+      <Tooltip title={toggleLabel}>
+        <Button
+          type="text"
+          size="small"
+          className={styles.toggle}
+          aria-expanded={!collapsed}
+          aria-label={toggleLabel}
+          icon={collapsed ? <DownOutlined /> : <UpOutlined />}
+          onClick={toggleCollapsed}
+        />
+      </Tooltip>
     </nav>
   );
 }

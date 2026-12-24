@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Button, Dropdown, type MenuProps } from "antd";
 import { DownOutlined } from "@ant-design/icons";
 import { PanelSurface, type PanelKind } from "@/components/common/ActionPanel";
@@ -24,6 +24,7 @@ export function ActionMenu({
   // The action stays set while its panel is closing.
   const [current, setCurrent] = useState<MenuAction | null>(null);
   const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
   if (actions.length === 0) return null;
 
   const toItem = ({ key, label: text, danger }: MenuAction) => ({ key, label: text, danger });
@@ -49,7 +50,12 @@ export function ActionMenu({
           },
         }}
       >
-        <Button icon={<DownOutlined aria-hidden />} iconPlacement="end" aria-haspopup="menu">
+        <Button
+          ref={trigger}
+          icon={<DownOutlined aria-hidden />}
+          iconPlacement="end"
+          aria-haspopup="menu"
+        >
           {label}
         </Button>
       </Dropdown>
@@ -60,6 +66,7 @@ export function ActionMenu({
           title={shown.label}
           kind={shown.kind ?? "drawer"}
           onClose={() => setOpen(false)}
+          afterClose={() => trigger.current?.focus()}
         >
           {shown.content}
         </PanelSurface>

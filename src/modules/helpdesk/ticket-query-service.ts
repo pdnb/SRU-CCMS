@@ -266,6 +266,8 @@ export async function getTicketDetail(
     })),
     timeline,
     sla: slaOf(ticket, now),
+    /** The moment `sla` was judged at. */
+    asOf: now,
     manages: canManageTicket(context, ticket),
     can: ticketCapabilities(context, {
       ...shape,

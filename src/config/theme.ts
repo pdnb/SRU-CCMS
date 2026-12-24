@@ -22,7 +22,7 @@ export const themeConfig: ThemeConfig = {
     colorTextPlaceholder: "rgba(0, 0, 0, 0.6)",
   },
   components: {
-    Card: { headerFontSize: 16, headerHeight: 48, bodyPadding: 20 },
+    Card: { headerFontSize: 16, headerHeight: 48, headerPadding: 20, bodyPadding: 20 },
     Descriptions: { itemPaddingBottom: 12 },
     // Spacing between fields comes from the form's own grid.
     Form: { itemMarginBottom: 0, verticalLabelPadding: "0 0 4px" },

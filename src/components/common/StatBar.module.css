@@ -1,0 +1,18 @@
+.bar {
+  margin-bottom: 16px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.stats > * {
+  padding: 4px 12px;
+  border-radius: 6px;
+}
+
+.link:hover {
+  background: #f0f6ff;
+}

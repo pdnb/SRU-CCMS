@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button, Card, Col, Row, Statistic } from "antd";
 import { DataTable } from "@/components/common/DataTable";
-import { toOptions } from "@/components/common/fields";
+import { LinkButton } from "@/components/common/LinkButton";
+import { toOptions } from "@/components/common/field-utils";
 import { FilterSelect, ListFilterForm } from "@/components/common/ListFilterForm";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PaginationLinks } from "@/components/common/Pagination";
 import { SectionCard } from "@/components/common/SectionCard";
+import { StatBar, type Stat } from "@/components/common/StatBar";
 import { formatThaiDateTime } from "@/lib/datetime/format";
 import { pageHref, singleValues, type SearchParams } from "@/lib/http/list-params";
 import { listTicketCategories } from "@/modules/helpdesk/config-service";
@@ -43,15 +43,24 @@ export default async function TicketsPage({
     staff ? ticketSummary(context) : null,
   ]);
 
-  const stats = summary
+  const stats: Stat[] = summary
     ? [
-        { title: "เรื่องที่ยังเปิดอยู่", value: summary.open },
-        { title: "เกินกำหนด SLA", value: summary.overdue },
-        { title: "ยังไม่มอบหมาย", value: summary.unassigned },
+        { title: "เรื่องที่ยังเปิดอยู่", value: summary.open, href: "/helpdesk/tickets?status=OPEN" },
+        {
+          title: "เกินกำหนด SLA",
+          value: summary.overdue,
+          href: "/helpdesk/tickets?overdue=1",
+          alert: true,
+        },
+        {
+          title: "ยังไม่มอบหมาย",
+          value: summary.unassigned,
+          href: "/helpdesk/tickets?view=unassigned",
+        },
         { title: "รอผู้แจ้งยืนยัน", value: summary.awaitingConfirmation },
         {
           title: `ความพึงพอใจเฉลี่ย (${summary.ratingCount} ราย)`,
-          value: summary.averageRating === null ? "—" : summary.averageRating.toFixed(2),
+          value: summary.averageRating === null ? null : summary.averageRating.toFixed(2),
         },
       ]
     : [];
@@ -63,24 +72,14 @@ export default async function TicketsPage({
         description={staff ? "ติดตามเรื่องแจ้งบริการในขอบเขตของคุณ" : "ติดตามเรื่องที่คุณแจ้ง"}
         extra={
           can(context, "helpdesk.tickets.create") ? (
-            <Link href="/helpdesk/tickets/new">
-              <Button type="primary">แจ้งเรื่องใหม่</Button>
-            </Link>
+            <LinkButton href="/helpdesk/tickets/new" type="primary">
+              แจ้งเรื่องใหม่
+            </LinkButton>
           ) : null
         }
       />
 
-      {stats.length > 0 ? (
-        <Row gutter={[12, 12]} style={{ marginBottom: 16 }}>
-          {stats.map((stat) => (
-            <Col key={stat.title} xs={12} md={8} xl={4}>
-              <Card size="small">
-                <Statistic title={stat.title} value={stat.value} />
-              </Card>
-            </Col>
-          ))}
-        </Row>
-      ) : null}
+      <StatBar items={stats} />
 
       <SectionCard title={`เรื่องแจ้งบริการ (${result.total})`}>
         <ListFilterForm
@@ -144,6 +143,8 @@ export default async function TicketsPage({
           />
         </ListFilterForm>
         <DataTable
+          sort={{ by: query.sort, order: query.order }}
+          sortable={{ priority: "priority", status: "status", due: "resolutionDueAt" }}
           minWidth={900}
           emptyText="ไม่พบเรื่องตามเงื่อนไข"
           columns={[
