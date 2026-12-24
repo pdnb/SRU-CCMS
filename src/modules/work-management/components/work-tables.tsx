@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Progress, Space, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import { RecordTable } from "@/components/common/RecordTable";
+import { RecordTable, type TableSort } from "@/components/common/RecordTable";
 import type {
   ProjectStatus,
   TaskPriority,
@@ -93,13 +93,17 @@ const taskColumns: ColumnsType<TaskTableRow> = [
 
 export function TaskTable({
   rows,
+  sort,
   emptyText = "ไม่พบงานตามเงื่อนไข",
 }: {
   rows: TaskTableRow[];
+  sort?: TableSort;
   emptyText?: string;
 }) {
   return (
     <RecordTable<TaskTableRow>
+      sort={sort}
+      sortable={{ title: "title", due: "dueDate", priority: "priority", status: "status" }}
       columns={taskColumns}
       dataSource={rows}
       minWidth={950}
@@ -145,9 +149,11 @@ const planColumns: ColumnsType<PlanTableRow> = [
   { title: "ความคืบหน้างาน", dataIndex: "progress", width: 170, render: progressBar },
 ];
 
-export function PlanTable({ rows }: { rows: PlanTableRow[] }) {
+export function PlanTable({ rows, sort }: { rows: PlanTableRow[]; sort?: TableSort }) {
   return (
     <RecordTable<PlanTableRow>
+      sort={sort}
+      sortable={{ name: "name" }}
       columns={planColumns}
       dataSource={rows}
       minWidth={800}
@@ -214,9 +220,11 @@ const projectColumns: ColumnsType<ProjectTableRow> = [
   { title: "ความคืบหน้า", dataIndex: "progress", width: 160, render: progressBar },
 ];
 
-export function ProjectTable({ rows }: { rows: ProjectTableRow[] }) {
+export function ProjectTable({ rows, sort }: { rows: ProjectTableRow[]; sort?: TableSort }) {
   return (
     <RecordTable<ProjectTableRow>
+      sort={sort}
+      sortable={{ name: "name" }}
       columns={projectColumns}
       dataSource={rows}
       minWidth={950}

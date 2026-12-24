@@ -1,11 +1,5 @@
-import {
-  CheckField,
-  SelectField,
-  TextAreaField,
-  TextField,
-  toOptions,
-  type Option,
-} from "@/components/common/fields";
+import { toOptions, type Option } from "@/components/common/field-utils";
+import { CheckField, SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import styles from "@/components/common/records.module.css";
 import { CATEGORY_LABELS, VISIBILITY_LABELS } from "@/modules/calendar/labels";
 import type { CalendarCategory, CalendarVisibility } from "@/generated/prisma/enums";

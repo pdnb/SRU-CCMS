@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, Card, Col, Progress, Row, Statistic } from "antd";
+import { Card, Col, Progress, Row, Statistic } from "antd";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { formatThaiDate, formatThaiDateTime } from "@/lib/datetime/format";
-import { toOptions } from "@/components/common/fields";
+import { toOptions } from "@/components/common/field-utils";
 import { toTaskTableRows } from "@/modules/work-management/components/table-rows";
 import { TaskPriorityTag, TaskStatusTag } from "@/modules/work-management/components/tags";
 import { TaskTable } from "@/modules/work-management/components/work-tables";
@@ -39,11 +40,7 @@ export default async function WorkDashboardPage() {
       <PageHeader
         title="แดชบอร์ดงาน"
         description="สรุปจากงานที่คุณมีสิทธิ์มองเห็น ณ ขณะนี้"
-        extra={
-          <Link href="/work/tasks">
-            <Button>รายการงานทั้งหมด</Button>
-          </Link>
-        }
+        extra={<LinkButton href="/work/tasks">รายการงานทั้งหมด</LinkButton>}
       />
 
       <Row gutter={[16, 16]}>

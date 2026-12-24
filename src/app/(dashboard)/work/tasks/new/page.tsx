@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Alert, Button } from "antd";
+import { Alert } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { singleValues } from "@/lib/http/list-params";
@@ -38,9 +38,9 @@ export default async function NewTaskPage({
         title="สร้างงาน"
         description="กำหนดรายละเอียด ผู้รับผิดชอบ และกติกาการส่งงาน"
         extra={
-          <Link href="/work/tasks">
-            <Button>กลับรายการงาน</Button>
-          </Link>
+          <LinkButton href="/work/tasks" back>
+            กลับรายการงาน
+          </LinkButton>
         }
       />
 

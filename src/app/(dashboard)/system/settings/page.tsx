@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Alert } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
 import { DataTable } from "@/components/common/DataTable";
-import { CheckField, TextField } from "@/components/common/fields";
+import { CheckField, CheckGroup, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -53,8 +53,7 @@ export default async function SystemSettingsPage() {
             label="ส่งอีเมลแจ้งเตือน"
             defaultChecked={settings.emailEnabled}
           />
-          <fieldset>
-            <legend>หมวดที่ส่งอีเมล</legend>
+          <CheckGroup label="หมวดที่ส่งอีเมล">
             {NOTIFICATION_CATEGORIES.map((category) => (
               <CheckField
                 key={category}
@@ -63,7 +62,7 @@ export default async function SystemSettingsPage() {
                 defaultChecked={settings.categories[category]}
               />
             ))}
-          </fieldset>
+          </CheckGroup>
           <TextField
             id="due-soon-days"
             name="dueSoonDays"

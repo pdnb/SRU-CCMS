@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Alert, Button, Col, Row, Space, Tag } from "antd";
+import { Alert, Col, Row, Space, Tag } from "antd";
 import { Paragraph } from "@/components/common/antd";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
@@ -69,9 +70,9 @@ export default async function DepartmentDetailPage({
         extra={
           <Space>
             {department.isActive ? <Tag color="green">ใช้งาน</Tag> : <Tag>ปิดใช้งาน</Tag>}
-            <Link href="/organization/departments">
-              <Button>กลับรายการหน่วยงาน</Button>
-            </Link>
+            <LinkButton href="/organization/departments" back>
+              กลับรายการหน่วยงาน
+            </LinkButton>
           </Space>
         }
       />

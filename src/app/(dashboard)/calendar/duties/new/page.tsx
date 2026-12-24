@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Alert, Button } from "antd";
+import { Alert } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { SelectField, TextAreaField, TextField, toOptions } from "@/components/common/fields";
+import { LinkButton } from "@/components/common/LinkButton";
+import { toOptions } from "@/components/common/field-utils";
+import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -25,9 +26,9 @@ export default async function NewDutyPage() {
         title="จัดเวร"
         description="คนเดียวกันมีเวรซ้อนเวลากันไม่ได้ เวรหนึ่งรายการยาวไม่เกิน 24 ชั่วโมง"
         extra={
-          <Link href="/calendar/duties">
-            <Button>กลับตารางเวร</Button>
-          </Link>
+          <LinkButton href="/calendar/duties" back>
+            กลับตารางเวร
+          </LinkButton>
         }
       />
       <SectionCard>

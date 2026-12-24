@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { requirePagePermission } from "@/lib/auth/page-guard";
@@ -29,9 +28,9 @@ export default async function NewTeamPage() {
         title="สร้างทีมงาน"
         description="สร้างทีมภายใต้หน่วยงานที่กำหนด"
         extra={
-          <Link href="/organization/teams">
-            <Button>กลับรายการทีมงาน</Button>
-          </Link>
+          <LinkButton href="/organization/teams" back>
+            กลับรายการทีมงาน
+          </LinkButton>
         }
       />
       <SectionCard>

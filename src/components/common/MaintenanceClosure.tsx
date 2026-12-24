@@ -1,5 +1,6 @@
 import { ActionForm } from "@/components/common/ActionForm";
-import { SelectField, TextField, type Option } from "@/components/common/fields";
+import type { Option } from "@/components/common/field-utils";
+import { SelectField, TextField } from "@/components/common/fields";
 import type { ActionState } from "@/modules/identity/action-state";
 import styles from "./records.module.css";
 

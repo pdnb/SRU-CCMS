@@ -64,7 +64,6 @@ export const test = base.extend<{
       contexts.push(context);
       const page = await context.newPage();
       watch(page, consoleErrors);
-      page.on("dialog", (dialog) => void dialog.accept());
       return page;
     });
     await Promise.all(contexts.map((context) => context.close()));
@@ -79,15 +78,25 @@ export async function open(page: Page, url: string): Promise<void> {
 
 export const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
+/** Accepts the open confirmation dialog. */
+export async function accept(page: Page): Promise<void> {
+  await page
+    .locator(".ant-modal-confirm")
+    .getByRole("button", { name: "ยืนยัน", exact: true })
+    .click();
+}
+
 /**
- * Clicks a form button and waits for the Server Action to answer. Waiting for
- * the button to disappear is not enough: its label changes while pending.
+ * Clicks a form button, accepts the confirmation if the form asks for one, and
+ * waits for the Server Action to answer. Waiting for the button to disappear is
+ * not enough: its label changes while pending.
  */
 export async function act(page: Page, label: string): Promise<void> {
-  const [response] = await Promise.all([
-    page.waitForResponse((candidate) => candidate.request().method() === "POST"),
-    button(page, label).click(),
-  ]);
+  const answer = page.waitForResponse((candidate) => candidate.request().method() === "POST");
+  await button(page, label).click();
+  // The losing side of the race is expected to time out.
+  await Promise.race([answer, accept(page).catch(() => undefined)]);
+  const response = await answer;
   await response.finished();
   await page.waitForLoadState("networkidle");
 }
@@ -103,6 +112,31 @@ export async function reveal(page: Page, submitLabel: string): Promise<void> {
       return;
     }
   }
+}
+
+/** Picks the option containing `text` in the select that posts as `name`. */
+export async function choose(page: Page, name: string, text: string): Promise<void> {
+  const posted = `input[type="hidden"][name="${name}"]`;
+  const select = page.locator(`.ant-select:has(+ ${posted})`);
+  await select.click();
+  const search = select.locator("input");
+  if (await search.isEditable()) await search.fill(text);
+  await page
+    .locator(".ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option")
+    .filter({ hasText: text })
+    .first()
+    .click();
+  await expect(select).toContainText(text);
+}
+
+/** Types a date the way a user does, with a Buddhist-era year. */
+export async function fillDate(page: Page, name: string, iso: string): Promise<void> {
+  const posted = `input[type="hidden"][name="${name}"]`;
+  const [year, month, day] = iso.split("-");
+  const input = page.locator(`.ant-picker:has(+ ${posted}) input`);
+  await input.fill(`${day}/${month}/${Number(year) + 543}`);
+  await input.press("Enter");
+  await expect(page.locator(posted)).toHaveValue(iso);
 }
 
 export async function db<T>(sql: string, params: unknown[] = []): Promise<T[]> {

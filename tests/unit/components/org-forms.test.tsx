@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ActionState } from "@/modules/identity/action-state";
+import { choose, renderApp } from "../helpers/render";
 import { DepartmentForm } from "@/modules/organization/components/org-forms";
 
+const PARENT = "ศูนย์คอมพิวเตอร์ (CC)";
 const departments = [{ id: "dept-1", code: "CC", name: "ศูนย์คอมพิวเตอร์", parentId: null }];
 
 describe("DepartmentForm", () => {
@@ -15,11 +17,11 @@ describe("DepartmentForm", () => {
       status: "error",
       message: "รหัสไม่ถูกต้อง",
     }));
-    render(<DepartmentForm action={action} departments={departments} />);
+    renderApp(<DepartmentForm action={action} departments={departments} />);
 
     await userEvent.type(screen.getByRole("textbox", { name: /รหัสหน่วยงาน/ }), "BAD CODE");
     await userEvent.type(screen.getByRole("textbox", { name: "ชื่อหน่วยงาน" }), "งานเครือข่าย");
-    await userEvent.selectOptions(screen.getByLabelText("หน่วยงานแม่"), "dept-1");
+    await choose("หน่วยงานแม่", PARENT);
     await userEvent.click(screen.getByRole("checkbox", { name: "เปิดใช้งาน" }));
     await userEvent.click(screen.getByRole("button", { name: "สร้างหน่วยงาน" }));
 
@@ -27,7 +29,7 @@ describe("DepartmentForm", () => {
     await waitFor(() => expect(action).toHaveBeenCalledTimes(1));
     expect(action.mock.calls[0]![1].get("parentId")).toBe("dept-1");
     expect(action.mock.calls[0]![1].has("isActive")).toBe(false);
-    expect(screen.getByLabelText("หน่วยงานแม่")).toHaveValue("dept-1");
+    expect(document.querySelector('input[name="parentId"]')).toHaveValue("dept-1");
     expect(screen.getByRole("checkbox", { name: "เปิดใช้งาน" })).not.toBeChecked();
   });
 });

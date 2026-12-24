@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, Col, Descriptions, Row, Space, Tag } from "antd";
+import { Col, Descriptions, Row, Space, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import {
-  SelectField,
-  TextAreaField,
-  TextField,
-  toOptions,
-  withCurrent,
-} from "@/components/common/fields";
+import { LinkButton } from "@/components/common/LinkButton";
+import { toOptions, withCurrent } from "@/components/common/field-utils";
+import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { RecordList } from "@/components/common/RecordList";
@@ -81,9 +77,9 @@ export default async function LaboratoryDetailPage({
         extra={
           <Space wrap>
             <Tag color={LAB_STATUS_COLORS[lab.status]}>{LAB_STATUS_LABELS[lab.status]}</Tag>
-            <Link href="/laboratories/rooms">
-              <Button>กลับรายการห้อง</Button>
-            </Link>
+            <LinkButton href="/laboratories/rooms" back>
+              กลับรายการห้อง
+            </LinkButton>
           </Space>
         }
       />

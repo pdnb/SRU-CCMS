@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { withCurrent } from "@/components/common/fields";
+import { withCurrent } from "@/components/common/field-utils";
 import { PageHeader } from "@/components/common/PageHeader";
 import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";

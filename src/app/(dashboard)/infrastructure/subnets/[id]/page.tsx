@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, Space, Tag } from "antd";
+import { Space, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { SelectField, TextField, toOptions, withCurrent } from "@/components/common/fields";
+import { LinkButton } from "@/components/common/LinkButton";
+import { toOptions, withCurrent } from "@/components/common/field-utils";
+import { SelectField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { RecordList } from "@/components/common/RecordList";
@@ -51,9 +53,9 @@ export default async function SubnetDetailPage({ params }: { params: Promise<{ i
         extra={
           <Space wrap>
             {subnet.isActive ? null : <Tag>ปิดใช้งาน</Tag>}
-            <Link href="/infrastructure/subnets">
-              <Button>กลับรายการเครือข่าย</Button>
-            </Link>
+            <LinkButton href="/infrastructure/subnets" back>
+              กลับรายการเครือข่าย
+            </LinkButton>
           </Space>
         }
       />

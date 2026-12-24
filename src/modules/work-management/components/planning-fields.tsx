@@ -1,7 +1,8 @@
 import { Space } from "antd";
 import { ConfirmActionForm } from "@/components/common/ConfirmActionForm";
 import type { ActionState } from "@/modules/identity/action-state";
-import { SelectField, TextAreaField, TextField, type Option } from "@/components/common/fields";
+import type { Option } from "@/components/common/field-utils";
+import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import styles from "@/components/common/records.module.css";
 
 function IdentityFields({

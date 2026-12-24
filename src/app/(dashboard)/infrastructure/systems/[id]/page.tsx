@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, Col, Descriptions, Row, Space, Tag } from "antd";
+import { Col, Descriptions, Row, Space, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import {
-  SelectField,
-  TextAreaField,
-  TextField,
-  toOptions,
-  withCurrent,
-} from "@/components/common/fields";
+import { LinkButton } from "@/components/common/LinkButton";
+import { toOptions, withCurrent } from "@/components/common/field-utils";
+import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import { MaintenanceClosure } from "@/components/common/MaintenanceClosure";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
@@ -116,13 +112,16 @@ export default async function SystemDetailPage({ params }: { params: Promise<{ i
               ความสำคัญ{SEVERITY_LABELS[system.criticality]}
             </Tag>
             {can.report ? (
-              <Link href={`/infrastructure/incidents/new?systemId=${system.id}`}>
-                <Button type="primary">บันทึกเหตุขัดข้อง</Button>
-              </Link>
+              <LinkButton
+                href={`/infrastructure/incidents/new?systemId=${system.id}`}
+                type="primary"
+              >
+                บันทึกเหตุขัดข้อง
+              </LinkButton>
             ) : null}
-            <Link href="/infrastructure/systems">
-              <Button>กลับทะเบียน</Button>
-            </Link>
+            <LinkButton href="/infrastructure/systems" back>
+              กลับทะเบียน
+            </LinkButton>
           </Space>
         }
       />

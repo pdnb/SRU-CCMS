@@ -1,10 +1,5 @@
-import {
-  SelectField,
-  TextAreaField,
-  TextField,
-  toDateInput,
-  type Option,
-} from "@/components/common/fields";
+import { toDateInput, type Option } from "@/components/common/field-utils";
+import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import styles from "@/components/common/records.module.css";
 import type { AssetDetail } from "@/modules/asset-management/asset-query-service";
 

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Alert, Button, Descriptions } from "antd";
+import { Alert, Descriptions } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { TextAreaField, withCurrent } from "@/components/common/fields";
+import { LinkButton } from "@/components/common/LinkButton";
+import { withCurrent } from "@/components/common/field-utils";
+import { TextAreaField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -36,9 +37,9 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
       <PageHeader
         title={event.title}
         extra={
-          <Link href="/calendar">
-            <Button>กลับปฏิทิน</Button>
-          </Link>
+          <LinkButton href="/calendar" back>
+            กลับปฏิทิน
+          </LinkButton>
         }
       />
       <div className={styles.stack}>

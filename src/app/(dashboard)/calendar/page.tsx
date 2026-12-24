@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, Tag } from "antd";
+import { Tag } from "antd";
 import { FilterBar, FilterInput, FilterSelect } from "@/components/common/ListFilterForm";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
@@ -63,9 +64,9 @@ export default async function CalendarPage({
         description="กิจกรรม ตารางเวร บำรุงรักษา กำหนดส่งงาน และเป้าหมายโครงการ ตามสิทธิ์ของคุณ"
         extra={
           can(context, "calendar.events.manage") ? (
-            <Link href="/calendar/events/new">
-              <Button type="primary">สร้างกิจกรรม</Button>
-            </Link>
+            <LinkButton href="/calendar/events/new" type="primary">
+              สร้างกิจกรรม
+            </LinkButton>
           ) : null
         }
       />

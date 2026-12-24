@@ -1,7 +1,7 @@
 /** Workload verification, then reports and exports that must match the database. */
 import { readFileSync } from "node:fs";
 import readXlsx from "read-excel-file/node";
-import { act, button, db, expect, open, reveal, test } from "./support/app";
+import { act, button, choose, db, expect, fillDate, open, reveal, test } from "./support/app";
 
 const TITLE = "อบรมการใช้งานอีเมลมหาวิทยาลัย";
 const today = () => new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
@@ -11,18 +11,10 @@ test("workload is recorded, submitted and verified", async ({ as }) => {
   const head = await as("head");
 
   await open(staff, "/workload/records/new");
-  const option = async (name: string, includes: string) =>
-    (await staff.locator(`select[name="${name}"] option`).allInnerTexts()).find((label) =>
-      label.includes(includes),
-    )!;
-  await staff.selectOption('select[name="periodId"]', {
-    label: await option("periodId", "รอบประเมินทดสอบ"),
-  });
-  await staff.selectOption('select[name="itemId"]', {
-    label: await option("itemId", "เป็นวิทยากรอบรม"),
-  });
+  await choose(staff, "periodId", "รอบประเมินทดสอบ");
+  await choose(staff, "itemId", "เป็นวิทยากรอบรม");
   await staff.fill('input[name="title"]', TITLE);
-  await staff.fill('input[name="activityDate"]', today());
+  await fillDate(staff, "activityDate", today());
   await staff.fill('input[name="quantity"]', "3");
   await Promise.all([
     staff.waitForURL(/\/workload\/records\/[0-9a-f-]{36}/),
@@ -37,12 +29,7 @@ test("workload is recorded, submitted and verified", async ({ as }) => {
   await head.getByRole("button", { name: /มีภาระงานรอตรวจรับ/ }).click();
   await head.waitForURL(`**${url}`);
   await reveal(head, "บันทึกผลการตรวจ");
-  const decision = head.locator('[name="decision"]').first();
-  if ((await decision.evaluate((node) => node.tagName)) === "SELECT") {
-    await decision.selectOption("VERIFY");
-  } else {
-    await head.check('input[name="decision"][value="VERIFY"]');
-  }
+  await choose(head, "decision", "รับรอง");
   await act(head, "บันทึกผลการตรวจ");
   await expect(button(head, "บันทึกผลการตรวจ")).toBeHidden();
 

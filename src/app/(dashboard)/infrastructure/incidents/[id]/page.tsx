@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, Col, Descriptions, Row, Space, Tag } from "antd";
+import { Col, Descriptions, Row, Space, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import {
-  SelectField,
-  TextAreaField,
-  TextField,
-  toOptions,
-  withCurrent,
-} from "@/components/common/fields";
+import { LinkButton } from "@/components/common/LinkButton";
+import { toOptions, withCurrent } from "@/components/common/field-utils";
+import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { RecordList } from "@/components/common/RecordList";
@@ -105,9 +101,9 @@ export default async function IncidentDetailPage({ params }: { params: Promise<{
             <Tag color={SEVERITY_COLORS[incident.severity]}>
               ความรุนแรง{SEVERITY_LABELS[incident.severity]}
             </Tag>
-            <Link href="/infrastructure/incidents">
-              <Button>กลับรายการ</Button>
-            </Link>
+            <LinkButton href="/infrastructure/incidents" back>
+              กลับรายการ
+            </LinkButton>
           </Space>
         }
       />

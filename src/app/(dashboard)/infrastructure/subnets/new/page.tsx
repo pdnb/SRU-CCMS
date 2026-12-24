@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { SubnetForm } from "@/modules/infrastructure/components/SubnetForm";
@@ -23,9 +22,9 @@ export default async function NewSubnetPage() {
       <PageHeader
         title="เพิ่มเครือข่ายย่อย"
         extra={
-          <Link href="/infrastructure/subnets">
-            <Button>กลับรายการเครือข่าย</Button>
-          </Link>
+          <LinkButton href="/infrastructure/subnets" back>
+            กลับรายการเครือข่าย
+          </LinkButton>
         }
       />
       <SectionCard title="ข้อมูลเครือข่าย">

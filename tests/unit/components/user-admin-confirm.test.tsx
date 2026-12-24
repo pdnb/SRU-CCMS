@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -8,6 +8,7 @@ import {
   ToggleStatusForm,
   UnlockUserForm,
 } from "@/modules/identity/components/user-admin-forms";
+import { answer, renderApp } from "../helpers/render";
 
 const actions = vi.hoisted(() => {
   const idle = async () => ({ status: "idle" as const });
@@ -46,12 +47,12 @@ const cases: Array<[string, ReactElement, string, () => ReturnType<typeof vi.fn>
 
 describe("user administration confirm buttons", () => {
   it.each(cases)("%s runs its action after confirmation", async (_n, element, label, action) => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     action().mockClear();
-    render(element);
+    renderApp(element);
 
     await userEvent.click(screen.getByRole("button", { name: label }));
 
+    await answer("ยืนยัน");
     await waitFor(() => expect(action()).toHaveBeenCalledTimes(1));
   });
 });

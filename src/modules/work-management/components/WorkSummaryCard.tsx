@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { Button, Col, Row, Statistic } from "antd";
+import { Col, Row, Statistic } from "antd";
+import { LinkButton } from "@/components/common/LinkButton";
 import { SectionCard } from "@/components/common/SectionCard";
 import { can } from "@/modules/work-management/access";
 import { getTaskDashboard } from "@/modules/work-management/dashboard-service";
@@ -21,9 +21,9 @@ export async function WorkSummaryCard({ userId }: { userId: string }) {
     <SectionCard
       title="งานและภารกิจ"
       extra={
-        <Link href="/work/dashboard">
-          <Button size="small">แดชบอร์ดงาน</Button>
-        </Link>
+        <LinkButton href="/work/dashboard" size="small">
+          แดชบอร์ดงาน
+        </LinkButton>
       }
     >
       <Row gutter={[12, 12]}>

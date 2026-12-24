@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { requirePagePermission } from "@/lib/auth/page-guard";
@@ -22,9 +21,9 @@ export default async function NewPositionPage() {
         title="สร้างตำแหน่ง"
         description="เพิ่มตำแหน่งงานใหม่"
         extra={
-          <Link href="/organization/positions">
-            <Button>กลับรายการตำแหน่ง</Button>
-          </Link>
+          <LinkButton href="/organization/positions" back>
+            กลับรายการตำแหน่ง
+          </LinkButton>
         }
       />
       <SectionCard>

@@ -139,6 +139,34 @@ input.control:read-only {
   gap: 8px;
 }
 
+.comment {
+  display: flex;
+  gap: 12px;
+}
+
+.avatar {
+  flex-shrink: 0;
+  background: #e6f4ff;
+  color: #003eb3;
+}
+
+.commentBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.commentHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.dropIcon {
+  font-size: 28px;
+  color: var(--app-primary);
+}
+
 /* Links that sit in running text need more than color to stand out. */
 .item a:not([class]) {
   text-decoration: underline;
@@ -164,8 +192,8 @@ input.control:read-only {
   gap: 4px 12px;
 }
 
-.roleRow .control {
-  width: auto;
+.roleRow .roleScope {
+  max-width: 180px;
 }
 
 .tableScroll {

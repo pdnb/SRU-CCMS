@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Alert, Button, Col, Row, Space, Tag } from "antd";
+import { Alert, Col, Row, Space, Tag } from "antd";
 import { Paragraph, Title } from "@/components/common/antd";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
@@ -61,9 +62,9 @@ export default async function TeamDetailPage({ params, searchParams }: TeamDetai
         extra={
           <Space>
             {team.isActive ? <Tag color="green">ใช้งาน</Tag> : <Tag>ปิดใช้งาน</Tag>}
-            <Link href="/organization/teams">
-              <Button>กลับรายการทีมงาน</Button>
-            </Link>
+            <LinkButton href="/organization/teams" back>
+              กลับรายการทีมงาน
+            </LinkButton>
           </Space>
         }
       />

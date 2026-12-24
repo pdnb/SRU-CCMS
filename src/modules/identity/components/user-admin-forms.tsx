@@ -1,11 +1,12 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Button, Checkbox, Input, Typography } from "antd";
+import { Button, Checkbox, Typography } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
 import { ConfirmActionForm } from "@/components/common/ConfirmActionForm";
 import { DevResetLink, FormFeedback } from "@/components/common/FormFeedback";
-import { Field } from "@/components/common/fields";
+import { SelectControl, TextField } from "@/components/common/fields";
+import { toOptions } from "@/components/common/field-utils";
 import { initialActionState } from "@/modules/identity/action-state";
 import {
   adminResetPasswordAction,
@@ -80,20 +81,13 @@ export function RoleAssignmentForm({
             {role.name} <Typography.Text type="secondary">({role.code})</Typography.Text>
           </Checkbox>
           {role.id in selection ? (
-            <select
-              className={styles.control}
+            <SelectControl
+              className={styles.roleScope}
               aria-label={`ขอบเขตข้อมูลของ ${role.name}`}
               value={selection[role.id]}
-              onChange={(event) =>
-                setScope(role.id, event.target.value as "ALL" | "DEPARTMENT" | "TEAM" | "SELF")
-              }
-            >
-              {Object.entries(SCOPE_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
+              onChange={(scope) => setScope(role.id, scope as RoleAssignment["scope"])}
+              options={toOptions(SCOPE_LABELS)}
+            />
           ) : null}
         </div>
       ))}
@@ -154,17 +148,22 @@ export function AdminResetPasswordForm({ userId }: { userId: string }) {
       className={styles.form}
       resetOnSuccess
     >
-      <Field id="arp-password" label="รหัสผ่านชั่วคราวใหม่" required>
-        <Input.Password id="arp-password" name="password" autoComplete="new-password" required />
-      </Field>
-      <Field id="arp-confirm" label="ยืนยันรหัสผ่าน" required>
-        <Input.Password
-          id="arp-confirm"
-          name="confirmPassword"
-          autoComplete="new-password"
-          required
-        />
-      </Field>
+      <TextField
+        id="arp-password"
+        name="password"
+        label="รหัสผ่านชั่วคราวใหม่"
+        type="password"
+        autoComplete="new-password"
+        required
+      />
+      <TextField
+        id="arp-confirm"
+        name="confirmPassword"
+        label="ยืนยันรหัสผ่าน"
+        type="password"
+        autoComplete="new-password"
+        required
+      />
     </ActionForm>
   );
 }

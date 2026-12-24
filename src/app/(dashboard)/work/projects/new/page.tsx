@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Alert, Button } from "antd";
+import { Alert } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { singleValues } from "@/lib/http/list-params";
@@ -35,9 +35,9 @@ export default async function NewProjectPage({
       <PageHeader
         title="สร้างโครงการ"
         extra={
-          <Link href="/work/projects">
-            <Button>กลับรายการโครงการ</Button>
-          </Link>
+          <LinkButton href="/work/projects" back>
+            กลับรายการโครงการ
+          </LinkButton>
         }
       />
       <SectionCard title="ข้อมูลโครงการ">

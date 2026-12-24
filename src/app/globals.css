@@ -88,3 +88,14 @@ p {
   outline: 2px solid #0958d9;
   outline-offset: 2px;
 }
+
+/* iOS zooms the page when a focused control has text below 16px. */
+@media (max-width: 767px) {
+  body .ant-input,
+  body .ant-input-number-input,
+  body .ant-select,
+  body .ant-select input,
+  body .ant-picker input {
+    font-size: 16px;
+  }
+}

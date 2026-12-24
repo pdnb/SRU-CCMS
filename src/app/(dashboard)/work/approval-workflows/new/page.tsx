@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { createWorkflowAction } from "@/modules/work-management/actions/workflow-actions";
@@ -23,9 +22,9 @@ export default async function NewApprovalWorkflowPage() {
       <PageHeader
         title="สร้างขั้นตอนอนุมัติ"
         extra={
-          <Link href="/work/approval-workflows">
-            <Button>กลับรายการ</Button>
-          </Link>
+          <LinkButton href="/work/approval-workflows" back>
+            กลับรายการ
+          </LinkButton>
         }
       />
       <SectionCard title="ข้อมูลขั้นตอนอนุมัติ">

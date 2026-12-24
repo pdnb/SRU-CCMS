@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Space, Tag, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import { RecordTable } from "@/components/common/RecordTable";
+import { RecordTable, type TableSort } from "@/components/common/RecordTable";
 
 export interface DepartmentTableRow {
   id: string;
@@ -61,9 +61,11 @@ const departmentColumns: ColumnsType<DepartmentTableRow> = [
   },
 ];
 
-export function DepartmentTable({ rows }: { rows: DepartmentTableRow[] }) {
+export function DepartmentTable({ rows, sort }: { rows: DepartmentTableRow[]; sort?: TableSort }) {
   return (
     <RecordTable<DepartmentTableRow>
+      sort={sort}
+      sortable={{ name: "name" }}
       columns={departmentColumns}
       dataSource={rows}
       minWidth={900}
@@ -114,9 +116,11 @@ const positionColumns: ColumnsType<PositionTableRow> = [
   },
 ];
 
-export function PositionTable({ rows }: { rows: PositionTableRow[] }) {
+export function PositionTable({ rows, sort }: { rows: PositionTableRow[]; sort?: TableSort }) {
   return (
     <RecordTable<PositionTableRow>
+      sort={sort}
+      sortable={{ name: "name", level: "level" }}
       columns={positionColumns}
       dataSource={rows}
       minWidth={700}
@@ -168,9 +172,11 @@ const teamColumns: ColumnsType<TeamTableRow> = [
   },
 ];
 
-export function TeamTable({ rows }: { rows: TeamTableRow[] }) {
+export function TeamTable({ rows, sort }: { rows: TeamTableRow[]; sort?: TableSort }) {
   return (
     <RecordTable<TeamTableRow>
+      sort={sort}
+      sortable={{ name: "name" }}
       columns={teamColumns}
       dataSource={rows}
       minWidth={800}
@@ -257,9 +263,11 @@ const personnelColumns: ColumnsType<PersonnelTableRow> = [
   },
 ];
 
-export function PersonnelTable({ rows }: { rows: PersonnelTableRow[] }) {
+export function PersonnelTable({ rows, sort }: { rows: PersonnelTableRow[]; sort?: TableSort }) {
   return (
     <RecordTable<PersonnelTableRow>
+      sort={sort}
+      sortable={{ displayName: "name" }}
       columns={personnelColumns}
       dataSource={rows}
       minWidth={900}

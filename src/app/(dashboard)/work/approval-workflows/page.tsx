@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, Space, Tag } from "antd";
+import { Space, Tag } from "antd";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import styles from "@/components/common/records.module.css";
@@ -22,9 +23,9 @@ export default async function ApprovalWorkflowsPage() {
         title="ขั้นตอนอนุมัติ"
         description="กำหนดลำดับผู้ตรวจรับงาน การแก้ไขไม่กระทบงานที่ส่งตรวจไปแล้ว"
         extra={
-          <Link href="/work/approval-workflows/new">
-            <Button type="primary">สร้างขั้นตอนอนุมัติ</Button>
-          </Link>
+          <LinkButton href="/work/approval-workflows/new" type="primary">
+            สร้างขั้นตอนอนุมัติ
+          </LinkButton>
         }
       />
       <SectionCard title={`ขั้นตอนอนุมัติทั้งหมด (${workflows.length})`}>

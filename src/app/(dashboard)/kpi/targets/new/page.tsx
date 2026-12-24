@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Alert, Button } from "antd";
+import { Alert } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
+import { LinkButton } from "@/components/common/LinkButton";
 import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
@@ -41,9 +41,9 @@ export default async function NewKpiTargetPage() {
       <PageHeader
         title="กำหนดค่าเป้าหมาย KPI"
         extra={
-          <Link href="/kpi/targets">
-            <Button>กลับรายการ</Button>
-          </Link>
+          <LinkButton href="/kpi/targets" back>
+            กลับรายการ
+          </LinkButton>
         }
       />
       <SectionCard>

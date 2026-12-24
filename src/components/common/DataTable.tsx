@@ -4,9 +4,10 @@
  * Table fed with plain, serialisable cells so Server Components can build rows
  * (dates and money already formatted) without a client component per entity.
  */
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Tag } from "antd";
-import { RecordTable } from "./RecordTable";
+import { RecordTable, type TableSort } from "./RecordTable";
 import styles from "./records.module.css";
 
 export interface TagCell {
@@ -15,7 +16,17 @@ export interface TagCell {
 }
 
 export type Cell =
-  string | number | null | { text?: string; href?: string; sub?: string; tags?: TagCell[] };
+  | string
+  | number
+  | null
+  | {
+      text?: string;
+      href?: string;
+      sub?: string;
+      tags?: TagCell[];
+      /** Anything already rendered, such as the button that edits the row. */
+      node?: ReactNode;
+    };
 
 export interface DataColumn {
   key: string;
@@ -48,6 +59,7 @@ function renderCell(cell: Cell | undefined) {
           {tag.label}
         </Tag>
       ))}
+      {cell.node}
     </div>
   );
 }
@@ -57,11 +69,15 @@ export function DataTable({
   rows,
   emptyText,
   minWidth,
+  sort,
+  sortable,
 }: {
   columns: DataColumn[];
   rows: DataRow[];
   emptyText?: string;
   minWidth?: number;
+  sort?: TableSort;
+  sortable?: Readonly<Record<string, string>>;
 }) {
   return (
     <RecordTable<DataRow>
@@ -73,6 +89,8 @@ export function DataTable({
       dataSource={rows}
       emptyText={emptyText}
       minWidth={minWidth}
+      sort={sort}
+      sortable={sortable}
     />
   );
 }

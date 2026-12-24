@@ -14,7 +14,7 @@ import {
   publishTaskAction,
 } from "@/modules/work-management/actions/task-actions";
 import type { TaskDetail } from "@/modules/work-management/task-query-service";
-import { TextAreaField, TextField } from "@/components/common/fields";
+import { TextAreaField, TextField, RadioField } from "@/components/common/fields";
 import styles from "@/components/common/records.module.css";
 
 const RESUME_LABELS: Partial<Record<TaskDetail["task"]["status"], string>> = {
@@ -136,17 +136,16 @@ export function TaskActionsPanel({ detail }: { detail: TaskDetail }) {
         confirmText="ยืนยันบันทึกผลการตรวจ? แก้ไขภายหลังไม่ได้"
         className={styles.form}
       >
-        <fieldset className={styles.fieldset}>
-          <legend className={styles.label}>ผลการตรวจ</legend>
-          <label className={styles.check}>
-            <input type="radio" name="decision" value="APPROVE" required />
-            อนุมัติ
-          </label>
-          <label className={styles.check}>
-            <input type="radio" name="decision" value="RETURN" required />
-            ส่งกลับแก้ไข
-          </label>
-        </fieldset>
+        <RadioField
+          id="decision"
+          name="decision"
+          label="ผลการตรวจ"
+          options={[
+            { value: "APPROVE", label: "อนุมัติ" },
+            { value: "RETURN", label: "ส่งกลับแก้ไข" },
+          ]}
+          required
+        />
         <TextAreaField
           id="decision-comment"
           name="comment"

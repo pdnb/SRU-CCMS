@@ -1,42 +1,40 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
-import { Alert, Button, Typography } from "antd";
-import { CheckField, SelectField, TextField } from "@/components/common/fields";
-import { FormFeedback } from "@/components/common/FormFeedback";
+import { useState } from "react";
+import { Alert, Typography } from "antd";
+import { ActionForm } from "@/components/common/ActionForm";
+import { CheckField, CheckGroup, SelectField, TextField } from "@/components/common/fields";
 import styles from "@/components/common/records.module.css";
-import { initialActionState } from "@/modules/identity/action-state";
+import type { ServerAction } from "@/components/common/useAction";
 import { createApiTokenAction } from "@/modules/integration/actions/token-actions";
 import { API_SCOPES, API_SCOPE_LABELS, MAX_TOKEN_DAYS } from "@/modules/integration/scopes";
 
 /** Issues a token and shows it exactly once. */
 export function ApiTokenForm({ owners }: { owners: Array<{ value: string; label: string }> }) {
-  const [state, formAction, isPending] = useActionState(createApiTokenAction, initialActionState);
+  // Kept on the page, not in a passing message: it has to be copied.
+  const [secret, setSecret] = useState<string>();
+
+  const issue: ServerAction = async (previous, data) => {
+    const next = await createApiTokenAction(previous, data);
+    setSecret(next.secret);
+    return next;
+  };
 
   return (
     <div>
-      <FormFeedback state={state} />
-      {state.secret ? (
+      {secret ? (
         <Alert
           type="warning"
           showIcon
           title="คัดลอกโทเค็นตอนนี้ ระบบจะไม่แสดงอีก"
           description={
             <Typography.Text code copyable data-testid="api-token-secret">
-              {state.secret}
+              {secret}
             </Typography.Text>
           }
         />
       ) : null}
-      <form
-        action={formAction}
-        className={styles.form}
-        onSubmit={(event) => {
-          event.preventDefault();
-          const data = new FormData(event.currentTarget);
-          startTransition(() => formAction(data));
-        }}
-      >
+      <ActionForm action={issue} submitLabel="ออกโทเค็น" className={styles.form}>
         <div className={styles.grid}>
           <TextField id="token-name" name="name" label="ชื่อระบบที่ใช้" required maxLength={100} />
           <SelectField
@@ -58,8 +56,7 @@ export function ApiTokenForm({ owners }: { owners: Array<{ value: string; label:
             required
           />
         </div>
-        <fieldset>
-          <legend>ขอบเขตการใช้งาน</legend>
+        <CheckGroup label="ขอบเขตการใช้งาน">
           {API_SCOPES.map((scope) => (
             <CheckField
               key={scope}
@@ -68,13 +65,8 @@ export function ApiTokenForm({ owners }: { owners: Array<{ value: string; label:
               label={`${API_SCOPE_LABELS[scope]} (${scope})`}
             />
           ))}
-        </fieldset>
-        <div>
-          <Button type="primary" htmlType="submit" disabled={isPending} aria-busy={isPending}>
-            {isPending ? "กำลังดำเนินการ…" : "ออกโทเค็น"}
-          </Button>
-        </div>
-      </form>
+        </CheckGroup>
+      </ActionForm>
     </div>
   );
 }

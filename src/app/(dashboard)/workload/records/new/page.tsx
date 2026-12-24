@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Alert, Button } from "antd";
+import { Alert } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { toDateInput } from "@/components/common/fields";
+import { LinkButton } from "@/components/common/LinkButton";
+import { toDateInput } from "@/components/common/field-utils";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -39,9 +39,9 @@ export default async function NewWorkloadRecordPage() {
         title="บันทึกภาระงาน"
         description="บันทึกเป็นร่างก่อน แนบหลักฐานแล้วจึงส่งตรวจ"
         extra={
-          <Link href="/workload/records">
-            <Button>กลับรายการ</Button>
-          </Link>
+          <LinkButton href="/workload/records" back>
+            กลับรายการ
+          </LinkButton>
         }
       />
       <SectionCard>

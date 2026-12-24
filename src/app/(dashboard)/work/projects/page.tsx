@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
 import { FilterSelect, ListFilterForm } from "@/components/common/ListFilterForm";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PaginationLinks } from "@/components/common/Pagination";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -10,7 +9,7 @@ import { pageHref, singleValues } from "@/lib/http/list-params";
 import { listDepartmentOptions } from "@/modules/organization/department-service";
 import { resolveScopeContext } from "@/modules/organization/scope-service";
 import { can } from "@/modules/work-management/access";
-import { toOptions } from "@/components/common/fields";
+import { toOptions } from "@/components/common/field-utils";
 import { ProjectTable } from "@/modules/work-management/components/work-tables";
 import { PROJECT_STATUS_LABELS } from "@/modules/work-management/labels";
 import { requireWorkPage } from "@/modules/work-management/page-access";
@@ -41,9 +40,9 @@ export default async function ProjectsPage({
         description="โครงการและความคืบหน้าที่คำนวณจากงานในโครงการ"
         extra={
           can(context, "work.projects.manage") ? (
-            <Link href="/work/projects/new">
-              <Button type="primary">สร้างโครงการ</Button>
-            </Link>
+            <LinkButton href="/work/projects/new" type="primary">
+              สร้างโครงการ
+            </LinkButton>
           ) : null
         }
       />
@@ -79,6 +78,7 @@ export default async function ProjectsPage({
           />
         </ListFilterForm>
         <ProjectTable
+          sort={{ by: query.sort, order: query.order }}
           rows={result.rows.map(({ endDate, ...row }) => ({
             ...row,
             endLabel: endDate ? formatThaiDate(endDate) : null,

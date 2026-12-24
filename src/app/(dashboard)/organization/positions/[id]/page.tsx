@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Alert, Button, Col, Row, Space, Tag } from "antd";
+import { Alert, Col, Row, Space, Tag } from "antd";
 import { Paragraph } from "@/components/common/antd";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
@@ -55,9 +56,9 @@ export default async function PositionDetailPage({
         extra={
           <Space>
             {position.isActive ? <Tag color="green">ใช้งาน</Tag> : <Tag>ปิดใช้งาน</Tag>}
-            <Link href="/organization/positions">
-              <Button>กลับรายการตำแหน่ง</Button>
-            </Link>
+            <LinkButton href="/organization/positions" back>
+              กลับรายการตำแหน่ง
+            </LinkButton>
           </Space>
         }
       />

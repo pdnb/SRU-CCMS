@@ -1,11 +1,6 @@
 import { MAX_APPROVAL_STEPS } from "@/modules/work-management/workflow-service";
-import {
-  CheckField,
-  SelectField,
-  TextAreaField,
-  TextField,
-  type Option,
-} from "@/components/common/fields";
+import type { Option } from "@/components/common/field-utils";
+import { CheckField, SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import styles from "@/components/common/records.module.css";
 
 export interface WorkflowValues {

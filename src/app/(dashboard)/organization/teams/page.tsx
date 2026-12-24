@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Alert, Button } from "antd";
+import { Alert } from "antd";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { requirePagePermission } from "@/lib/auth/page-guard";
@@ -43,9 +43,9 @@ export default async function TeamsPage({ searchParams }: TeamsPageProps) {
         extra={
           hasPermission(access.permissions, "organization.teams.create") &&
           canManagePersonnelRecords(scope) ? (
-            <Link href="/organization/teams/new">
-              <Button type="primary">สร้างทีมงาน</Button>
-            </Link>
+            <LinkButton href="/organization/teams/new" type="primary">
+              สร้างทีมงาน
+            </LinkButton>
           ) : null
         }
       />
@@ -90,7 +90,7 @@ export default async function TeamsPage({ searchParams }: TeamsPageProps) {
             ]}
           />
         </ListFilterForm>
-        <TeamTable rows={result.rows} />
+        <TeamTable sort={{ by: query.sort, order: query.order }} rows={result.rows} />
         <PaginationLinks
           page={result.page}
           totalPages={result.totalPages}

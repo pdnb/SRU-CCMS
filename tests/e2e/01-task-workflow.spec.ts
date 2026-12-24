@@ -1,5 +1,5 @@
 /** Assign → report → submit → review → return → complete, with notifications. */
-import { act, button, db, expect, open, reveal, test, waitForMail } from "./support/app";
+import { act, button, choose, db, expect, open, reveal, test, waitForMail } from "./support/app";
 import { emailOf, USERS } from "./support/env";
 
 const TITLE = "ตรวจสอบสวิตช์อาคารเรียน";
@@ -13,7 +13,7 @@ test("a task goes from assignment to verified completion", async ({ as }) => {
     await open(head, "/work/tasks/new");
     await head.fill('input[name="title"]', TITLE);
     await head.fill('input[name="minEvidenceCount"]', "0");
-    await head.selectOption('select[name="primaryId"]', { label: await personLabel(head) });
+    await choose(head, "primaryId", "สมหญิง");
     await Promise.all([
       head.waitForURL(/\/work\/tasks\/[0-9a-f-]{36}/),
       button(head, "สร้างงาน").click(),
@@ -80,8 +80,3 @@ test("a task goes from assignment to verified completion", async ({ as }) => {
     await expect(staff.getByText("ยังไม่อ่าน 0 รายการ")).toBeVisible();
   });
 });
-
-async function personLabel(page: import("@playwright/test").Page): Promise<string> {
-  const labels = await page.locator('select[name="primaryId"] option').allInnerTexts();
-  return labels.find((label) => label.includes("สมหญิง"))!;
-}

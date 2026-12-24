@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Alert, Button, Col, Descriptions, Progress, Row, Space, Tag } from "antd";
+import { Alert, Col, Descriptions, Progress, Row, Space, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { formatThaiDate } from "@/lib/datetime/format";
@@ -14,7 +15,7 @@ import {
   updateProjectAction,
 } from "@/modules/work-management/actions/planning-actions";
 import { ActivityTimeline } from "@/modules/work-management/components/detail/TaskRecords";
-import { toDateInput, withCurrent } from "@/components/common/fields";
+import { toDateInput, withCurrent } from "@/components/common/field-utils";
 import {
   ProjectFields,
   StatusChangeButtons,
@@ -71,24 +72,19 @@ export default async function ProjectDetailPage({
           <Space wrap>
             <Tag>{PROJECT_STATUS_LABELS[project.status]}</Tag>
             {open && can(context, "work.tasks.create") ? (
-              <Link href={`/work/tasks/new?projectId=${project.id}`}>
-                <Button type="primary">เพิ่มงานในโครงการ</Button>
-              </Link>
+              <LinkButton href={`/work/tasks/new?projectId=${project.id}`} type="primary">
+                เพิ่มงานในโครงการ
+              </LinkButton>
             ) : null}
-            <Link href="/work/projects">
-              <Button>กลับรายการโครงการ</Button>
-            </Link>
+            <LinkButton href="/work/projects" back>
+              กลับรายการโครงการ
+            </LinkButton>
           </Space>
         }
       />
 
       {(await searchParams).created === "1" ? (
-        <Alert
-          type="success"
-          showIcon
-          title="สร้างโครงการเรียบร้อยแล้ว"
-          style={{ marginBottom: 16 }}
-        />
+        <Alert type="success" showIcon title="สร้างโครงการเรียบร้อยแล้ว" style={{ marginBottom: 16 }} />
       ) : null}
 
       <Row gutter={[16, 16]}>

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Alert, Button, Col, Row, Space, Tag } from "antd";
+import { Alert, Col, Row, Space, Tag } from "antd";
 import { Paragraph, Text, Title } from "@/components/common/antd";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
@@ -103,9 +104,9 @@ export default async function PersonnelDetailPage({
             ) : (
               <Tag>ยังไม่เชื่อมบัญชี</Tag>
             )}
-            <Link href="/organization/personnel">
-              <Button>กลับทะเบียนบุคลากร</Button>
-            </Link>
+            <LinkButton href="/organization/personnel" back>
+              กลับทะเบียนบุคลากร
+            </LinkButton>
           </Space>
         }
       />

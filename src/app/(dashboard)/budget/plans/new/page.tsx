@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -28,9 +27,9 @@ export default async function NewBudgetPlanPage() {
         title="สร้างแผนงบประมาณ"
         description="เริ่มเป็นร่างแผน เพิ่มรายการและจัดสรรได้ก่อนเปิดใช้งาน"
         extra={
-          <Link href="/budget/plans">
-            <Button>กลับรายการแผน</Button>
-          </Link>
+          <LinkButton href="/budget/plans" back>
+            กลับรายการแผน
+          </LinkButton>
         }
       />
       <SectionCard>

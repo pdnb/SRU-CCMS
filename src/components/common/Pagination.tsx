@@ -1,5 +1,4 @@
-import Link from "next/link";
-import styles from "./Pagination.module.css";
+import { PaginationBar } from "@/components/common/PaginationBar";
 
 interface PaginationLinksProps {
   page: number;
@@ -7,36 +6,9 @@ interface PaginationLinksProps {
   buildHref: (page: number) => string;
 }
 
+/** Server-side half: functions cannot be handed to a Client Component. */
 export function PaginationLinks({ page, totalPages, buildHref }: PaginationLinksProps) {
-  if (totalPages <= 1) {
-    return null;
-  }
+  if (totalPages <= 1) return null;
 
-  return (
-    <div className={styles.root}>
-      <span className={styles.info}>
-        หน้า {page} จาก {totalPages}
-      </span>
-      <div className={styles.actions}>
-        {page > 1 ? (
-          <Link className={styles.link} href={buildHref(page - 1)}>
-            ก่อนหน้า
-          </Link>
-        ) : (
-          <span className={styles.disabled} aria-disabled="true" role="link">
-            ก่อนหน้า
-          </span>
-        )}
-        {page < totalPages ? (
-          <Link className={styles.link} href={buildHref(page + 1)}>
-            ถัดไป
-          </Link>
-        ) : (
-          <span className={styles.disabled} aria-disabled="true" role="link">
-            ถัดไป
-          </span>
-        )}
-      </div>
-    </div>
-  );
+  return <PaginationBar page={page} totalPages={totalPages} firstHref={buildHref(1)} />;
 }

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Alert, Button, Col, Descriptions, Progress, Row, Space, Tag } from "antd";
+import { Alert, Col, Descriptions, Progress, Row, Space, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { loadOrNotFound } from "@/lib/http/load-or-not-found";
@@ -11,7 +12,7 @@ import {
   updateWorkPlanAction,
 } from "@/modules/work-management/actions/planning-actions";
 import { ActivityTimeline } from "@/modules/work-management/components/detail/TaskRecords";
-import { withCurrent } from "@/components/common/fields";
+import { withCurrent } from "@/components/common/field-utils";
 import {
   StatusChangeButtons,
   WorkPlanFields,
@@ -56,20 +57,15 @@ export default async function WorkPlanDetailPage({
         extra={
           <Space wrap>
             <Tag>{WORK_PLAN_STATUS_LABELS[plan.status]}</Tag>
-            <Link href="/work/plans">
-              <Button>กลับรายการแผนงาน</Button>
-            </Link>
+            <LinkButton href="/work/plans" back>
+              กลับรายการแผนงาน
+            </LinkButton>
           </Space>
         }
       />
 
       {(await searchParams).created === "1" ? (
-        <Alert
-          type="success"
-          showIcon
-          title="สร้างแผนงานเรียบร้อยแล้ว"
-          style={{ marginBottom: 16 }}
-        />
+        <Alert type="success" showIcon title="สร้างแผนงานเรียบร้อยแล้ว" style={{ marginBottom: 16 }} />
       ) : null}
 
       <Row gutter={[16, 16]}>

@@ -1,11 +1,6 @@
 /** Form fields shared by the budget pages. */
-import {
-  SelectField,
-  TextAreaField,
-  TextField,
-  toOptions,
-  type Option,
-} from "@/components/common/fields";
+import { toOptions, type Option } from "@/components/common/field-utils";
+import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import styles from "@/components/common/records.module.css";
 import { FUNDING_SOURCE_LABELS } from "@/modules/project-budget/labels";
 

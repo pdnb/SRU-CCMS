@@ -1,13 +1,6 @@
 import { ActionForm } from "@/components/common/ActionForm";
-import {
-  CheckField,
-  SelectField,
-  TextAreaField,
-  TextField,
-  toOptions,
-  withCurrent,
-  type Option,
-} from "@/components/common/fields";
+import { toOptions, withCurrent, type Option } from "@/components/common/field-utils";
+import { CheckField, SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import styles from "@/components/common/records.module.css";
 import {
   openAssetMaintenanceAction,

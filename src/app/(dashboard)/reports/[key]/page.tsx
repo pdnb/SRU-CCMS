@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Alert, Button, Card, Col, Descriptions, Row, Statistic } from "antd";
+import { Alert, Card, Col, Descriptions, Row, Statistic } from "antd";
 import { DataTable } from "@/components/common/DataTable";
 import { FilterBar, FilterSelect } from "@/components/common/ListFilterForm";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PaginationLinks } from "@/components/common/Pagination";
 import styles from "@/components/common/records.module.css";
@@ -96,11 +96,7 @@ export default async function ReportPage({
       <PageHeader
         title={REPORTS[key].title}
         description={REPORTS[key].description}
-        extra={
-          <Link href="/reports">
-            <Button>รายงานทั้งหมด</Button>
-          </Link>
-        }
+        extra={<LinkButton href="/reports">รายงานทั้งหมด</LinkButton>}
       />
       <div className={styles.stack}>
         <SectionCard>

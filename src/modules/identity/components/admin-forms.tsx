@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Checkbox, Input, Space, Typography } from "antd";
+import { Checkbox, Space, Typography } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { Field, TextField } from "@/components/common/fields";
+import { TextField } from "@/components/common/fields";
 import { createUserAction, updateUserAction } from "@/modules/identity/actions/user-actions";
 import styles from "@/components/common/records.module.css";
 
@@ -40,14 +40,15 @@ export function UserCreateForm({ roles }: { roles: RoleOption[] }) {
           placeholder="เช่น somchai"
           required
         />
-        <Field
+        <TextField
           id="cu-password"
+          name="password"
           label="รหัสผ่านชั่วคราว"
+          type="password"
           hint="ผู้ใช้จะถูกบังคับให้เปลี่ยนรหัสผ่านเมื่อเข้าสู่ระบบครั้งแรก"
+          autoComplete="new-password"
           required
-        >
-          <Input.Password id="cu-password" name="password" autoComplete="new-password" required />
-        </Field>
+        />
         <TextField
           id="cu-displayName"
           name="displayName"

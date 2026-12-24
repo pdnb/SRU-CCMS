@@ -1,7 +1,7 @@
 /** Choices for forms and filters. Services re-validate every submitted value. */
 import "server-only";
 import { prisma } from "@/lib/db/prisma";
-import type { Option } from "@/components/common/fields";
+import type { Option } from "@/components/common/field-utils";
 import type { PermissionCode } from "@/modules/identity/permissions";
 import { canActOnDepartment } from "@/modules/service-shared/records";
 import type { WorkContext } from "@/modules/work-management/access";

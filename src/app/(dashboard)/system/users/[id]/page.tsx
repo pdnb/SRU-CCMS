@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Alert, Button, Col, Descriptions, Row, Space, Tag } from "antd";
+import { Alert, Col, Descriptions, Row, Space, Tag } from "antd";
 import { Paragraph, Text, Title } from "@/components/common/antd";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -75,9 +75,9 @@ export default async function UserDetailPage({ params, searchParams }: UserDetai
           <Space>
             {user.status === "ACTIVE" ? <Tag color="green">ใช้งาน</Tag> : <Tag>ปิดใช้งาน</Tag>}
             {locked ? <Tag color="red">ถูกล็อก</Tag> : null}
-            <Link href="/system/users">
-              <Button>กลับรายการผู้ใช้</Button>
-            </Link>
+            <LinkButton href="/system/users" back>
+              กลับรายการผู้ใช้
+            </LinkButton>
           </Space>
         }
       />

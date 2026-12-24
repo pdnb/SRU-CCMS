@@ -1,6 +1,6 @@
 /** Choices for budget forms. Services re-validate every submitted value. */
 import "server-only";
-import type { Option } from "@/components/common/fields";
+import type { Option } from "@/components/common/field-utils";
 import { prisma } from "@/lib/db/prisma";
 import { collectDescendantIds } from "@/modules/organization/hierarchy";
 import { OPEN_PROJECT_STATUSES } from "@/modules/work-management/planning-rules";

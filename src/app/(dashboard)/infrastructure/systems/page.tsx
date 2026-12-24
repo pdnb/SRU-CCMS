@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
 import { DataTable } from "@/components/common/DataTable";
-import { toOptions } from "@/components/common/fields";
+import { LinkButton } from "@/components/common/LinkButton";
+import { toOptions } from "@/components/common/field-utils";
 import { FilterSelect, ListFilterForm } from "@/components/common/ListFilterForm";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PaginationLinks } from "@/components/common/Pagination";
@@ -50,9 +49,9 @@ export default async function SystemsPage({
         description="เครื่องแม่ข่าย อุปกรณ์เครือข่าย Wi-Fi วงจร และบริการ"
         extra={
           can(context, "infrastructure.systems.manage") ? (
-            <Link href="/infrastructure/systems/new">
-              <Button type="primary">ขึ้นทะเบียนระบบ</Button>
-            </Link>
+            <LinkButton href="/infrastructure/systems/new" type="primary">
+              ขึ้นทะเบียนระบบ
+            </LinkButton>
           ) : null
         }
       />
@@ -96,6 +95,8 @@ export default async function SystemsPage({
           />
         </ListFilterForm>
         <DataTable
+          sort={{ by: query.sort, order: query.order }}
+          sortable={{ name: "name", criticality: "criticality", status: "status" }}
           minWidth={900}
           emptyText="ไม่พบระบบตามเงื่อนไข"
           columns={[

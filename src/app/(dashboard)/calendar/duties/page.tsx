@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button, Tag } from "antd";
+import { Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
+import { LinkButton } from "@/components/common/LinkButton";
 import { TextField } from "@/components/common/fields";
 import { FilterBar, FilterInput, FilterSelect } from "@/components/common/ListFilterForm";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -59,9 +59,9 @@ export default async function DutyRosterPage({
         description="เวรที่สิ้นสุดแล้วเก็บเป็นประวัติ แก้ไขหรือยกเลิกไม่ได้"
         extra={
           can(context, "calendar.duties.manage") ? (
-            <Link href="/calendar/duties/new">
-              <Button type="primary">จัดเวร</Button>
-            </Link>
+            <LinkButton href="/calendar/duties/new" type="primary">
+              จัดเวร
+            </LinkButton>
           ) : null
         }
       />

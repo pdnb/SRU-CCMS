@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
 import { FilterBar, FilterInput, FilterSelect } from "@/components/common/ListFilterForm";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PaginationLinks } from "@/components/common/Pagination";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -72,9 +71,9 @@ export default async function UsersPage({ searchParams }: UsersPageProps) {
         description="จัดการบัญชีผู้ใช้ สถานะ และการกำหนดบทบาท"
         extra={
           hasPermission(access.permissions, "system.users.create") ? (
-            <Link href="/system/users/new">
-              <Button type="primary">สร้างผู้ใช้</Button>
-            </Link>
+            <LinkButton href="/system/users/new" type="primary">
+              สร้างผู้ใช้
+            </LinkButton>
           ) : null
         }
       />

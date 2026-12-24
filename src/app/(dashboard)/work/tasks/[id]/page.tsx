@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Alert, Button, Col, Descriptions, Progress, Row, Space, Tag } from "antd";
+import { Alert, Col, Descriptions, Progress, Row, Space, Tag } from "antd";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { formatThaiDate, formatThaiDateTime } from "@/lib/datetime/format";
@@ -92,9 +93,9 @@ export default async function TaskDetailPage({
             <TaskStatusTag status={task.status} />
             <TaskPriorityTag priority={task.priority} />
             {detail.overdue ? <OverdueTag /> : null}
-            <Link href="/work/tasks">
-              <Button>กลับรายการงาน</Button>
-            </Link>
+            <LinkButton href="/work/tasks" back>
+              กลับรายการงาน
+            </LinkButton>
           </Space>
         }
       />

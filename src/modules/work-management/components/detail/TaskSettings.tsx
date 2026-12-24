@@ -14,7 +14,8 @@ import {
   listTaskFormOptions,
 } from "@/modules/work-management/form-options-service";
 import type { TaskDetail } from "@/modules/work-management/task-query-service";
-import { SelectField, toDateInput, withCurrent } from "@/components/common/fields";
+import { toDateInput, withCurrent } from "@/components/common/field-utils";
+import { SelectField } from "@/components/common/fields";
 import { toPeopleOptions, toTaskFieldOptions } from "../form-option-mappers";
 import { TaskStatusTag } from "../tags";
 import { AssigneeFields, TaskFields } from "../task-form-fields";

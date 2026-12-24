@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Alert, Button, Col, Descriptions, Row, Space, Tag } from "antd";
+import { Alert, Col, Descriptions, Row, Space, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
 import { DataTable } from "@/components/common/DataTable";
-import { SelectField, TextField, toDateInput, withCurrent } from "@/components/common/fields";
+import { LinkButton } from "@/components/common/LinkButton";
+import { toDateInput, withCurrent } from "@/components/common/field-utils";
+import { SelectField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
 import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
@@ -84,9 +85,9 @@ export default async function BudgetPlanDetailPage({
             <Tag color={BUDGET_PLAN_STATUS_COLORS[plan.status]}>
               {BUDGET_PLAN_STATUS_LABELS[plan.status]}
             </Tag>
-            <Link href="/budget/plans">
-              <Button>กลับรายการแผน</Button>
-            </Link>
+            <LinkButton href="/budget/plans" back>
+              กลับรายการแผน
+            </LinkButton>
           </Space>
         }
       />

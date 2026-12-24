@@ -1,5 +1,6 @@
 /** Fields of a workload record, shared by the create and edit forms. */
-import { SelectField, TextAreaField, TextField, type Option } from "@/components/common/fields";
+import type { Option } from "@/components/common/field-utils";
+import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import styles from "@/components/common/records.module.css";
 
 export interface RecordValues {

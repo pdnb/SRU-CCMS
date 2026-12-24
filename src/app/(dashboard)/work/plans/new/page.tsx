@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Alert, Button } from "antd";
+import { Alert } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { createWorkPlanAction } from "@/modules/work-management/actions/planning-actions";
@@ -25,9 +25,9 @@ export default async function NewWorkPlanPage() {
       <PageHeader
         title="สร้างแผนงาน"
         extra={
-          <Link href="/work/plans">
-            <Button>กลับรายการแผนงาน</Button>
-          </Link>
+          <LinkButton href="/work/plans" back>
+            กลับรายการแผนงาน
+          </LinkButton>
         }
       />
       <SectionCard title="ข้อมูลแผนงาน">

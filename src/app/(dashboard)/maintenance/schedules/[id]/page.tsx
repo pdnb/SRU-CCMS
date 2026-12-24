@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, Descriptions, Tag } from "antd";
+import { Descriptions, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import {
-  SelectField,
-  TextAreaField,
-  TextField,
-  toDateInput,
-  withCurrent,
-} from "@/components/common/fields";
+import { LinkButton } from "@/components/common/LinkButton";
+import { toDateInput, withCurrent } from "@/components/common/field-utils";
+import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
 import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
@@ -46,9 +42,9 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
         title={schedule.title}
         description={schedule.scheduleNo}
         extra={
-          <Link href="/maintenance/schedules">
-            <Button>กลับรายการ</Button>
-          </Link>
+          <LinkButton href="/maintenance/schedules" back>
+            กลับรายการ
+          </LinkButton>
         }
       />
       <div className={styles.stack}>

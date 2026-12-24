@@ -296,11 +296,11 @@ export function EndTeamMemberForm({
       primary={false}
       danger
     >
-      <input
+      <TextField
+        id={`tm-end-${memberId}`}
         name="endDate"
+        label={`วันที่สิ้นสุดของ ${memberName}`}
         type="date"
-        className={styles.control}
-        aria-label={`วันที่สิ้นสุดของ ${memberName}`}
       />
     </ActionForm>
   );

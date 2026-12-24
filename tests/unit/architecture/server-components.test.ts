@@ -40,6 +40,17 @@ describe("Server Components and Ant Design", () => {
 
     expect(offenders).toEqual([]);
   });
+
+  // Fails `next build` only: the entry point calls `createContext` as it loads.
+  it("takes icons from the client re-export", () => {
+    const offenders = serverComponents
+      .filter(({ source }) => /from\s*["']@ant-design\/icons["']/.test(source))
+      .map(({ file }) => file.replaceAll("\\", "/"))
+      // Imported by client components only, so it is never part of the server build.
+      .filter((file) => file !== "config/navigation.tsx");
+
+    expect(offenders).toEqual([]);
+  });
 });
 
 describe("nonce-based Content-Security-Policy", () => {

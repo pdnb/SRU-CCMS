@@ -1,8 +1,10 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Alert, Button } from "antd";
+import { Alert, Button, Upload, type UploadFile } from "antd";
+import { InboxOutlined } from "@ant-design/icons";
+import { SelectControl } from "@/components/common/fields";
 import { ALLOWED_EXTENSIONS } from "@/lib/security/file-validation";
 import { MAX_UPLOAD_BYTES } from "@/lib/storage/limits";
 import styles from "./records.module.css";
@@ -21,7 +23,7 @@ export function FileUploadForm({
 }) {
   const router = useRouter();
   const id = useId();
-  const fileRef = useRef<HTMLInputElement>(null);
+  const [files, setFiles] = useState<UploadFile[]>([]);
   const [kind, setKind] = useState(kinds?.[0]?.value ?? "");
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
@@ -29,7 +31,7 @@ export function FileUploadForm({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const file = fileRef.current?.files?.[0];
+    const file = files[0]?.originFileObj;
     if (!file) return fail("กรุณาเลือกไฟล์");
     if (file.size > MAX_UPLOAD_BYTES) return fail(`ไฟล์มีขนาดเกิน ${LIMIT_MB} MB`);
 
@@ -52,7 +54,7 @@ export function FileUploadForm({
         return fail(payload?.error?.message ?? "อัปโหลดไม่สำเร็จ");
       }
 
-      if (fileRef.current) fileRef.current.value = "";
+      setFiles([]);
       setFeedback({ type: "success", message: "อัปโหลดไฟล์เรียบร้อยแล้ว" });
       router.refresh();
     } catch {
@@ -70,33 +72,28 @@ export function FileUploadForm({
           <label htmlFor={`${id}-kind`} className={styles.label}>
             ประเภท
           </label>
-          <select
-            id={`${id}-kind`}
-            className={styles.control}
-            value={kind}
-            onChange={(event) => setKind(event.target.value)}
-          >
-            {kinds.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <SelectControl id={`${id}-kind`} value={kind} onChange={setKind} options={kinds} />
         </div>
       ) : null}
       <div className={styles.field}>
         <label htmlFor={`${id}-file`} className={styles.label}>
           ไฟล์
         </label>
-        <input
+        {/* The file is only picked here; submitting the form sends it. */}
+        <Upload.Dragger
           id={`${id}-file`}
-          ref={fileRef}
-          type="file"
           accept={ALLOWED_EXTENSIONS.map((extension) => `.${extension}`).join(",")}
-        />
-        <span className={styles.hint}>
-          ไม่เกิน {LIMIT_MB} MB · {ALLOWED_EXTENSIONS.join(", ")}
-        </span>
+          beforeUpload={() => false}
+          maxCount={1}
+          fileList={files}
+          onChange={({ fileList }) => setFiles(fileList)}
+        >
+          <InboxOutlined aria-hidden className={styles.dropIcon} />
+          <div>ลากไฟล์มาวาง หรือกดเพื่อเลือก</div>
+          <div className={styles.hint}>
+            ไม่เกิน {LIMIT_MB} MB · {ALLOWED_EXTENSIONS.join(", ")}
+          </div>
+        </Upload.Dragger>
       </div>
       <div>
         <Button htmlType="submit" disabled={pending} aria-busy={pending}>

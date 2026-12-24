@@ -1,11 +1,11 @@
 import { TASK_PRIORITY_LABELS } from "@/modules/work-management/labels";
+import { toOptions, type Option } from "@/components/common/field-utils";
 import {
   CheckField,
+  CheckGroup,
   SelectField,
   TextAreaField,
   TextField,
-  toOptions,
-  type Option,
 } from "@/components/common/fields";
 import styles from "@/components/common/records.module.css";
 
@@ -145,8 +145,7 @@ export function AssigneeFields({
         options={people}
         defaultValue={primaryId}
       />
-      <fieldset className={styles.fieldset}>
-        <legend className={styles.label}>ผู้รับผิดชอบร่วม</legend>
+      <CheckGroup label="ผู้รับผิดชอบร่วม">
         {people.length === 0 ? (
           <span className={styles.hint}>ไม่มีบุคลากรในขอบเขตการมอบหมายของคุณ</span>
         ) : (
@@ -162,7 +161,7 @@ export function AssigneeFields({
             ))}
           </div>
         )}
-      </fieldset>
+      </CheckGroup>
     </>
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button, Col, Descriptions, Row, Space } from "antd";
+import { Col, Descriptions, Row, Space } from "antd";
 import { Text } from "@/components/common/antd";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { StatusTag } from "@/components/common/StatusTag";
@@ -43,9 +43,7 @@ export default async function DashboardPage() {
         description="ภาพรวมสถานะระบบและข้อมูลพื้นฐานของศูนย์คอมพิวเตอร์"
         extra={
           hasPermission(access.permissions, "system.health.read") ? (
-            <Link href="/system/health">
-              <Button>ดูสถานะระบบโดยละเอียด</Button>
-            </Link>
+            <LinkButton href="/system/health">ดูสถานะระบบโดยละเอียด</LinkButton>
           ) : null
         }
       />

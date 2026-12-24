@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button, Descriptions, Tag } from "antd";
+import { Descriptions, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
+import { LinkButton } from "@/components/common/LinkButton";
 import { TextAreaField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
 import { RecordList } from "@/components/common/RecordList";
@@ -51,9 +51,9 @@ export default async function KpiTargetPage({ params }: { params: Promise<{ id: 
         title={target.definitionName}
         description={`${target.definitionCode} · ${target.periodName} · ${target.departmentName ?? ORGANIZATION_WIDE}`}
         extra={
-          <Link href="/kpi/targets">
-            <Button>กลับรายการ</Button>
-          </Link>
+          <LinkButton href="/kpi/targets" back>
+            กลับรายการ
+          </LinkButton>
         }
       />
       <div className={styles.stack}>

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { requirePagePermission } from "@/lib/auth/page-guard";
@@ -23,9 +22,9 @@ export default async function NewUserPage() {
         title="สร้างผู้ใช้"
         description="สร้างบัญชีผู้ใช้ใหม่พร้อมรหัสผ่านชั่วคราวและบทบาทเริ่มต้น"
         extra={
-          <Link href="/system/users">
-            <Button>กลับรายการผู้ใช้</Button>
-          </Link>
+          <LinkButton href="/system/users" back>
+            กลับรายการผู้ใช้
+          </LinkButton>
         }
       />
       <SectionCard>
