@@ -2,9 +2,9 @@
 
 อัปเดตล่าสุด: 2026-11-30 (Asia/Bangkok) · เวอร์ชัน 0.8.0
 
-## ระหว่างทำ: ปรับหน้าจอด้วย Ant Design
+## ปรับหน้าจอด้วย Ant Design
 
-อยู่บน branch `feat/antd-redesign` ยังไม่ push และยังไม่ merge เข้า `main`
+รวมเข้า `main` ด้วย pull request จาก branch `feat/antd-redesign`
 รายละเอียดใน [ADR-0012](docs/architecture/adr/0012-antd-redesign.md) และ `CHANGELOG.md`
 กติกาใน service, Zod schema, สิทธิ์ และฐานข้อมูลไม่เปลี่ยน
 
@@ -33,7 +33,7 @@
 | Phase 9 — Production Deployment | ⏸ ยังไม่เริ่ม |
 
 งานของ Phase 7 และ 8 อยู่ใน commit เดียวกัน `a0bda2e` บน branch
-`feat/phase-7-calendar-kpi-reporting` (ยังไม่ push และยังไม่ merge เข้า `main`)
+`feat/phase-7-calendar-kpi-reporting` (รวมอยู่ใน `main` แล้ว)
 
 ⚠️ **ก่อนใช้ฐาน development:** `sru_ccms_dev` ยังไม่ได้ apply migration ของ Phase 7–8
 (4 รายการ ตรวจด้วย `pnpm db:status`) ต้องรัน `pnpm db:deploy` แล้ว `pnpm db:seed`
@@ -273,7 +273,6 @@ Route Handler ทุกตัว, E2E (anonymous, สิทธิ์ต่ำ, h
 ## งานที่เหลือ
 
 - ตรวจรับ Phase 8 และยืนยันนโยบายข้อ 1–8
-- push และ merge เข้า `main` เมื่อได้รับคำสั่ง
 - apply migration และ seed บนฐาน development
 - Phase 9 (Production Deployment) — **ยังไม่เริ่ม**: Coolify, worker service, S3, SMTP จริง,
   backup/restore, monitoring, rollback
