@@ -1,4 +1,4 @@
-/** Headline numbers of a page, side by side in one card. */
+/** Headline numbers, side by side. */
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Card, Statistic } from "antd";
@@ -13,32 +13,40 @@ export interface Stat {
   alert?: boolean;
 }
 
+/** The numbers alone, for use inside a card. */
+export function StatGrid({ items, children }: { items: Stat[]; children?: ReactNode }) {
+  return (
+    <div className={styles.stats}>
+      {items.map(({ title, value, href, alert }) => {
+        const statistic = (
+          <Statistic
+            title={title}
+            value={value ?? "—"}
+            styles={{ content: alert && value ? { color: "var(--app-danger)" } : {} }}
+          />
+        );
+
+        return href ? (
+          <Link key={title} href={href} className={styles.link}>
+            {statistic}
+          </Link>
+        ) : (
+          <div key={title}>{statistic}</div>
+        );
+      })}
+      {children}
+    </div>
+  );
+}
+
+/** The headline numbers of a page, in a card of their own. */
 export function StatBar({ items, children }: { items: Stat[]; children?: ReactNode }) {
   if (items.length === 0) return null;
 
   return (
-    <div className={styles.bar}>
+    <div className={styles.bar} data-stat-bar="">
       <Card size="small">
-        <div className={styles.stats}>
-          {items.map(({ title, value, href, alert }) => {
-            const statistic = (
-              <Statistic
-                title={title}
-                value={value ?? "—"}
-                styles={{ content: alert && value ? { color: "var(--app-danger)" } : {} }}
-              />
-            );
-
-            return href ? (
-              <Link key={title} href={href} className={styles.link}>
-                {statistic}
-              </Link>
-            ) : (
-              <div key={title}>{statistic}</div>
-            );
-          })}
-          {children}
-        </div>
+        <StatGrid items={items}>{children}</StatGrid>
       </Card>
     </div>
   );

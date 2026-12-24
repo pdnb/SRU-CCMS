@@ -1,24 +1,6 @@
-/** Stat tiles and share bars of the executive dashboard. No chart library. */
-import { Card, Col, Progress, Row, Statistic } from "antd";
+import { Progress } from "antd";
+import { EmptyState } from "@/components/common/EmptyState";
 import styles from "@/components/common/records.module.css";
-
-export function Figures({
-  items,
-}: {
-  items: Array<{ title: string; value: string | number | null }>;
-}) {
-  return (
-    <Row gutter={[12, 12]}>
-      {items.map((item) => (
-        <Col key={item.title} xs={12} md={8} xl={Math.max(4, Math.floor(24 / items.length))}>
-          <Card size="small">
-            <Statistic title={item.title} value={item.value === null ? "—" : String(item.value)} />
-          </Card>
-        </Col>
-      ))}
-    </Row>
-  );
-}
 
 /** How a total splits; the counts are always written next to the bars. */
 export function Shares({
@@ -29,7 +11,7 @@ export function Shares({
   items: Array<{ label: string; count: number }>;
 }) {
   const shown = items.filter((item) => item.count > 0);
-  if (shown.length === 0) return <span className={styles.meta}>ไม่มีข้อมูล</span>;
+  if (shown.length === 0) return <EmptyState />;
 
   return (
     <ul className={styles.items}>

@@ -1,4 +1,4 @@
-import { Col, Row, Statistic } from "antd";
+import { StatGrid } from "@/components/common/StatBar";
 import { LinkButton } from "@/components/common/LinkButton";
 import { SectionCard } from "@/components/common/SectionCard";
 import { can } from "@/modules/work-management/access";
@@ -13,7 +13,7 @@ export async function WorkSummaryCard({ userId }: { userId: string }) {
   const data = await getTaskDashboard(context);
   const figures = [
     { title: "งานของฉันที่ยังไม่เสร็จ", value: data.myOpenCount },
-    { title: "เกินกำหนด", value: data.overdueCount },
+    { title: "เกินกำหนด", value: data.overdueCount, alert: true },
     { title: "รอฉันตรวจ", value: data.reviewQueue.length },
   ];
 
@@ -26,13 +26,7 @@ export async function WorkSummaryCard({ userId }: { userId: string }) {
         </LinkButton>
       }
     >
-      <Row gutter={[12, 12]}>
-        {figures.map((figure) => (
-          <Col key={figure.title} xs={24} sm={8}>
-            <Statistic title={figure.title} value={figure.value} />
-          </Col>
-        ))}
-      </Row>
+      <StatGrid items={figures} />
     </SectionCard>
   );
 }

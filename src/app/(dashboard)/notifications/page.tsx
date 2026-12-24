@@ -1,5 +1,8 @@
+import { NotificationFilter } from "@/modules/notification/components/NotificationFilter";
+import { LinkButton } from "@/components/common/LinkButton";
+import { EmptyState } from "@/components/common/EmptyState";
+import { Button, Tag } from "antd";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PaginationLinks } from "@/components/common/Pagination";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -41,45 +44,36 @@ export default async function NotificationsPage({
       <PageHeader
         title="การแจ้งเตือน"
         description={`ยังไม่อ่าน ${unread} รายการ`}
-        extra={<Link href="/notifications/settings">ตั้งค่าการรับอีเมล</Link>}
+        extra={<LinkButton href="/notifications/settings">ตั้งค่าการรับอีเมล</LinkButton>}
       />
       <SectionCard>
         <div className={styles.toolbar}>
-          <nav aria-label="ตัวกรองการแจ้งเตือน" className={styles.filters}>
-            <Link href="/notifications" aria-current={unreadOnly ? undefined : "page"}>
-              ทั้งหมด
-            </Link>
-            <Link href="/notifications?view=unread" aria-current={unreadOnly ? "page" : undefined}>
-              ยังไม่อ่าน
-            </Link>
-          </nav>
+          <NotificationFilter unreadOnly={unreadOnly} />
           {unread > 0 ? (
             <form action={markAllReadAction}>
-              <button type="submit" className={styles.secondary}>
-                ทำเครื่องหมายว่าอ่านแล้วทั้งหมด
-              </button>
+              <Button htmlType="submit">ทำเครื่องหมายว่าอ่านแล้วทั้งหมด</Button>
             </form>
           ) : null}
         </div>
 
         {rows.length === 0 ? (
-          <p className={styles.empty}>{unreadOnly ? "ไม่มีการแจ้งเตือนที่ยังไม่อ่าน" : "ยังไม่มีการแจ้งเตือน"}</p>
+          <EmptyState description={unreadOnly ? "ไม่มีการแจ้งเตือนที่ยังไม่อ่าน" : "ยังไม่มีการแจ้งเตือน"} />
         ) : (
           <ul className={styles.list}>
             {rows.map((row) => (
               <li key={row.id} className={row.readAt ? styles.item : styles.unread}>
                 <form action={openNotificationAction}>
                   <input type="hidden" name="notificationId" value={row.id} />
-                  <button type="submit" className={styles.open}>
+                  <Button htmlType="submit" type="text" block className={styles.open}>
                     <span className={styles.title}>
-                      {row.readAt ? null : <span className={styles.badge}>ใหม่</span>}
+                      {row.readAt ? null : <Tag color="blue">ใหม่</Tag>}
                       {row.title}
                     </span>
                     <span>{row.body}</span>
                     <span className={styles.meta}>
                       {CATEGORY_LABELS[row.category]} · {formatThaiDateTime(row.createdAt)}
                     </span>
-                  </button>
+                  </Button>
                 </form>
               </li>
             ))}

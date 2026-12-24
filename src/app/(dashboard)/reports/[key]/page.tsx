@@ -1,9 +1,9 @@
+import { StatBar } from "@/components/common/StatBar";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { Alert, Card, Col, Descriptions, Row, Statistic } from "antd";
+import { Alert, Descriptions } from "antd";
 import { DataTable } from "@/components/common/DataTable";
 import { FilterBar, FilterSelect } from "@/components/common/ListFilterForm";
-import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PaginationLinks } from "@/components/common/Pagination";
 import styles from "@/components/common/records.module.css";
@@ -96,7 +96,7 @@ export default async function ReportPage({
       <PageHeader
         title={REPORTS[key].title}
         description={REPORTS[key].description}
-        extra={<LinkButton href="/reports">รายงานทั้งหมด</LinkButton>}
+        back={{ href: "/reports", label: "รายงานทั้งหมด" }}
       />
       <div className={styles.stack}>
         <SectionCard>
@@ -186,15 +186,9 @@ export default async function ReportPage({
                 <span className={styles.hint}>ไฟล์ที่ดาวน์โหลดมีทุกแถวตามตัวกรองและลำดับข้างต้น</span>
               )}
             </SectionCard>
-            <Row gutter={[12, 12]}>
-              {table.summary.map((entry) => (
-                <Col key={entry.label} xs={12} md={8} xl={4}>
-                  <Card size="small">
-                    <Statistic title={entry.label} value={entry.value} />
-                  </Card>
-                </Col>
-              ))}
-            </Row>
+            <StatBar
+              items={table.summary.map((entry) => ({ title: entry.label, value: entry.value }))}
+            />
             <SectionCard title={`ข้อมูล (${table.rows.length} แถว)`}>
               <DataTable
                 minWidth={Math.max(720, table.columns.length * 130)}

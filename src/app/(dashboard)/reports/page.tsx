@@ -1,5 +1,5 @@
+import { LinkButton } from "@/components/common/LinkButton";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Alert, Col, Row } from "antd";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -33,9 +33,12 @@ export default async function ReportCataloguePage() {
             <Col key={key} xs={24} md={12} xl={8}>
               <SectionCard title={REPORTS[key].title}>
                 <p>{REPORTS[key].description}</p>
-                <Link href={key === "executive" ? "/reports/executive" : `/reports/${key}`}>
+                <LinkButton
+                  href={key === "executive" ? "/reports/executive" : `/reports/${key}`}
+                  aria-label={`เปิดรายงาน: ${REPORTS[key].title}`}
+                >
                   เปิดรายงาน
-                </Link>
+                </LinkButton>
               </SectionCard>
             </Col>
           ))}

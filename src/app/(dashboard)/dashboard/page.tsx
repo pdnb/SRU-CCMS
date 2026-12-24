@@ -1,5 +1,6 @@
+import styles from "@/components/common/records.module.css";
 import type { Metadata } from "next";
-import { Col, Descriptions, Row, Space } from "antd";
+import { Descriptions, Space } from "antd";
 import { Text } from "@/components/common/antd";
 import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -40,7 +41,7 @@ export default async function DashboardPage() {
     <>
       <PageHeader
         title="แดชบอร์ด"
-        description="ภาพรวมสถานะระบบและข้อมูลพื้นฐานของศูนย์คอมพิวเตอร์"
+        description="งานของคุณและสถานะระบบของศูนย์คอมพิวเตอร์"
         extra={
           hasPermission(access.permissions, "system.health.read") ? (
             <LinkButton href="/system/health">ดูสถานะระบบโดยละเอียด</LinkButton>
@@ -48,74 +49,58 @@ export default async function DashboardPage() {
         }
       />
 
-      <Row gutter={[16, 16]}>
-        <Col xs={24} sm={12} xl={6}>
-          <SectionCard title="ฐานข้อมูล PostgreSQL">
-            <Space orientation="vertical" size={2}>
-              <StatusTag status={health.checks.database.status} />
-              <Text type="secondary">ตรวจสอบเมื่อ {health.checks.database.latencyMs} ms</Text>
-            </Space>
-          </SectionCard>
-        </Col>
-        <Col xs={24} sm={12} xl={6}>
-          <SectionCard title="Redis">
-            <Space orientation="vertical" size={2}>
-              <StatusTag status={health.checks.redis.status} />
-              <Text type="secondary">ตรวจสอบเมื่อ {health.checks.redis.latencyMs} ms</Text>
-            </Space>
-          </SectionCard>
-        </Col>
-        <Col xs={24} sm={12} xl={6}>
-          <SectionCard title={fiscalYear.label}>
-            <Text type="secondary">
-              {formatThaiDate(fiscalYear.start)} – {formatThaiDate(fiscalYear.end)}
-            </Text>
-          </SectionCard>
-        </Col>
-        <Col xs={24} sm={12} xl={6}>
-          <SectionCard title="เวอร์ชันระบบ">
-            <Space orientation="vertical" size={2}>
-              <Text strong>v{appConfig.version}</Text>
-              <Text type="secondary">{appConfig.name}</Text>
-            </Space>
-          </SectionCard>
-        </Col>
-      </Row>
-
-      <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-        <Col xs={24} xl={14}>
-          <SectionCard title="ข้อมูลระบบ">
-            <Descriptions
-              column={{ xs: 1, md: 2 }}
-              items={[
-                {
-                  key: "status",
-                  label: "สถานะโดยรวม",
-                  children: <StatusTag status={health.status} />,
-                },
-                {
-                  key: "checkedAt",
-                  label: "เวลาตรวจสอบ",
-                  children: formatThaiDateTime(health.meta.timestamp),
-                },
-                {
-                  key: "timezone",
-                  label: "โซนเวลา",
-                  children: health.meta.timezone,
-                },
-                {
-                  key: "organization",
-                  label: "หน่วยงาน",
-                  children: appConfig.organizationTh,
-                },
-              ]}
-            />
-          </SectionCard>
-        </Col>
-        <Col xs={24} xl={10}>
-          <WorkSummaryCard userId={access.id} />
-        </Col>
-      </Row>
+      <div className={styles.stack}>
+        <WorkSummaryCard userId={access.id} />
+        <SectionCard title="สถานะระบบ">
+          <Descriptions
+            column={{ xs: 1, md: 2 }}
+            items={[
+              {
+                key: "status",
+                label: "สถานะโดยรวม",
+                children: <StatusTag status={health.status} />,
+              },
+              {
+                key: "checkedAt",
+                label: "เวลาตรวจสอบ",
+                children: formatThaiDateTime(health.meta.timestamp),
+              },
+              {
+                key: "database",
+                label: "ฐานข้อมูล PostgreSQL",
+                children: (
+                  <Space>
+                    <StatusTag status={health.checks.database.status} />
+                    <Text type="secondary">{health.checks.database.latencyMs} ms</Text>
+                  </Space>
+                ),
+              },
+              {
+                key: "redis",
+                label: "Redis",
+                children: (
+                  <Space>
+                    <StatusTag status={health.checks.redis.status} />
+                    <Text type="secondary">{health.checks.redis.latencyMs} ms</Text>
+                  </Space>
+                ),
+              },
+              {
+                key: "fiscalYear",
+                label: fiscalYear.label,
+                children: `${formatThaiDate(fiscalYear.start)} – ${formatThaiDate(fiscalYear.end)}`,
+              },
+              { key: "timezone", label: "โซนเวลา", children: health.meta.timezone },
+              { key: "organization", label: "หน่วยงาน", children: appConfig.organizationTh },
+              {
+                key: "version",
+                label: "เวอร์ชันระบบ",
+                children: `${appConfig.name} v${appConfig.version}`,
+              },
+            ]}
+          />
+        </SectionCard>
+      </div>
     </>
   );
 }
