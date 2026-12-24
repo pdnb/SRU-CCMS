@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { startTransition, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -18,6 +18,7 @@ import {
   type MenuProps,
 } from "antd";
 import { BellOutlined, LogoutOutlined, MenuOutlined, UserOutlined } from "@ant-design/icons";
+import { LinkButton } from "@/components/common/LinkButton";
 import { AppBreadcrumb } from "@/components/layout/AppBreadcrumb";
 import { AppLogo } from "@/components/layout/AppLogo";
 import { RibbonBar } from "@/components/layout/RibbonBar";
@@ -87,7 +88,7 @@ export function AppShell({
   const userMenu: MenuProps["items"] = [
     {
       key: "identity",
-      disabled: true,
+      type: "group",
       label: (
         <div className={styles.identity}>
           <Typography.Text strong>{user.displayName}</Typography.Text>
@@ -106,19 +107,14 @@ export function AppShell({
     {
       key: "logout",
       icon: <LogoutOutlined />,
-      label: (
-        <form action={logoutAction}>
-          <button type="submit" className={styles.logoutButton}>
-            ออกจากระบบ
-          </button>
-        </form>
-      ),
+      label: "ออกจากระบบ",
+      onClick: () => startTransition(() => logoutAction()),
     },
   ];
 
   return (
     <Layout className={styles.root}>
-      <div className={styles.top}>
+      <div className={styles.top} data-app-top>
         <Header className={styles.header}>
           <div className={styles.headerLeft}>
             <Button
@@ -140,17 +136,18 @@ export function AppShell({
           </div>
           <div className={styles.headerRight}>
             <Tag className={styles.fiscalYear}>{fiscalYearLabel}</Tag>
-            <Link
-              href="/notifications"
-              className={styles.bell}
-              aria-label={
-                unreadCount > 0 ? `การแจ้งเตือน ยังไม่อ่าน ${unreadCount} รายการ` : "การแจ้งเตือน"
-              }
-            >
-              <Badge count={unreadCount} overflowCount={99} size="small">
-                <BellOutlined className={styles.bellIcon} />
-              </Badge>
-            </Link>
+            <Badge count={unreadCount} overflowCount={99} size="small" offset={[-6, 6]}>
+              <LinkButton
+                type="text"
+                shape="circle"
+                href="/notifications"
+                className={styles.bell}
+                icon={<BellOutlined />}
+                aria-label={
+                  unreadCount > 0 ? `การแจ้งเตือน ยังไม่อ่าน ${unreadCount} รายการ` : "การแจ้งเตือน"
+                }
+              />
+            </Badge>
             <Dropdown menu={{ items: userMenu }} trigger={["click"]} placement="bottomRight">
               <Button type="text" className={styles.userButton}>
                 <Space size={8}>
