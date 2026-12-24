@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { renderApp } from "../helpers/render";
 import { AttachmentUploadForm } from "@/modules/work-management/components/AttachmentUploadForm";
 
 const refresh = vi.fn();
@@ -11,9 +12,9 @@ const respond = (status: number, body: unknown) =>
   vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify(body), { status }));
 
 const choose = async (file: File) => {
-  render(<AttachmentUploadForm taskId="task-1" kinds={["EVIDENCE", "GENERAL"]} />);
+  renderApp(<AttachmentUploadForm taskId="task-1" kinds={["EVIDENCE", "GENERAL"]} />);
   await userEvent.upload(screen.getByLabelText("ไฟล์"), file);
-  await userEvent.click(screen.getByRole("button", { name: /อัปโหลด/ }));
+  await userEvent.click(screen.getByRole("button", { name: "อัปโหลด" }));
 };
 
 describe("AttachmentUploadForm", () => {
@@ -41,8 +42,8 @@ describe("AttachmentUploadForm", () => {
     await choose(new File(["x"], "a.pdf"));
 
     expect(await screen.findByText("ไม่รองรับไฟล์ประเภทนี้")).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByRole("button")).toBeEnabled());
-    expect(screen.getByRole("button")).toHaveAccessibleName("อัปโหลด");
+    // Back to its own label, not "loading" or "uploading".
+    await waitFor(() => expect(screen.getByRole("button", { name: "อัปโหลด" })).toBeEnabled());
     expect(refresh).not.toHaveBeenCalled();
   });
 

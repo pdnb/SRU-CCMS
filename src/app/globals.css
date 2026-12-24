@@ -4,6 +4,7 @@
   --app-text: rgba(0, 0, 0, 0.88);
   --app-muted: rgba(0, 0, 0, 0.65);
   --app-primary: #0958d9;
+  --app-danger: #cf1322;
   --app-ribbon-bg: #f8fafc;
 }
 
@@ -86,4 +87,15 @@ p {
 :focus-visible {
   outline: 2px solid #0958d9;
   outline-offset: 2px;
+}
+
+/* iOS zooms the page when a focused control has text below 16px. */
+@media (max-width: 767px) {
+  body .ant-input,
+  body .ant-input-number-input,
+  body .ant-select,
+  body .ant-select input,
+  body .ant-picker input {
+    font-size: 16px;
+  }
 }

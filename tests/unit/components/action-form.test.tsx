@@ -1,13 +1,16 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Input } from "antd";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ActionForm } from "@/components/common/ActionForm";
 import type { ActionState } from "@/modules/identity/action-state";
+import { answer, renderApp } from "../helpers/render";
 
 const setup = (result: ActionState, resetOnSuccess = true) => {
   const action = vi.fn(async (_prev: ActionState, _data: FormData) => result);
-  render(
+  renderApp(
     <ActionForm
       action={action}
       fields={{ taskId: "task-1" }}
@@ -52,7 +55,7 @@ describe("ActionForm", () => {
   it("restores the button's accessible name once the action has finished", async () => {
     let finish: (state: ActionState) => void = () => undefined;
     const action = () => new Promise<ActionState>((resolve) => (finish = resolve));
-    render(<ActionForm action={action} submitLabel="บันทึกผล" />);
+    renderApp(<ActionForm action={action} submitLabel="บันทึกผล" />);
     const button = screen.getByRole("button");
 
     await userEvent.click(button);
@@ -76,14 +79,48 @@ describe("ActionForm", () => {
     await waitFor(() => expect(note().value).toBe(""));
   });
 
+  // `form.reset()` does not clear this one, so a password stayed on screen.
+  it("clears an Ant Design password input after success", async () => {
+    const action = async (): Promise<ActionState> => ({ status: "success", message: "สำเร็จ" });
+    renderApp(
+      <ActionForm action={action} submitLabel="ตั้งรหัสผ่าน" resetOnSuccess>
+        <Input.Password aria-label="รหัสผ่าน" name="password" />
+      </ActionForm>,
+    );
+
+    await userEvent.type(screen.getByLabelText("รหัสผ่าน"), "temporary");
+    await userEvent.click(screen.getByRole("button", { name: "ตั้งรหัสผ่าน" }));
+
+    await screen.findByText("สำเร็จ");
+    await waitFor(() => expect(screen.getByLabelText("รหัสผ่าน")).toHaveValue(""));
+  });
+
   it("asks for confirmation and does nothing when declined", async () => {
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     const action = vi.fn(async (): Promise<ActionState> => ({ status: "success" }));
-    render(<ActionForm action={action} submitLabel="ส่งงาน" confirmText="ยืนยันส่งงาน?" />);
+    renderApp(<ActionForm action={action} submitLabel="ส่งงาน" confirmText="ยืนยันส่งงาน?" />);
 
     await userEvent.click(screen.getByRole("button", { name: /ส่งงาน/ }));
 
-    expect(confirm).toHaveBeenCalledWith("ยืนยันส่งงาน?");
+    expect(await answer("ยกเลิก")).toHaveTextContent("ยืนยันส่งงาน?");
     expect(action).not.toHaveBeenCalled();
+  });
+
+  // A finished action often removes its own form, which used to take the
+  // confirmation with it.
+  it("announces success even when the form is gone", async () => {
+    function Page() {
+      const [open, setOpen] = useState(true);
+      const action = async (): Promise<ActionState> => {
+        setOpen(false);
+        return { status: "success", message: "ปิดเรื่องแล้ว" };
+      };
+      return open ? <ActionForm action={action} submitLabel="ปิดเรื่อง" /> : null;
+    }
+    renderApp(<Page />);
+
+    await userEvent.click(screen.getByRole("button", { name: "ปิดเรื่อง" }));
+
+    expect(await screen.findByText("ปิดเรื่องแล้ว")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "ปิดเรื่อง" })).toBeNull();
   });
 });

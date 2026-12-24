@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Alert, Button, Col, Descriptions, Row, Space, Tag } from "antd";
+import { Alert, Col, Descriptions, Rate, Row, Space, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
+import { EmptyState } from "@/components/common/EmptyState";
 import { CheckField, TextAreaField } from "@/components/common/fields";
 import { FileUploadForm } from "@/components/common/FileUploadForm";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -14,10 +15,15 @@ import {
   addTicketCommentAction,
   deleteTicketAttachmentAction,
 } from "@/modules/helpdesk/actions/ticket-actions";
-import { TicketActionsPanel } from "@/modules/helpdesk/components/TicketActionsPanel";
-import { SlaTag, TicketPriorityTag, TicketStatusTag } from "@/modules/helpdesk/components/sla-tags";
+import { TicketActions } from "@/modules/helpdesk/components/TicketActions";
+import {
+  SlaMilestone,
+  TicketPriorityTag,
+  TicketStatusTag,
+} from "@/modules/helpdesk/components/sla-tags";
 import { listTicketCategories } from "@/modules/helpdesk/config-service";
 import { HISTORY_ACTION_LABELS, TICKET_STATUS_LABELS } from "@/modules/helpdesk/labels";
+import { slaElapsedPercent } from "@/modules/helpdesk/sla";
 import { requireTicketPage } from "@/modules/helpdesk/page-access";
 import { getTicketDetail, listAssignableStaff } from "@/modules/helpdesk/ticket-query-service";
 
@@ -76,48 +82,32 @@ export default async function TicketDetailPage({
     { key: "created", label: "แจ้งเมื่อ", children: formatThaiDateTime(ticket.createdAt) },
   ];
 
-  const sla = [
-    { key: "policy", label: "นโยบาย", children: ticket.slaPolicy?.name ?? "ไม่มีนโยบาย" },
-    {
-      key: "response",
-      label: "ตอบสนองภายใน",
-      children: (
-        <Space wrap size={4}>
-          {when(ticket.responseDueAt)}
-          <SlaTag state={detail.sla.response} />
-        </Space>
-      ),
-    },
-    { key: "responded", label: "ตอบสนองเมื่อ", children: when(ticket.firstRespondedAt) },
-    {
-      key: "resolution",
-      label: "แก้ไขภายใน",
-      children: (
-        <Space wrap size={4}>
-          {when(ticket.resolutionDueAt)}
-          <SlaTag state={detail.sla.resolution} />
-        </Space>
-      ),
-    },
-    { key: "resolved", label: "แก้ไขเมื่อ", children: when(ticket.resolvedAt) },
-  ];
+  const elapsed = (due: Date | null, doneAt: Date | null, pausedAt: Date | null) =>
+    slaElapsedPercent({ start: ticket.createdAt, due, doneAt, pausedAt, now: detail.asOf });
 
   return (
     <>
       <PageHeader
         title={ticket.title}
         description={ticket.ticketNo}
-        extra={
-          <Space wrap>
+        status={
+          <Space wrap size={4}>
             <TicketStatusTag status={ticket.status} />
             <TicketPriorityTag priority={ticket.priority} />
             {ticket.escalationLevel ? (
               <Tag color="volcano">ยกระดับ {ticket.escalationLevel}</Tag>
             ) : null}
-            <Link href="/helpdesk/tickets">
-              <Button>กลับรายการ</Button>
-            </Link>
           </Space>
+        }
+        back={{ href: "/helpdesk/tickets", label: "กลับรายการ" }}
+        extra={
+          <TicketActions
+            detail={detail}
+            assignees={assignees.map((row) => ({ value: row.id, label: row.displayName }))}
+            categories={categories
+              .filter((row) => row.isActive || row.id === ticket.categoryId)
+              .map((row) => ({ value: row.id, label: row.name }))}
+          />
         }
       />
 
@@ -150,7 +140,10 @@ export default async function TicketDetailPage({
                   <div style={{ marginTop: 8 }}>
                     {ticket.closedWithoutConfirmation
                       ? `ปิดโดยเจ้าหน้าที่ (ไม่มีการยืนยันจากผู้แจ้ง): ${detail.closedByName}`
-                      : `ผู้แจ้งยืนยันแล้ว · ความพึงพอใจ ${ticket.satisfactionRating}/5`}
+                      : `ผู้แจ้งยืนยันแล้ว · ความพึงพอใจ ${ticket.satisfactionRating}/5 `}
+                    {ticket.satisfactionRating ? (
+                      <Rate disabled value={ticket.satisfactionRating} aria-hidden />
+                    ) : null}
                     {ticket.satisfactionComment ? (
                       <div className={styles.preWrap}>{ticket.satisfactionComment}</div>
                     ) : null}
@@ -158,16 +151,6 @@ export default async function TicketDetailPage({
                 ) : null}
               </SectionCard>
             ) : null}
-
-            <SectionCard title="การดำเนินการ">
-              <TicketActionsPanel
-                detail={detail}
-                assignees={assignees.map((row) => ({ value: row.id, label: row.displayName }))}
-                categories={categories
-                  .filter((row) => row.isActive || row.id === ticket.categoryId)
-                  .map((row) => ({ value: row.id, label: row.name }))}
-              />
-            </SectionCard>
 
             <SectionCard title={`ไฟล์แนบ (${detail.attachments.length})`}>
               <div className={styles.stack}>
@@ -206,6 +189,7 @@ export default async function TicketDetailPage({
             <SectionCard title={`การติดต่อและความคิดเห็น (${detail.comments.length})`}>
               <div className={styles.stack}>
                 <RecordList
+                  variant="comments"
                   emptyText="ยังไม่มีข้อความ"
                   entries={detail.comments.map((comment) => ({
                     id: comment.id,
@@ -237,10 +221,37 @@ export default async function TicketDetailPage({
         <Col xs={24} xl={9}>
           <div className={styles.stack}>
             <SectionCard title="ระดับการให้บริการ (SLA)">
-              <Descriptions column={1} size="small" items={sla} />
+              {ticket.slaPolicy ? (
+                <div className={styles.stack}>
+                  <SlaMilestone
+                    label="การตอบสนอง"
+                    state={detail.sla.response}
+                    percent={elapsed(ticket.responseDueAt, ticket.firstRespondedAt, null)}
+                    due={ticket.responseDueAt}
+                    doneLabel="ตอบสนองเมื่อ"
+                    doneAt={ticket.firstRespondedAt}
+                  />
+                  <SlaMilestone
+                    label="การแก้ไข"
+                    state={detail.sla.resolution}
+                    percent={elapsed(
+                      ticket.resolutionDueAt,
+                      ticket.resolvedAt,
+                      ticket.waitingSince,
+                    )}
+                    due={ticket.resolutionDueAt}
+                    doneLabel="แก้ไขเมื่อ"
+                    doneAt={ticket.resolvedAt}
+                  />
+                  <span className={styles.meta}>นโยบาย: {ticket.slaPolicy.name}</span>
+                </div>
+              ) : (
+                <EmptyState description="เรื่องนี้ไม่มีนโยบาย SLA" />
+              )}
             </SectionCard>
             <SectionCard title="ประวัติการให้บริการ">
               <RecordList
+                variant="timeline"
                 entries={detail.timeline.map((entry) => ({
                   id: entry.id,
                   title:

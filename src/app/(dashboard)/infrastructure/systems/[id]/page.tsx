@@ -1,14 +1,11 @@
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, Col, Descriptions, Row, Space, Tag } from "antd";
+import { Col, Descriptions, Row, Space, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import {
-  SelectField,
-  TextAreaField,
-  TextField,
-  toOptions,
-  withCurrent,
-} from "@/components/common/fields";
+import { LinkButton } from "@/components/common/LinkButton";
+import { toOptions, withCurrent } from "@/components/common/field-utils";
+import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import { MaintenanceClosure } from "@/components/common/MaintenanceClosure";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
@@ -107,38 +104,34 @@ export default async function SystemDetailPage({ params }: { params: Promise<{ i
       <PageHeader
         title={system.name}
         description={system.code}
-        extra={
-          <Space wrap>
+        status={
+          <Space wrap size={4}>
             <Tag color={SYSTEM_STATUS_COLORS[system.status]}>
               {SYSTEM_STATUS_LABELS[system.status]}
             </Tag>
             <Tag color={SEVERITY_COLORS[system.criticality]}>
               ความสำคัญ{SEVERITY_LABELS[system.criticality]}
             </Tag>
-            {can.report ? (
-              <Link href={`/infrastructure/incidents/new?systemId=${system.id}`}>
-                <Button type="primary">บันทึกเหตุขัดข้อง</Button>
-              </Link>
-            ) : null}
-            <Link href="/infrastructure/systems">
-              <Button>กลับทะเบียน</Button>
-            </Link>
           </Space>
+        }
+        back={{ href: "/infrastructure/systems", label: "กลับทะเบียน" }}
+        extra={
+          can.report ? (
+            <LinkButton href={`/infrastructure/incidents/new?systemId=${system.id}`} type="primary">
+              บันทึกเหตุขัดข้อง
+            </LinkButton>
+          ) : null
         }
       />
 
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={14}>
           <div className={styles.stack}>
-            <SectionCard title="ข้อมูลระบบ">
-              <div className={styles.stack}>
-                <Descriptions column={{ xs: 1, md: 2 }} size="small" items={info} />
-                {system.description ? (
-                  <div className={styles.preWrap}>{system.description}</div>
-                ) : null}
-                {options ? (
-                  <details className={styles.disclosure}>
-                    <summary>แก้ไขข้อมูลและสถานะ</summary>
+            <SectionCard
+              title="ข้อมูลระบบ"
+              extra={
+                options ? (
+                  <ActionPanel label="แก้ไขข้อมูลและสถานะ" size="small">
                     <SystemForm
                       system={system}
                       options={{
@@ -171,16 +164,23 @@ export default async function SystemDetailPage({ params }: { params: Promise<{ i
                         ),
                       }}
                     />
-                  </details>
+                  </ActionPanel>
+                ) : null
+              }
+            >
+              <div className={styles.stack}>
+                <Descriptions column={{ xs: 1, md: 2 }} size="small" items={info} />
+                {system.description ? (
+                  <div className={styles.preWrap}>{system.description}</div>
                 ) : null}
               </div>
             </SectionCard>
 
-            <SectionCard title={`บันทึกการบำรุงรักษา (${detail.maintenance.length})`}>
-              <div className={styles.stack}>
-                {can.manage && system.status !== "RETIRED" ? (
-                  <details className={styles.disclosure}>
-                    <summary>เปิดรายการบำรุงรักษา</summary>
+            <SectionCard
+              title={`บันทึกการบำรุงรักษา (${detail.maintenance.length})`}
+              extra={
+                can.manage && system.status !== "RETIRED" ? (
+                  <ActionPanel label="เปิดรายการบำรุงรักษา" size="small">
                     <ActionForm
                       action={openSystemMaintenanceAction}
                       fields={{ systemId: system.id }}
@@ -218,8 +218,11 @@ export default async function SystemDetailPage({ params }: { params: Promise<{ i
                       </div>
                       <TextAreaField id="work-description" name="description" label="รายละเอียด" />
                     </ActionForm>
-                  </details>
-                ) : null}
+                  </ActionPanel>
+                ) : null
+              }
+            >
+              <div className={styles.stack}>
                 <RecordList
                   entries={detail.maintenance.map((record) => ({
                     id: record.id,

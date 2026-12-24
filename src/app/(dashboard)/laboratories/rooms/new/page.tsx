@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { LaboratoryForm } from "@/modules/laboratory/components/LaboratoryForm";
@@ -27,11 +25,7 @@ export default async function NewLaboratoryPage() {
     <>
       <PageHeader
         title="เพิ่มห้องปฏิบัติการ"
-        extra={
-          <Link href="/laboratories/rooms">
-            <Button>กลับรายการห้อง</Button>
-          </Link>
-        }
+        back={{ href: "/laboratories/rooms", label: "กลับรายการห้อง" }}
       />
       <SectionCard title="ข้อมูลห้อง">
         <LaboratoryForm departments={departments} locations={locations} personnel={personnel} />

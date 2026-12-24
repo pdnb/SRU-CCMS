@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Space, Table, Tag, Typography } from "antd";
+import { Space, Tag, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
+import { RecordTable } from "@/components/common/RecordTable";
 
 export interface RoleTableRow {
   id: string;
@@ -22,7 +23,7 @@ const columns: ColumnsType<RoleTableRow> = [
     render: (_value, row) => (
       <Space orientation="vertical" size={0}>
         <Link href={`/system/roles/${row.id}`}>
-          <Typography.Text strong>{row.name}</Typography.Text>
+          <strong>{row.name}</strong>
         </Link>
         <Typography.Text type="secondary" style={{ fontSize: 12 }}>
           {row.code}
@@ -59,23 +60,15 @@ const columns: ColumnsType<RoleTableRow> = [
     width: 100,
     align: "right",
   },
-  {
-    title: "",
-    key: "actions",
-    width: 100,
-    render: (_value, row) => <Link href={`/system/roles/${row.id}`}>จัดการ</Link>,
-  },
 ];
 
 export function RoleTable({ rows }: { rows: RoleTableRow[] }) {
   return (
-    <Table<RoleTableRow>
-      rowKey="id"
+    <RecordTable<RoleTableRow>
       columns={columns}
       dataSource={rows}
-      pagination={false}
-      scroll={{ x: 800 }}
-      locale={{ emptyText: "ยังไม่มีบทบาทในระบบ" }}
+      minWidth={800}
+      emptyText="ยังไม่มีบทบาทในระบบ"
     />
   );
 }

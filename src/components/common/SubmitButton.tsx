@@ -18,11 +18,13 @@ export function SubmitButton({
   return (
     <Button
       type="primary"
+      size="large"
       htmlType="submit"
       block={block}
       danger={danger}
-      loading={pending}
+      // Not `loading`; see ActionForm.
       disabled={pending}
+      aria-busy={pending}
     >
       {children}
     </Button>

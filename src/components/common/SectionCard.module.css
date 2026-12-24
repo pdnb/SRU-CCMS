@@ -1,0 +1,28 @@
+/* Record links inside a card must not look like plain text. */
+.card a:not([class]) {
+  color: var(--app-primary);
+}
+
+.card a:not([class]):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* On a phone the actions move below the title instead of hiding it. */
+@media (max-width: 767px) {
+  .card :global(.ant-card-head-wrapper) {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-block: 12px;
+  }
+
+  .card :global(.ant-card-head-wrapper > .ant-card-head-title) {
+    flex: 1 1 auto;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .card :global(.ant-card-head-wrapper > .ant-card-extra) {
+    margin-inline-start: 0;
+  }
+}

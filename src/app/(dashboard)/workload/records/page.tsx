@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
 import { DataTable } from "@/components/common/DataTable";
-import { toOptions } from "@/components/common/fields";
+import { LinkButton } from "@/components/common/LinkButton";
+import { toOptions } from "@/components/common/field-utils";
 import { FilterSelect, ListFilterForm } from "@/components/common/ListFilterForm";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PaginationLinks } from "@/components/common/Pagination";
@@ -49,9 +48,9 @@ export default async function WorkloadRecordsPage({
         description={seesOthers ? "บันทึกภาระงานของคุณและของบุคลากรในขอบเขตข้อมูล" : "บันทึกภาระงานของคุณ"}
         extra={
           can(context, "workload.records.record") && context.personnelId ? (
-            <Link href="/workload/records/new">
-              <Button type="primary">บันทึกภาระงาน</Button>
-            </Link>
+            <LinkButton href="/workload/records/new" type="primary">
+              บันทึกภาระงาน
+            </LinkButton>
           ) : null
         }
       />
@@ -101,6 +100,8 @@ export default async function WorkloadRecordsPage({
         <DataTable
           minWidth={980}
           emptyText="ไม่พบบันทึกภาระงาน"
+          sort={{ by: query.sort, order: query.order }}
+          sortable={{ record: "title", date: "activityDate", score: "totalScore" }}
           columns={RECORD_COLUMNS}
           rows={toRecordRows(result.rows)}
         />

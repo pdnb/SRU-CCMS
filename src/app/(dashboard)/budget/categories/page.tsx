@@ -1,9 +1,10 @@
+import { activeCell } from "@/components/common/field-utils";
+import { DataTable } from "@/components/common/DataTable";
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
-import { Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
 import { CheckField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
-import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
 import { saveBudgetCategoryAction } from "@/modules/project-budget/actions/budget-actions";
@@ -76,32 +77,36 @@ export default async function BudgetCategoriesPage() {
       <PageHeader
         title="หมวดรายจ่าย"
         description="ใช้จัดกลุ่มรายการงบประมาณ หมวดที่ปิดใช้งานยังคงอยู่ในข้อมูลเดิม"
+        extra={
+          <ActionPanel label="เพิ่มหมวดรายจ่าย" type="primary">
+            <CategoryForm />
+          </ActionPanel>
+        }
       />
-      <div className={styles.stack}>
-        <SectionCard title="เพิ่มหมวดรายจ่าย">
-          <CategoryForm />
-        </SectionCard>
-        <SectionCard title={`หมวดรายจ่ายทั้งหมด (${categories.length})`}>
-          <RecordList
-            emptyText="ยังไม่มีหมวดรายจ่าย"
-            entries={categories.map((category) => ({
-              id: category.id,
-              title: (
-                <>
-                  <strong>{category.name}</strong> · {category.code}{" "}
-                  {category.isActive ? null : <Tag>ปิดใช้งาน</Tag>}
-                </>
-              ),
-              extra: (
-                <details className={styles.disclosure}>
-                  <summary>แก้ไข {category.name}</summary>
-                  <CategoryForm values={category} />
-                </details>
-              ),
-            }))}
-          />
-        </SectionCard>
-      </div>
+      <SectionCard title={`หมวดรายจ่ายทั้งหมด (${categories.length})`}>
+        <DataTable
+          emptyText="ยังไม่มีหมวดรายจ่าย"
+          columns={[
+            { key: "name", title: "หมวดรายจ่าย" },
+            { key: "status", title: "สถานะ", width: 130 },
+            { key: "edit", title: "จัดการ", width: 110 },
+          ]}
+          rows={categories.map((category) => ({
+            key: category.id,
+            cells: {
+              name: { text: category.name, sub: category.code },
+              status: activeCell(category.isActive),
+              edit: {
+                node: (
+                  <ActionPanel label="แก้ไข" title={`แก้ไข ${category.name}`} size="small">
+                    <CategoryForm values={category} />
+                  </ActionPanel>
+                ),
+              },
+            },
+          }))}
+        />
+      </SectionCard>
     </>
   );
 }

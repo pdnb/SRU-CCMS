@@ -1,7 +1,8 @@
 "use client";
 
-import { Table, Tag, Typography } from "antd";
+import { Tag, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
+import { RecordTable } from "@/components/common/RecordTable";
 
 export interface LoginHistoryTableRow {
   id: string;
@@ -63,13 +64,11 @@ const columns: ColumnsType<LoginHistoryTableRow> = [
 
 export function LoginHistoryTable({ rows }: { rows: LoginHistoryTableRow[] }) {
   return (
-    <Table<LoginHistoryTableRow>
-      rowKey="id"
+    <RecordTable<LoginHistoryTableRow>
       columns={columns}
       dataSource={rows}
-      pagination={false}
-      scroll={{ x: 1000 }}
-      locale={{ emptyText: "ยังไม่มีประวัติการเข้าสู่ระบบ" }}
+      minWidth={1000}
+      emptyText="ยังไม่มีประวัติการเข้าสู่ระบบ"
     />
   );
 }

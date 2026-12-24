@@ -1,8 +1,10 @@
+import { RecordActions } from "@/components/common/RecordActions";
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Alert, Button, Descriptions } from "antd";
+import { Tag, Alert, Descriptions } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { TextAreaField, withCurrent } from "@/components/common/fields";
+import { withCurrent } from "@/components/common/field-utils";
+import { TextAreaField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -35,38 +37,48 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
     <>
       <PageHeader
         title={event.title}
+        back={{ href: "/calendar", label: "กลับปฏิทิน" }}
+        status={event.status === "CANCELLED" ? <Tag>ยกเลิกแล้ว</Tag> : null}
         extra={
-          <Link href="/calendar">
-            <Button>กลับปฏิทิน</Button>
-          </Link>
+          <RecordActions
+            actions={[
+              {
+                key: "cancel",
+                label: "ยกเลิกกิจกรรม",
+                danger: true,
+                kind: "dialog",
+                offered: event.canManage,
+                content: (
+                  <ActionForm
+                    action={cancelEventAction}
+                    fields={{ eventId: event.id }}
+                    submitLabel="ยืนยันยกเลิกกิจกรรม"
+                    danger
+                    className={styles.form}
+                  >
+                    <TextAreaField
+                      id="cancel-reason"
+                      name="reason"
+                      label="เหตุผลการยกเลิก"
+                      required
+                      maxLength={500}
+                    />
+                  </ActionForm>
+                ),
+              },
+            ]}
+          />
         }
       />
       <div className={styles.stack}>
         {event.status === "CANCELLED" ? (
           <Alert type="warning" showIcon title={`ยกเลิกแล้ว: ${event.cancelReason}`} />
         ) : null}
-        <SectionCard title="รายละเอียด">
-          <Descriptions
-            column={{ xs: 1, md: 2 }}
-            items={[
-              { key: "when", label: "เวลา", children: when },
-              { key: "category", label: "หมวด", children: CATEGORY_LABELS[event.category] },
-              { key: "place", label: "สถานที่", children: event.location ?? "—" },
-              {
-                key: "audience",
-                label: "ผู้เห็นกิจกรรม",
-                children: event.departmentName ?? VISIBILITY_LABELS[event.visibility],
-              },
-              { key: "by", label: "ผู้สร้าง", children: event.createdByName },
-            ]}
-          />
-          {event.description ? <p className={styles.preWrap}>{event.description}</p> : null}
-        </SectionCard>
-        {event.canManage ? (
-          <SectionCard title="จัดการกิจกรรม">
-            <div className={styles.stack}>
-              <details className={styles.disclosure}>
-                <summary>แก้ไขกิจกรรม</summary>
+        <SectionCard
+          title="รายละเอียด"
+          extra={
+            event.canManage ? (
+              <ActionPanel label="แก้ไขกิจกรรม" size="small">
                 <ActionForm
                   action={updateEventAction}
                   fields={{ eventId: event.id }}
@@ -84,30 +96,26 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                     values={event}
                   />
                 </ActionForm>
-              </details>
-              <details className={styles.disclosure}>
-                <summary>ยกเลิกกิจกรรม</summary>
-                <ActionForm
-                  action={cancelEventAction}
-                  fields={{ eventId: event.id }}
-                  submitLabel="ยกเลิกกิจกรรม"
-                  confirmText="ยืนยันการยกเลิกกิจกรรม?"
-                  danger
-                  primary={false}
-                  className={styles.form}
-                >
-                  <TextAreaField
-                    id="cancel-reason"
-                    name="reason"
-                    label="เหตุผลการยกเลิก"
-                    required
-                    maxLength={500}
-                  />
-                </ActionForm>
-              </details>
-            </div>
-          </SectionCard>
-        ) : null}
+              </ActionPanel>
+            ) : null
+          }
+        >
+          <Descriptions
+            column={{ xs: 1, md: 2 }}
+            items={[
+              { key: "when", label: "เวลา", children: when },
+              { key: "category", label: "หมวด", children: CATEGORY_LABELS[event.category] },
+              { key: "place", label: "สถานที่", children: event.location ?? "—" },
+              {
+                key: "audience",
+                label: "ผู้เห็นกิจกรรม",
+                children: event.departmentName ?? VISIBILITY_LABELS[event.visibility],
+              },
+              { key: "by", label: "ผู้สร้าง", children: event.createdByName },
+            ]}
+          />
+          {event.description ? <p className={styles.preWrap}>{event.description}</p> : null}
+        </SectionCard>
       </div>
     </>
   );

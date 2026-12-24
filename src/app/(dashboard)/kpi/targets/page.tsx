@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Alert, Button } from "antd";
+import { Alert } from "antd";
 import { DataTable } from "@/components/common/DataTable";
-import { FilterSelect } from "@/components/common/ListFilterForm";
-import controls from "@/components/common/list-controls.module.css";
+import { FilterBar, FilterInput, FilterSelect } from "@/components/common/ListFilterForm";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PaginationLinks } from "@/components/common/Pagination";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -94,20 +93,15 @@ export default async function KpiTargetsPage({
         description="ค่าที่ยืนยันแล้วถูกตรึงไว้ ค่าอัตโนมัติที่ยังไม่ยืนยันคำนวณจากข้อมูลล่าสุด"
         extra={
           manages ? (
-            <Link href="/kpi/targets/new">
-              <Button type="primary">กำหนดค่าเป้าหมาย</Button>
-            </Link>
+            <LinkButton href="/kpi/targets/new" type="primary">
+              กำหนดค่าเป้าหมาย
+            </LinkButton>
           ) : null
         }
       />
       <SectionCard title={`ค่าเป้าหมายและผล (${result.total})`}>
-        <form method="get" action="/kpi/targets" className={controls.filterBar}>
-          <div className={controls.filterField}>
-            <label htmlFor="q" className={controls.filterLabel}>
-              ค้นหา
-            </label>
-            <input id="q" name="q" className={controls.filterInput} defaultValue={values.q} />
-          </div>
+        <FilterBar action="/kpi/targets">
+          <FilterInput name="q" label="ค้นหา" value={values.q} />
           <FilterSelect
             name="fiscalYearId"
             label="ปีงบประมาณ"
@@ -139,10 +133,7 @@ export default async function KpiTargetsPage({
               { value: "desc", label: "มากไปน้อย (ฮ–ก)" },
             ]}
           />
-          <Button type="primary" htmlType="submit">
-            ค้นหา
-          </Button>
-        </form>
+        </FilterBar>
         <DataTable
           minWidth={1040}
           emptyText="ไม่พบค่าเป้าหมาย KPI"

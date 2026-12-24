@@ -1,9 +1,11 @@
+import { RecordActions } from "@/components/common/RecordActions";
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Alert, Button, Col, Descriptions, Row, Space, Tag } from "antd";
+import { Alert, Col, Descriptions, Row, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
 import { FileUploadForm } from "@/components/common/FileUploadForm";
-import { SelectField, TextAreaField, toDateInput, withCurrent } from "@/components/common/fields";
+import { toDateInput, withCurrent } from "@/components/common/field-utils";
+import { SelectField, TextAreaField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
 import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
@@ -57,15 +59,85 @@ export default async function WorkloadRecordPage({
       <PageHeader
         title={record.title}
         description={`${record.personName} · ${record.periodName}`}
+        status={
+          <Tag color={RECORD_STATUS_COLORS[record.status]}>
+            {RECORD_STATUS_LABELS[record.status]}
+          </Tag>
+        }
+        back={{ href: "/workload/records", label: "กลับรายการ" }}
         extra={
-          <Space wrap>
-            <Tag color={RECORD_STATUS_COLORS[record.status]}>
-              {RECORD_STATUS_LABELS[record.status]}
-            </Tag>
-            <Link href="/workload/records">
-              <Button>กลับรายการ</Button>
-            </Link>
-          </Space>
+          <RecordActions
+            actions={[
+              {
+                key: "submit",
+                label: "ส่งตรวจ",
+                step: true,
+                direct: true,
+                offered: detail.canEdit,
+                content: (
+                  <ActionForm
+                    action={submitRecordAction}
+                    fields={{ recordId: record.id }}
+                    submitLabel={record.status === "RETURNED" ? "ส่งตรวจอีกครั้ง" : "ส่งตรวจ"}
+                    confirmText="ส่งบันทึกนี้ให้หัวหน้าตรวจรับ? ระหว่างตรวจจะแก้ไขไม่ได้"
+                  />
+                ),
+              },
+              {
+                key: "review",
+                label: "ตรวจรับภาระงาน",
+                step: true,
+                kind: "dialog",
+                offered: Boolean(detail.pendingApprovalId),
+                content: (
+                  <ActionForm
+                    action={decideRecordAction}
+                    fields={{ recordId: record.id, approvalId: detail.pendingApprovalId ?? "" }}
+                    submitLabel="บันทึกผลการตรวจ"
+                    className={styles.form}
+                  >
+                    <SelectField
+                      id="decision"
+                      name="decision"
+                      label="ผลการตรวจ"
+                      required
+                      emptyLabel="เลือกผลการตรวจ"
+                      options={[
+                        { value: "VERIFY", label: "รับรอง" },
+                        { value: "RETURN", label: "ส่งกลับแก้ไข" },
+                        { value: "REJECT", label: "ไม่รับรอง" },
+                      ]}
+                    />
+                    <TextAreaField
+                      id="comment"
+                      name="comment"
+                      label="ความเห็น"
+                      maxLength={2000}
+                      hint="จำเป็นเมื่อส่งกลับหรือไม่รับรอง"
+                    />
+                  </ActionForm>
+                ),
+              },
+              {
+                key: "cancel",
+                label: "ยกเลิกบันทึก",
+                danger: true,
+                kind: "dialog",
+                offered: detail.canCancel,
+                content: (
+                  <ActionForm
+                    action={cancelRecordAction}
+                    fields={{ recordId: record.id }}
+                    submitLabel="ยืนยันยกเลิกบันทึก"
+                    danger
+                    className={styles.form}
+                  >
+                    <span>บันทึกที่ยกเลิกแล้วจะส่งตรวจไม่ได้อีก</span>
+                  </ActionForm>
+                ),
+              },
+            ]}
+          />
         }
       />
 
@@ -87,10 +159,46 @@ export default async function WorkloadRecordPage({
         />
       ) : null}
 
+      {!detail.canEdit && detail.canCancel && record.periodStatus !== "OPEN" ? (
+        <Alert type="info" showIcon title="รอบประเมินไม่ได้เปิดรับบันทึก" style={{ marginBottom: 16 }} />
+      ) : null}
+
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={15}>
           <div className={styles.stack}>
-            <SectionCard title="ข้อมูลภาระงาน">
+            <SectionCard
+              title="ข้อมูลภาระงาน"
+              extra={
+                detail.canEdit ? (
+                  <ActionPanel label="แก้ไขบันทึก" size="small">
+                    <ActionForm
+                      action={updateRecordAction}
+                      fields={{ recordId: record.id }}
+                      submitLabel="บันทึกการแก้ไข"
+                      primary={false}
+                      className={styles.form}
+                    >
+                      <RecordFields
+                        periods={[{ value: record.periodId, label: record.periodName }]}
+                        items={withCurrent(items, {
+                          value: record.itemId,
+                          label: `${record.itemName} (ปิดใช้งานแล้ว)`,
+                        })}
+                        today={toDateInput(todayInBangkok())}
+                        values={{
+                          periodId: record.periodId,
+                          itemId: record.itemId,
+                          activityDate: toDateInput(record.activityDate),
+                          title: record.title,
+                          description: record.description ?? "",
+                          quantity: record.quantity,
+                        }}
+                      />
+                    </ActionForm>
+                  </ActionPanel>
+                ) : null
+              }
+            >
               <div className={styles.stack}>
                 <Descriptions
                   column={{ xs: 1, md: 2 }}
@@ -117,35 +225,6 @@ export default async function WorkloadRecordPage({
                 <div className={styles.preWrap}>{record.description ?? "ไม่มีรายละเอียด"}</div>
                 {record.itemDescription ? (
                   <span className={styles.hint}>เกณฑ์ของรายการ: {record.itemDescription}</span>
-                ) : null}
-                {detail.canEdit ? (
-                  <details className={styles.disclosure}>
-                    <summary>แก้ไขบันทึก</summary>
-                    <ActionForm
-                      action={updateRecordAction}
-                      fields={{ recordId: record.id }}
-                      submitLabel="บันทึกการแก้ไข"
-                      primary={false}
-                      className={styles.form}
-                    >
-                      <RecordFields
-                        periods={[{ value: record.periodId, label: record.periodName }]}
-                        items={withCurrent(items, {
-                          value: record.itemId,
-                          label: `${record.itemName} (ปิดใช้งานแล้ว)`,
-                        })}
-                        today={toDateInput(todayInBangkok())}
-                        values={{
-                          periodId: record.periodId,
-                          itemId: record.itemId,
-                          activityDate: toDateInput(record.activityDate),
-                          title: record.title,
-                          description: record.description ?? "",
-                          quantity: record.quantity,
-                        }}
-                      />
-                    </ActionForm>
-                  </details>
                 ) : null}
               </div>
             </SectionCard>
@@ -187,66 +266,9 @@ export default async function WorkloadRecordPage({
 
         <Col xs={24} xl={9}>
           <div className={styles.stack}>
-            {detail.canEdit || detail.canCancel ? (
-              <SectionCard title="การดำเนินการ">
-                <div className={styles.stack}>
-                  {detail.canEdit ? (
-                    <ActionForm
-                      action={submitRecordAction}
-                      fields={{ recordId: record.id }}
-                      submitLabel={record.status === "RETURNED" ? "ส่งตรวจอีกครั้ง" : "ส่งตรวจ"}
-                      confirmText="ส่งบันทึกนี้ให้หัวหน้าตรวจรับ? ระหว่างตรวจจะแก้ไขไม่ได้"
-                    />
-                  ) : record.periodStatus !== "OPEN" ? (
-                    <span className={styles.hint}>รอบประเมินไม่ได้เปิดรับบันทึก</span>
-                  ) : null}
-                  {detail.canCancel ? (
-                    <ActionForm
-                      action={cancelRecordAction}
-                      fields={{ recordId: record.id }}
-                      submitLabel="ยกเลิกบันทึก"
-                      confirmText="ยกเลิกบันทึกนี้?"
-                      primary={false}
-                      danger
-                    />
-                  ) : null}
-                </div>
-              </SectionCard>
-            ) : null}
-
-            {detail.pendingApprovalId ? (
-              <SectionCard title="ตรวจรับภาระงาน">
-                <ActionForm
-                  action={decideRecordAction}
-                  fields={{ recordId: record.id, approvalId: detail.pendingApprovalId }}
-                  submitLabel="บันทึกผลการตรวจ"
-                  className={styles.form}
-                >
-                  <SelectField
-                    id="decision"
-                    name="decision"
-                    label="ผลการตรวจ"
-                    required
-                    emptyLabel="เลือกผลการตรวจ"
-                    options={[
-                      { value: "VERIFY", label: "รับรอง" },
-                      { value: "RETURN", label: "ส่งกลับแก้ไข" },
-                      { value: "REJECT", label: "ไม่รับรอง" },
-                    ]}
-                  />
-                  <TextAreaField
-                    id="comment"
-                    name="comment"
-                    label="ความเห็น"
-                    maxLength={2000}
-                    hint="จำเป็นเมื่อส่งกลับหรือไม่รับรอง"
-                  />
-                </ActionForm>
-              </SectionCard>
-            ) : null}
-
             <SectionCard title="ประวัติการส่งและตรวจรับ">
               <RecordList
+                variant="timeline"
                 emptyText="ยังไม่เคยส่งตรวจ"
                 entries={approvals.map((approval) => ({
                   id: approval.id,

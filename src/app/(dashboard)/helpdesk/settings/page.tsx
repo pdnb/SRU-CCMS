@@ -1,13 +1,10 @@
+import { activeCell } from "@/components/common/field-utils";
 import type { Metadata } from "next";
-import { Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import {
-  CheckField,
-  SelectField,
-  TextField,
-  toOptions,
-  type Option,
-} from "@/components/common/fields";
+import { ActionPanel } from "@/components/common/ActionPanel";
+import { DataTable } from "@/components/common/DataTable";
+import { toOptions, type Option } from "@/components/common/field-utils";
+import { CheckField, SelectField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -17,7 +14,7 @@ import {
   saveTicketCategoryAction,
 } from "@/modules/helpdesk/actions/config-actions";
 import { listSlaPolicies, listTicketCategories } from "@/modules/helpdesk/config-service";
-import { PRIORITY_LABELS } from "@/modules/helpdesk/labels";
+import { PRIORITY_COLORS, PRIORITY_LABELS } from "@/modules/helpdesk/labels";
 import { allDepartmentOptions } from "@/modules/service-shared/form-options";
 import { requireWorkPage } from "@/modules/work-management/page-access";
 
@@ -162,35 +159,80 @@ export default async function HelpdeskSettingsPage() {
         description="เวลา SLA นับต่อเนื่องตลอด 24 ชั่วโมง การแก้นโยบายมีผลกับเรื่องที่แจ้งใหม่หรือจัดประเภทใหม่"
       />
       <div className={styles.stack}>
-        <SectionCard title={`หมวดหมู่เรื่องแจ้ง (${categories.length})`}>
-          <div className={styles.stack}>
-            {categories.map((row) => (
-              <details key={row.id} className={styles.disclosure}>
-                <summary>
-                  {row.code} · {row.name} → {row.department.name}
-                  {row.team ? ` · ${row.team.name}` : ""} {row.isActive ? null : <Tag>ปิดใช้งาน</Tag>}
-                </summary>
-                <CategoryForm row={row} departments={departments} teams={teamOptions} />
-              </details>
-            ))}
-            <CategoryForm departments={departments} teams={teamOptions} />
-          </div>
+        <SectionCard
+          title={`หมวดหมู่เรื่องแจ้ง (${categories.length})`}
+          extra={
+            <ActionPanel label="เพิ่มหมวดหมู่" type="primary">
+              <CategoryForm departments={departments} teams={teamOptions} />
+            </ActionPanel>
+          }
+        >
+          <DataTable
+            emptyText="ยังไม่มีหมวดหมู่"
+            columns={[
+              { key: "name", title: "หมวดหมู่" },
+              { key: "unit", title: "หน่วยงานผู้รับเรื่อง" },
+              { key: "status", title: "สถานะ", width: 130 },
+              { key: "edit", title: "จัดการ", width: 110 },
+            ]}
+            rows={categories.map((row) => ({
+              key: row.id,
+              cells: {
+                name: { text: row.name, sub: row.code },
+                unit: { text: row.department.name, sub: row.team?.name },
+                status: activeCell(row.isActive),
+                edit: {
+                  node: (
+                    <ActionPanel label="แก้ไข" title={`แก้ไข ${row.name}`} size="small">
+                      <CategoryForm row={row} departments={departments} teams={teamOptions} />
+                    </ActionPanel>
+                  ),
+                },
+              },
+            }))}
+          />
         </SectionCard>
 
-        <SectionCard title={`นโยบาย SLA (${policies.length})`}>
-          <div className={styles.stack}>
-            {policies.map((row) => (
-              <details key={row.id} className={styles.disclosure}>
-                <summary>
-                  {row.name} · {PRIORITY_LABELS[row.priority]} · {row.category?.name ?? "ทุกหมวดหมู่"}{" "}
-                  · ตอบสนอง {row.responseMinutes} นาที / แก้ไข {row.resolutionMinutes} นาที{" "}
-                  {row.isActive ? null : <Tag>ปิดใช้งาน</Tag>}
-                </summary>
-                <PolicyForm row={row} categories={categoryOptions} />
-              </details>
-            ))}
-            <PolicyForm categories={categoryOptions} />
-          </div>
+        <SectionCard
+          title={`นโยบาย SLA (${policies.length})`}
+          extra={
+            <ActionPanel label="เพิ่มนโยบาย" type="primary">
+              <PolicyForm categories={categoryOptions} />
+            </ActionPanel>
+          }
+        >
+          <DataTable
+            emptyText="ยังไม่มีนโยบาย"
+            columns={[
+              { key: "name", title: "นโยบาย" },
+              { key: "priority", title: "ความสำคัญ", width: 120 },
+              { key: "response", title: "ตอบสนองภายใน", width: 140, align: "right" },
+              { key: "resolution", title: "แก้ไขภายใน", width: 140, align: "right" },
+              { key: "status", title: "สถานะ", width: 130 },
+              { key: "edit", title: "จัดการ", width: 110 },
+            ]}
+            rows={policies.map((row) => ({
+              key: row.id,
+              cells: {
+                name: { text: row.name, sub: row.category?.name ?? "ทุกหมวดหมู่" },
+                priority: {
+                  tags: [
+                    { label: PRIORITY_LABELS[row.priority], color: PRIORITY_COLORS[row.priority] },
+                  ],
+                },
+                response: `${row.responseMinutes} นาที`,
+                resolution: `${row.resolutionMinutes} นาที`,
+                status: activeCell(row.isActive),
+                edit: {
+                  node: (
+                    <ActionPanel label="แก้ไข" title={`แก้ไข ${row.name}`} size="small">
+                      <PolicyForm row={row} categories={categoryOptions} />
+                    </ActionPanel>
+                  ),
+                },
+              },
+            }))}
+          />
         </SectionCard>
       </div>
     </>

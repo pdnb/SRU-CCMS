@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
+import { FilterBar, FilterInput, FilterSelect } from "@/components/common/ListFilterForm";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PaginationLinks } from "@/components/common/Pagination";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -12,7 +12,6 @@ import { userListQuerySchema } from "@/modules/identity/schemas";
 import { listUsers } from "@/modules/identity/user-service";
 import { listRoleOptions } from "@/modules/identity/role-service";
 import { UserTable, type UserTableRow } from "@/modules/identity/components/UserTable";
-import styles from "@/components/common/list-controls.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -72,60 +71,37 @@ export default async function UsersPage({ searchParams }: UsersPageProps) {
         description="จัดการบัญชีผู้ใช้ สถานะ และการกำหนดบทบาท"
         extra={
           hasPermission(access.permissions, "system.users.create") ? (
-            <Link href="/system/users/new">
-              <Button type="primary">สร้างผู้ใช้</Button>
-            </Link>
+            <LinkButton href="/system/users/new" type="primary">
+              สร้างผู้ใช้
+            </LinkButton>
           ) : null
         }
       />
 
       <SectionCard title={`รายการผู้ใช้ (${result.total})`}>
-        <form method="get" action="/system/users" className={styles.filterBar}>
-          <div className={styles.filterField}>
-            <label htmlFor="q" className={styles.filterLabel}>
-              ค้นหา
-            </label>
-            <input
-              id="q"
-              name="q"
-              className={styles.filterInput}
-              defaultValue={query.q}
-              placeholder="ชื่อ ชื่อผู้ใช้ หรืออีเมล"
-            />
-          </div>
-          <div className={styles.filterField}>
-            <label htmlFor="status" className={styles.filterLabel}>
-              สถานะ
-            </label>
-            <select id="status" name="status" className={styles.select} defaultValue={query.status}>
-              <option value="ALL">ทั้งหมด</option>
-              <option value="ACTIVE">ใช้งาน</option>
-              <option value="INACTIVE">ปิดใช้งาน</option>
-              <option value="LOCKED">ถูกล็อก</option>
-            </select>
-          </div>
-          <div className={styles.filterField}>
-            <label htmlFor="roleCode" className={styles.filterLabel}>
-              บทบาท
-            </label>
-            <select
-              id="roleCode"
-              name="roleCode"
-              className={styles.select}
-              defaultValue={query.roleCode ?? ""}
-            >
-              <option value="">ทั้งหมด</option>
-              {roles.map((role) => (
-                <option key={role.id} value={role.code}>
-                  {role.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <Button type="primary" htmlType="submit">
-            ค้นหา
-          </Button>
-        </form>
+        <FilterBar action="/system/users">
+          <FilterInput name="q" label="ค้นหา" value={query.q} placeholder="ชื่อ ชื่อผู้ใช้ หรืออีเมล" />
+          <FilterSelect
+            name="status"
+            label="สถานะ"
+            value={query.status}
+            options={[
+              { value: "ALL", label: "ทั้งหมด" },
+              { value: "ACTIVE", label: "ใช้งาน" },
+              { value: "INACTIVE", label: "ปิดใช้งาน" },
+              { value: "LOCKED", label: "ถูกล็อก" },
+            ]}
+          />
+          <FilterSelect
+            name="roleCode"
+            label="บทบาท"
+            value={query.roleCode ?? ""}
+            options={[
+              { value: "", label: "ทั้งหมด" },
+              ...roles.map((role) => ({ value: role.code, label: role.name })),
+            ]}
+          />
+        </FilterBar>
 
         <UserTable rows={rows} />
         <PaginationLinks page={result.page} totalPages={result.totalPages} buildHref={buildHref} />

@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { Button, Result } from "antd";
+import { Result } from "antd";
+import { LinkButton } from "@/components/common/LinkButton";
 
 export default function NotFound() {
   return (
@@ -8,9 +8,9 @@ export default function NotFound() {
       title="ไม่พบหน้าที่ต้องการ"
       subTitle="หน้าเว็บที่คุณเรียกอาจถูกย้ายหรือไม่มีอยู่ในระบบ"
       extra={
-        <Link href="/dashboard">
-          <Button type="primary">กลับไปแดชบอร์ด</Button>
-        </Link>
+        <LinkButton href="/dashboard" back type="primary">
+          กลับไปแดชบอร์ด
+        </LinkButton>
       }
     />
   );

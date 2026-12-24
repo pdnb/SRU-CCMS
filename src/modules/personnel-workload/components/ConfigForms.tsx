@@ -1,12 +1,7 @@
 /** Create and edit forms for the workload hierarchy and evaluation periods. */
 import { ActionForm } from "@/components/common/ActionForm";
-import {
-  CheckField,
-  SelectField,
-  TextField,
-  toDateInput,
-  type Option,
-} from "@/components/common/fields";
+import { toDateInput, type Option } from "@/components/common/field-utils";
+import { CheckField, SelectField, TextField } from "@/components/common/fields";
 import styles from "@/components/common/records.module.css";
 import {
   saveWorkloadCategoryAction,

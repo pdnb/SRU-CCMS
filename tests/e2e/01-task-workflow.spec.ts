@@ -1,5 +1,5 @@
 /** Assign → report → submit → review → return → complete, with notifications. */
-import { act, button, db, expect, open, reveal, test, waitForMail } from "./support/app";
+import { act, button, choose, db, expect, fromMenu, open, test, waitForMail } from "./support/app";
 import { emailOf, USERS } from "./support/env";
 
 const TITLE = "ตรวจสอบสวิตช์อาคารเรียน";
@@ -13,7 +13,7 @@ test("a task goes from assignment to verified completion", async ({ as }) => {
     await open(head, "/work/tasks/new");
     await head.fill('input[name="title"]', TITLE);
     await head.fill('input[name="minEvidenceCount"]', "0");
-    await head.selectOption('select[name="primaryId"]', { label: await personLabel(head) });
+    await choose(head, "primaryId", "สมหญิง");
     await Promise.all([
       head.waitForURL(/\/work\/tasks\/[0-9a-f-]{36}/),
       button(head, "สร้างงาน").click(),
@@ -31,15 +31,15 @@ test("a task goes from assignment to verified completion", async ({ as }) => {
 
   await test.step("the assignee starts, reports progress and submits", async () => {
     await button(staff, "เริ่มดำเนินการ").click();
-    await expect(button(staff, "บันทึกความคืบหน้า")).toBeVisible();
-    await reveal(staff, "บันทึกความคืบหน้า");
+    await button(staff, "รายงานความคืบหน้า").click();
     await staff.fill('input[name="progress"]', "60");
     await staff.fill('textarea[name="note"]', "เปลี่ยนสายและตรวจพอร์ตแล้ว");
     await act(staff, "บันทึกความคืบหน้า");
     await expect(staff.getByText("เปลี่ยนสายและตรวจพอร์ตแล้ว").first()).toBeVisible();
-    await reveal(staff, "ส่งงานให้ตรวจ");
+    await fromMenu(staff, "ส่งงาน");
     await act(staff, "ส่งงานให้ตรวจ");
     await expect(button(staff, "ส่งงานให้ตรวจ")).toBeHidden();
+    await expect(staff.getByText("ส่งงานแล้ว").first()).toBeVisible();
   });
 
   const decide = async (decision: "APPROVE" | "RETURN", comment: string) => {
@@ -49,11 +49,12 @@ test("a task goes from assignment to verified completion", async ({ as }) => {
       .first()
       .click();
     await head.waitForURL(`**${taskUrl}`);
-    await reveal(head, "บันทึกผลการตรวจ");
+    await button(head, "ตรวจรับงาน").click();
     await head.check(`input[name="decision"][value="${decision}"]`);
     await head.fill('textarea[name="comment"]', comment);
     await act(head, "บันทึกผลการตรวจ");
     await expect(button(head, "บันทึกผลการตรวจ")).toBeHidden();
+    await expect(button(head, "ตรวจรับงาน")).toBeHidden();
   };
 
   await test.step("the reviewer returns it, and the assignee resubmits", async () => {
@@ -61,9 +62,11 @@ test("a task goes from assignment to verified completion", async ({ as }) => {
     await waitForMail(emailOf(USERS.staff), "งานถูกส่งกลับให้แก้ไข");
     await open(staff, taskUrl);
     await act(staff, "เริ่มแก้ไขงาน");
-    await reveal(staff, "ส่งงานให้ตรวจ");
+    // Reported as finished, so handing it in is now the main button.
+    await button(staff, "ส่งงาน").click();
     await act(staff, "ส่งงานให้ตรวจ");
     await expect(button(staff, "ส่งงานให้ตรวจ")).toBeHidden();
+    await expect(staff.getByText("ส่งงานแล้ว").first()).toBeVisible();
   });
 
   await test.step("approval completes the task and keeps its history", async () => {
@@ -80,8 +83,3 @@ test("a task goes from assignment to verified completion", async ({ as }) => {
     await expect(staff.getByText("ยังไม่อ่าน 0 รายการ")).toBeVisible();
   });
 });
-
-async function personLabel(page: import("@playwright/test").Page): Promise<string> {
-  const labels = await page.locator('select[name="primaryId"] option').allInnerTexts();
-  return labels.find((label) => label.includes("สมหญิง"))!;
-}

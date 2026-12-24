@@ -69,3 +69,24 @@ export function slaState(input: {
   if (pausedAt) return pausedAt <= due ? "PAUSED" : "BREACHED";
   return now <= due ? "PENDING" : "BREACHED";
 }
+
+/**
+ * Share of the allowed time used, 0-100, or null without a deadline. Stops when
+ * the milestone is done or the ticket starts waiting. A deadline that waiting
+ * moved leaves a longer span, so the share only ever grows while work goes on.
+ */
+export function slaElapsedPercent(input: {
+  start: Date;
+  due: Date | null;
+  doneAt: Date | null;
+  pausedAt?: Date | null;
+  now: Date;
+}): number | null {
+  const { start, due, doneAt, pausedAt, now } = input;
+  if (!due) return null;
+  const until = doneAt ?? pausedAt ?? now;
+  if (until >= due) return 100;
+  const share = (until.getTime() - start.getTime()) / (due.getTime() - start.getTime());
+  // Rounded down: 100 means the time is really used up.
+  return Math.max(0, Math.floor(share * 100));
+}

@@ -1,11 +1,6 @@
 import { ActionForm } from "@/components/common/ActionForm";
-import {
-  SelectField,
-  TextAreaField,
-  TextField,
-  toOptions,
-  type Option,
-} from "@/components/common/fields";
+import { toOptions, type Option } from "@/components/common/field-utils";
+import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import styles from "@/components/common/records.module.css";
 import { saveLaboratoryAction } from "@/modules/laboratory/actions/lab-actions";
 import { LAB_STATUS_LABELS } from "@/modules/laboratory/labels";

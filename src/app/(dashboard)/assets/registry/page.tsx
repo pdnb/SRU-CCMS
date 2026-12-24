@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
 import { DataTable } from "@/components/common/DataTable";
-import { toOptions } from "@/components/common/fields";
+import { LinkButton } from "@/components/common/LinkButton";
+import { toOptions } from "@/components/common/field-utils";
 import { FilterSelect, ListFilterForm } from "@/components/common/ListFilterForm";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PaginationLinks } from "@/components/common/Pagination";
@@ -48,9 +47,9 @@ export default async function AssetsPage({
         description="ค้นหาและติดตามทรัพย์สินในขอบเขตของคุณ"
         extra={
           can(context, "assets.registry.manage") ? (
-            <Link href="/assets/registry/new">
-              <Button type="primary">ขึ้นทะเบียนทรัพย์สิน</Button>
-            </Link>
+            <LinkButton href="/assets/registry/new" type="primary">
+              ขึ้นทะเบียนทรัพย์สิน
+            </LinkButton>
           ) : null
         }
       />
@@ -94,6 +93,8 @@ export default async function AssetsPage({
           />
         </ListFilterForm>
         <DataTable
+          sort={{ by: query.sort, order: query.order }}
+          sortable={{ name: "name", warranty: "warrantyEndDate" }}
           minWidth={950}
           emptyText="ไม่พบทรัพย์สินตามเงื่อนไข"
           columns={[

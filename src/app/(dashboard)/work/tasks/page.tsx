@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
 import { FilterSelect, ListFilterForm } from "@/components/common/ListFilterForm";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PaginationLinks } from "@/components/common/Pagination";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -9,7 +8,7 @@ import { pageHref, singleValues } from "@/lib/http/list-params";
 import { listDepartmentOptions } from "@/modules/organization/department-service";
 import { resolveScopeContext } from "@/modules/organization/scope-service";
 import { can } from "@/modules/work-management/access";
-import { toOptions } from "@/components/common/fields";
+import { toOptions } from "@/components/common/field-utils";
 import { toTaskTableRows } from "@/modules/work-management/components/table-rows";
 import { TaskTable } from "@/modules/work-management/components/work-tables";
 import { TASK_PRIORITY_LABELS, TASK_STATUS_LABELS } from "@/modules/work-management/labels";
@@ -45,9 +44,9 @@ export default async function TasksPage({
         description="ค้นหา ติดตาม และจัดการงานในขอบเขตของคุณ"
         extra={
           can(context, "work.tasks.create") ? (
-            <Link href="/work/tasks/new">
-              <Button type="primary">สร้างงาน</Button>
-            </Link>
+            <LinkButton href="/work/tasks/new" type="primary">
+              สร้างงาน
+            </LinkButton>
           ) : null
         }
       />
@@ -118,7 +117,10 @@ export default async function TasksPage({
             ]}
           />
         </ListFilterForm>
-        <TaskTable rows={toTaskTableRows(result.rows)} />
+        <TaskTable
+          sort={{ by: query.sort, order: query.order }}
+          rows={toTaskTableRows(result.rows)}
+        />
         <PaginationLinks
           page={result.page}
           totalPages={result.totalPages}

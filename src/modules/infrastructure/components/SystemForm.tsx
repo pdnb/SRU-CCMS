@@ -1,11 +1,6 @@
 import { ActionForm } from "@/components/common/ActionForm";
-import {
-  SelectField,
-  TextAreaField,
-  TextField,
-  toOptions,
-  type Option,
-} from "@/components/common/fields";
+import { toOptions, type Option } from "@/components/common/field-utils";
+import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import styles from "@/components/common/records.module.css";
 import { saveSystemAction } from "@/modules/infrastructure/actions/infra-actions";
 import type { SystemDetail } from "@/modules/infrastructure/infra-query-service";

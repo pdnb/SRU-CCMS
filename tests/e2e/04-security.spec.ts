@@ -1,5 +1,15 @@
 /** Access control, headers, password reset by mail and the integration API. */
-import { button, db, expect, open, signInPage, test, waitForMail } from "./support/app";
+import {
+  accept,
+  button,
+  choose,
+  db,
+  expect,
+  open,
+  signInPage,
+  test,
+  waitForMail,
+} from "./support/app";
 import { emailOf, PASSWORD, USERS } from "./support/env";
 
 test("anonymous visitors are turned away from pages and APIs", async ({ page, request }) => {
@@ -87,10 +97,7 @@ test("an issued API token works until it is revoked", async ({ as, request }) =>
   const admin = await as("admin");
   await open(admin, "/system/api-tokens");
   await admin.fill('input[name="name"]', "ระบบทดสอบ");
-  const owners = await admin.locator('select[name="userId"] option').allInnerTexts();
-  await admin.selectOption('select[name="userId"]', {
-    label: owners.find((label) => label.includes(USERS.requester))!,
-  });
+  await choose(admin, "userId", USERS.requester);
   await admin.check('input[name="scopes"][value="tickets:read"]');
   await button(admin, "ออกโทเค็น").click();
   const token = (await admin.getByTestId("api-token-secret").innerText()).trim();
@@ -104,6 +111,7 @@ test("an issued API token works until it is revoked", async ({ as, request }) =>
   await admin.reload();
   await expect(admin.getByText(token)).toHaveCount(0);
   await admin.getByRole("button", { name: /^เพิกถอน: ระบบทดสอบ/ }).click();
+  await accept(admin);
   await expect(admin.getByText("เพิกถอนแล้ว").first()).toBeVisible();
   expect((await request.get("/api/v1/tickets", { headers: authorization })).status()).toBe(401);
 });

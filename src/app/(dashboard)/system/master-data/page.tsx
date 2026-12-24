@@ -1,6 +1,9 @@
+import { activeCell } from "@/components/common/field-utils";
+import { DataTable } from "@/components/common/DataTable";
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import { Space, Tag } from "antd";
-import { Paragraph, Text, Title } from "@/components/common/antd";
+import { Paragraph } from "@/components/common/antd";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { requirePagePermission } from "@/lib/auth/page-guard";
@@ -21,7 +24,6 @@ import {
   updateCategoryAction,
   updateItemAction,
 } from "@/modules/system/actions/master-data-actions";
-import styles from "@/modules/system/components/forms.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -36,15 +38,17 @@ export default async function MasterDataPage() {
 
   return (
     <>
-      <PageHeader title="ข้อมูลหลักกลาง" description="หมวดหมู่และรายการข้อมูลอ้างอิงที่ใช้ร่วมกันทั้งระบบ" />
-
-      {canManage ? (
-        <div style={{ marginBottom: 16 }}>
-          <SectionCard title="เพิ่มหมวดหมู่ข้อมูลหลัก">
-            <MasterDataCategoryForm />
-          </SectionCard>
-        </div>
-      ) : null}
+      <PageHeader
+        title="ข้อมูลหลักกลาง"
+        description="หมวดหมู่และรายการข้อมูลอ้างอิงที่ใช้ร่วมกันทั้งระบบ"
+        extra={
+          canManage ? (
+            <ActionPanel label="เพิ่มหมวดหมู่ข้อมูลหลัก" type="primary">
+              <MasterDataCategoryForm />
+            </ActionPanel>
+          ) : null
+        }
+      />
 
       {categories.map((category) => (
         <div key={category.id} style={{ marginBottom: 16 }}>
@@ -57,129 +61,116 @@ export default async function MasterDataPage() {
               </Space>
             }
             extra={
-              canManage && !category.isSystem ? (
-                <ConfirmActionForm
-                  action={deleteCategoryAction}
-                  confirmText="ยืนยันลบหมวดหมู่นี้และรายการทั้งหมด?"
-                  fields={{ categoryId: category.id }}
-                  label="ลบหมวดหมู่"
-                  danger
-                  size="small"
-                />
+              canManage ? (
+                <Space wrap size={8}>
+                  <ActionPanel label="แก้ไขหมวดหมู่" size="small">
+                    <MasterDataCategoryEditForm
+                      action={updateCategoryAction}
+                      lockCode={category.isSystem}
+                      category={{
+                        id: category.id,
+                        code: category.code,
+                        name: category.name,
+                        description: category.description ?? "",
+                      }}
+                    />
+                  </ActionPanel>
+                  <ActionPanel
+                    label="เพิ่มรายการ"
+                    title={`เพิ่มรายการใน ${category.name}`}
+                    size="small"
+                  >
+                    <MasterDataItemForm categoryId={category.id} />
+                  </ActionPanel>
+                  {!category.isSystem ? (
+                    <ConfirmActionForm
+                      action={deleteCategoryAction}
+                      confirmText="ยืนยันลบหมวดหมู่นี้และรายการทั้งหมด?"
+                      fields={{ categoryId: category.id }}
+                      label="ลบหมวดหมู่"
+                      danger
+                      size="small"
+                    />
+                  ) : null}
+                </Space>
               ) : null
             }
           >
             {category.description ? (
-              <Paragraph type="secondary" style={{ fontSize: 13 }}>
-                {category.description}
-              </Paragraph>
+              <Paragraph type="secondary">{category.description}</Paragraph>
             ) : null}
 
-            {canManage ? (
-              <details style={{ marginBottom: 12 }}>
-                <summary>แก้ไขหมวดหมู่</summary>
-                <MasterDataCategoryEditForm
-                  action={updateCategoryAction}
-                  lockCode={category.isSystem}
-                  category={{
-                    id: category.id,
-                    code: category.code,
-                    name: category.name,
-                    description: category.description ?? "",
-                  }}
-                />
-              </details>
-            ) : null}
-
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>รหัส</th>
-                  <th>ชื่อรายการ</th>
-                  <th>ค่า</th>
-                  <th>ลำดับ</th>
-                  <th>สถานะ</th>
-                  {canManage ? <th>จัดการ</th> : null}
-                </tr>
-              </thead>
-              <tbody>
-                {category.items.map((item) => (
-                  <tr key={item.id}>
-                    <td>{item.code}</td>
-                    <td>{item.label}</td>
-                    <td>{item.value ?? "—"}</td>
-                    <td>{item.sortOrder}</td>
-                    <td>{item.isActive ? <Tag color="green">ใช้งาน</Tag> : <Tag>ปิดใช้งาน</Tag>}</td>
-                    {canManage ? (
-                      <td>
-                        <Space size={4} wrap>
-                          <ConfirmActionForm
-                            action={updateItemAction}
-                            confirmText={
-                              item.isActive ? "ยืนยันปิดใช้งานรายการนี้?" : "ยืนยันเปิดใช้งานรายการนี้?"
-                            }
-                            fields={{
-                              itemId: item.id,
-                              categoryId: category.id,
-                              code: item.code,
-                              label: item.label,
-                              value: item.value ?? "",
-                              sortOrder: String(item.sortOrder),
-                              isActive: item.isActive ? "false" : "true",
-                            }}
-                            label={item.isActive ? "ปิดใช้งาน" : "เปิดใช้งาน"}
-                            size="small"
-                          />
-
-                          {!category.isSystem ? (
+            <DataTable
+              minWidth={820}
+              emptyText="ยังไม่มีรายการ"
+              columns={[
+                { key: "label", title: "รายการ" },
+                { key: "value", title: "ค่า", width: 180 },
+                { key: "order", title: "ลำดับ", width: 90, align: "right" },
+                { key: "status", title: "สถานะ", width: 120 },
+                ...(canManage ? [{ key: "manage", title: "จัดการ", width: 250 }] : []),
+              ]}
+              rows={category.items.map((item) => ({
+                key: item.id,
+                cells: {
+                  label: { text: item.label, sub: item.code },
+                  value: item.value,
+                  order: item.sortOrder,
+                  status: activeCell(item.isActive),
+                  manage: canManage
+                    ? {
+                        node: (
+                          <Space size={8} wrap>
+                            <ActionPanel label="แก้ไข" title={`แก้ไข ${item.code}`} size="small">
+                              <MasterDataItemEditForm
+                                action={updateItemAction}
+                                lockCode={category.isSystem}
+                                item={{
+                                  id: item.id,
+                                  categoryId: category.id,
+                                  code: item.code,
+                                  label: item.label,
+                                  value: item.value ?? "",
+                                  sortOrder: item.sortOrder,
+                                  isActive: item.isActive,
+                                }}
+                              />
+                            </ActionPanel>
                             <ConfirmActionForm
-                              action={deleteItemAction}
-                              confirmText="ยืนยันลบรายการนี้?"
-                              fields={{ itemId: item.id }}
-                              label="ลบ"
+                              action={updateItemAction}
+                              confirmText={
+                                item.isActive ? "ยืนยันปิดใช้งานรายการนี้?" : "ยืนยันเปิดใช้งานรายการนี้?"
+                              }
+                              fields={{
+                                itemId: item.id,
+                                categoryId: category.id,
+                                code: item.code,
+                                label: item.label,
+                                value: item.value ?? "",
+                                sortOrder: String(item.sortOrder),
+                                isActive: item.isActive ? "false" : "true",
+                              }}
+                              label={item.isActive ? "ปิดใช้งาน" : "เปิดใช้งาน"}
                               size="small"
-                              danger
                             />
-                          ) : null}
-                        </Space>
-                        <details style={{ marginTop: 4 }}>
-                          <summary>แก้ไข {item.code}</summary>
-                          <MasterDataItemEditForm
-                            action={updateItemAction}
-                            lockCode={category.isSystem}
-                            item={{
-                              id: item.id,
-                              categoryId: category.id,
-                              code: item.code,
-                              label: item.label,
-                              value: item.value ?? "",
-                              sortOrder: item.sortOrder,
-                              isActive: item.isActive,
-                            }}
-                          />
-                        </details>
-                      </td>
-                    ) : null}
-                  </tr>
-                ))}
-                {category.items.length === 0 ? (
-                  <tr>
-                    <td colSpan={canManage ? 6 : 5}>
-                      <Text type="secondary">ยังไม่มีรายการ</Text>
-                    </td>
-                  </tr>
-                ) : null}
-              </tbody>
-            </table>
 
-            {canManage ? (
-              <div
-                style={{ marginTop: 16, borderTop: "1px solid var(--app-border)", paddingTop: 16 }}
-              >
-                <Title level={5}>เพิ่มรายการ</Title>
-                <MasterDataItemForm categoryId={category.id} />
-              </div>
-            ) : null}
+                            {!category.isSystem ? (
+                              <ConfirmActionForm
+                                action={deleteItemAction}
+                                confirmText="ยืนยันลบรายการนี้?"
+                                fields={{ itemId: item.id }}
+                                label="ลบ"
+                                size="small"
+                                danger
+                              />
+                            ) : null}
+                          </Space>
+                        ),
+                      }
+                    : null,
+                },
+              }))}
+            />
           </SectionCard>
         </div>
       ))}

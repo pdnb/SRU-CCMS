@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, Col, Descriptions, Row, Space, Tag } from "antd";
+import { Col, Descriptions, Row, Space, Tag } from "antd";
 import { MaintenanceClosure } from "@/components/common/MaintenanceClosure";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
@@ -86,13 +86,20 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
       <PageHeader
         title={asset.name}
         description={asset.assetCode}
+        status={
+          <Tag color={ASSET_STATUS_COLORS[asset.status]}>{ASSET_STATUS_LABELS[asset.status]}</Tag>
+        }
+        back={{ href: "/assets/registry", label: "กลับทะเบียน" }}
         extra={
-          <Space wrap>
-            <Tag color={ASSET_STATUS_COLORS[asset.status]}>{ASSET_STATUS_LABELS[asset.status]}</Tag>
-            <Link href="/assets/registry">
-              <Button>กลับทะเบียน</Button>
-            </Link>
-          </Space>
+          <AssetActions
+            detail={detail}
+            options={{
+              categories: categories.map((row) => ({ value: row.id, label: row.name })),
+              departments,
+              locations,
+              personnel,
+            }}
+          />
         }
       />
 
@@ -107,18 +114,6 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
                 ) : null}
                 {asset.note ? <div className={styles.preWrap}>{asset.note}</div> : null}
               </div>
-            </SectionCard>
-
-            <SectionCard title="การดำเนินการ">
-              <AssetActions
-                detail={detail}
-                options={{
-                  categories: categories.map((row) => ({ value: row.id, label: row.name })),
-                  departments,
-                  locations,
-                  personnel,
-                }}
-              />
             </SectionCard>
 
             <SectionCard title={`ประวัติซ่อมบำรุง (${detail.maintenance.length})`}>
@@ -180,6 +175,7 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
           <div className={styles.stack}>
             <SectionCard title="ประวัติการโอนย้ายและการถือครอง">
               <RecordList
+                variant="timeline"
                 entries={detail.transfers.map((row) => ({
                   id: row.id,
                   title: <strong>{row.reason}</strong>,
@@ -197,6 +193,7 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
             </SectionCard>
             <SectionCard title="ประวัติสถานะ">
               <RecordList
+                variant="timeline"
                 entries={detail.statusHistory.map((row) => ({
                   id: row.id,
                   title: `${row.fromStatus ? `${ASSET_STATUS_LABELS[row.fromStatus]} → ` : ""}${ASSET_STATUS_LABELS[row.toStatus]}`,

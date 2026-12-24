@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Alert, Button, Col, Row, Tag } from "antd";
+import { Alert, Col, Row, Tag } from "antd";
 import { DataTable } from "@/components/common/DataTable";
-import { FilterSelect } from "@/components/common/ListFilterForm";
-import controls from "@/components/common/list-controls.module.css";
+import { FilterBar, FilterSelect } from "@/components/common/ListFilterForm";
 import { PageHeader } from "@/components/common/PageHeader";
 import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
@@ -12,7 +11,8 @@ import { isAppError } from "@/lib/errors/app-error";
 import { formatThaiDateTime } from "@/lib/datetime/format";
 import { singleValues, type SearchParams } from "@/lib/http/list-params";
 import { ASSET_STATUS_LABELS } from "@/modules/asset-management/labels";
-import { Figures, Shares } from "@/modules/dashboard/components/Figures";
+import { StatGrid } from "@/components/common/StatBar";
+import { Shares } from "@/modules/dashboard/components/Shares";
 import { getExecutiveDashboard } from "@/modules/dashboard/executive-service";
 import { KPI_STATUS_COLORS, KPI_STATUS_LABELS, ORGANIZATION_WIDE } from "@/modules/kpi/labels";
 import { fiscalYearOptions } from "@/modules/project-budget/form-options";
@@ -85,7 +85,7 @@ export default async function ExecutiveDashboardPage({
       />
       <div className={styles.stack}>
         <SectionCard>
-          <form method="get" action="/reports/executive" className={controls.filterBar}>
+          <FilterBar action="/reports/executive" submitLabel="แสดง">
             <FilterSelect
               name="fiscalYearId"
               label="ปีงบประมาณ"
@@ -98,10 +98,7 @@ export default async function ExecutiveDashboardPage({
               value={values.departmentId ?? ""}
               options={[{ value: "", label: wide ? "ทั้งองค์กร" : "ทุกหน่วยงานในขอบเขต" }, ...choices]}
             />
-            <Button type="primary" htmlType="submit">
-              แสดง
-            </Button>
-          </form>
+          </FilterBar>
           {data ? (
             <span className={styles.hint}>
               {data.labels.map((entry) => `${entry.label}: ${entry.value}`).join(" · ")} · ข้อมูล ณ{" "}
@@ -116,12 +113,12 @@ export default async function ExecutiveDashboardPage({
             {data.tasks ? (
               <SectionCard title="งานและภารกิจ">
                 <div className={styles.stack}>
-                  <Figures
+                  <StatGrid
                     items={[
                       { title: "งานทั้งหมด", value: data.tasks.total },
                       { title: "เสร็จแล้ว", value: data.tasks.completed },
                       { title: "ยังไม่เสร็จ", value: data.tasks.open },
-                      { title: "เกินกำหนด", value: data.tasks.overdue },
+                      { title: "เกินกำหนด", value: data.tasks.overdue, alert: true },
                       { title: "ยกเลิก", value: data.tasks.cancelled },
                     ]}
                   />
@@ -150,6 +147,7 @@ export default async function ExecutiveDashboardPage({
                     <Col xs={24} lg={8} className={styles.field}>
                       <strong>ความเคลื่อนไหวล่าสุด</strong>
                       <RecordList
+                        variant="timeline"
                         emptyText="ไม่มีความเคลื่อนไหว"
                         entries={data.recentActivity.map((entry) => ({
                           id: entry.id,
@@ -171,12 +169,12 @@ export default async function ExecutiveDashboardPage({
 
             {data.tickets ? (
               <SectionCard title="บริการไอที">
-                <Figures
+                <StatGrid
                   items={[
                     { title: "เรื่องทั้งหมด", value: data.tickets.total },
                     { title: "แก้ไขแล้ว", value: data.tickets.resolved },
                     { title: "ยังไม่แก้ไข", value: data.tickets.open },
-                    { title: "เกิน SLA", value: data.tickets.slaBreached },
+                    { title: "เกิน SLA", value: data.tickets.slaBreached, alert: true },
                     { title: "ความพึงพอใจเฉลี่ย", value: data.tickets.satisfaction },
                   ]}
                 />
@@ -185,13 +183,13 @@ export default async function ExecutiveDashboardPage({
 
             {data.maintenance ? (
               <SectionCard title="บำรุงรักษาเชิงป้องกัน (รอบที่ครบกำหนดในปีงบประมาณ)">
-                <Figures
+                <StatGrid
                   items={[
                     { title: "รอบทั้งหมด", value: data.maintenance.total },
                     { title: "เสร็จตามกำหนด", value: data.maintenance.onTime },
                     { title: "เสร็จล่าช้า", value: data.maintenance.late },
                     { title: "ข้ามรอบ", value: data.maintenance.skipped },
-                    { title: "เกินกำหนด", value: data.maintenance.overdue },
+                    { title: "เกินกำหนด", value: data.maintenance.overdue, alert: true },
                     { title: "ยังไม่ครบกำหนด", value: data.maintenance.notYetDue },
                   ]}
                 />
@@ -200,7 +198,7 @@ export default async function ExecutiveDashboardPage({
 
             {data.budget ? (
               <SectionCard title="งบประมาณ (แผนที่เปิดใช้งานหรือปิดแล้ว)">
-                <Figures
+                <StatGrid
                   items={[
                     { title: "วงเงินรวม", value: bahtText(data.budget.total) },
                     { title: "จัดสรรแล้ว", value: bahtText(data.budget.allocated) },
@@ -213,7 +211,7 @@ export default async function ExecutiveDashboardPage({
 
             {data.workload ? (
               <SectionCard title="ภาระงานที่รับรองแล้ว">
-                <Figures
+                <StatGrid
                   items={[
                     { title: "ค่าภาระงาน", value: data.workload.verifiedScore },
                     { title: "รายการ", value: data.workload.verifiedCount },
@@ -240,10 +238,10 @@ export default async function ExecutiveDashboardPage({
               {data.incidents ? (
                 <Col xs={24} lg={10}>
                   <SectionCard title="เหตุขัดข้องในปีงบประมาณ">
-                    <Figures
+                    <StatGrid
                       items={[
                         { title: "ทั้งหมด", value: data.incidents.total },
-                        { title: "ยังไม่ปิด", value: data.incidents.open },
+                        { title: "ยังไม่ปิด", value: data.incidents.open, alert: true },
                       ]}
                     />
                   </SectionCard>
@@ -259,7 +257,7 @@ export default async function ExecutiveDashboardPage({
                 }
               >
                 <div className={styles.stack}>
-                  <Figures
+                  <StatGrid
                     items={[
                       { title: "ทั้งหมด", value: data.kpi.summary.total },
                       ...(["ACHIEVED", "NEAR", "MISSED", "NO_DATA"] as const).map((status) => ({

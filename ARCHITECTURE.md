@@ -189,6 +189,10 @@ page / Server Action / Route Handler
 - Ant Design 6 + `@ant-design/nextjs-registry` (SSR style extraction)
 - Design tokens กลางที่ `src/config/theme.ts` (ใช้ธีม default ของ Ant Design กำหนดทับเฉพาะฟอนต์ Anuphan)
 - ฟอนต์ self-host ผ่าน `@fontsource/anuphan` (ไม่พึ่ง Google Fonts ตอน build)
+- Component กลางที่ `src/components/common`: ฟอร์ม (`ActionForm`, `fields`), ฟอร์มใน Drawer/Modal
+  (`ActionPanel`), การดำเนินการของระเบียน (`RecordActions`), ตาราง (`RecordTable`, `DataTable`),
+  ประวัติ (`RecordList`) และตัวเลขสรุป (`StatBar`) — กติกาการใช้อยู่ใน ADR-0012
+- ช่องวันที่แสดงและรับปี พ.ศ. (`ThaiDatePicker`) ค่าที่ส่งไป server ยังเป็น ISO
 - Navigation config กลาง (`src/config/navigation.tsx`) แสดงโมดูลที่ยังไม่เปิดใช้งานเป็น disabled พร้อม Phase
 
 ## 10. Security headers & CSP (Phase 2)
@@ -251,3 +255,5 @@ Migration ใช้ one-shot job (`prisma migrate deploy`) ก่อนเปิ
 - [ADR-0008 — Project, budget & workload](docs/architecture/adr/0008-project-budget-workload.md)
 - [ADR-0009 — Calendar, KPI & reporting](docs/architecture/adr/0009-calendar-kpi-reporting.md)
 - [ADR-0010 — Integration & quality assurance](docs/architecture/adr/0010-integration-quality.md)
+- [ADR-0011 — Production deployment](docs/architecture/adr/0011-production-deployment.md)
+- [ADR-0012 — Ant Design redesign](docs/architecture/adr/0012-antd-redesign.md)

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Button } from "antd";
+import { FilterBar, FilterInput, FilterSelect } from "@/components/common/ListFilterForm";
 import { PaginationLinks } from "@/components/common/Pagination";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -11,7 +11,6 @@ import {
   LoginHistoryTable,
   type LoginHistoryTableRow,
 } from "@/modules/identity/components/LoginHistoryTable";
-import styles from "@/components/common/list-controls.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -78,53 +77,29 @@ export default async function LoginHistoryPage({ searchParams }: LoginHistoryPag
       />
 
       <SectionCard title={`รายการทั้งหมด (${result.total})`}>
-        <form method="get" action="/system/login-history" className={styles.filterBar}>
-          <div className={styles.filterField}>
-            <label htmlFor="q" className={styles.filterLabel}>
-              ค้นหา
-            </label>
-            <input
-              id="q"
-              name="q"
-              className={styles.filterInput}
-              defaultValue={query.q}
-              placeholder="ผู้ใช้ อีเมล หรือ IP"
-            />
-          </div>
-          <div className={styles.filterField}>
-            <label htmlFor="success" className={styles.filterLabel}>
-              ผลลัพธ์
-            </label>
-            <select
-              id="success"
-              name="success"
-              className={styles.select}
-              defaultValue={query.success}
-            >
-              <option value="ALL">ทั้งหมด</option>
-              <option value="SUCCESS">สำเร็จ</option>
-              <option value="FAILED">ล้มเหลว</option>
-            </select>
-          </div>
-          <div className={styles.filterField}>
-            <label htmlFor="provider" className={styles.filterLabel}>
-              ช่องทาง
-            </label>
-            <select
-              id="provider"
-              name="provider"
-              className={styles.select}
-              defaultValue={query.provider}
-            >
-              <option value="ALL">ทั้งหมด</option>
-              <option value="credentials">Credentials</option>
-              <option value="google">Google</option>
-            </select>
-          </div>
-          <Button type="primary" htmlType="submit">
-            ค้นหา
-          </Button>
-        </form>
+        <FilterBar action="/system/login-history">
+          <FilterInput name="q" label="ค้นหา" value={query.q} placeholder="ผู้ใช้ อีเมล หรือ IP" />
+          <FilterSelect
+            name="success"
+            label="ผลลัพธ์"
+            value={query.success}
+            options={[
+              { value: "ALL", label: "ทั้งหมด" },
+              { value: "SUCCESS", label: "สำเร็จ" },
+              { value: "FAILED", label: "ล้มเหลว" },
+            ]}
+          />
+          <FilterSelect
+            name="provider"
+            label="ช่องทาง"
+            value={query.provider}
+            options={[
+              { value: "ALL", label: "ทั้งหมด" },
+              { value: "credentials", label: "Credentials" },
+              { value: "google", label: "Google" },
+            ]}
+          />
+        </FilterBar>
 
         <LoginHistoryTable rows={rows} />
         <PaginationLinks page={result.page} totalPages={result.totalPages} buildHref={buildHref} />

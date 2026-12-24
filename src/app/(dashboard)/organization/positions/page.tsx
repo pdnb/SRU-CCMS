@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Alert, Button } from "antd";
+import { Alert } from "antd";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { requirePagePermission } from "@/lib/auth/page-guard";
@@ -38,9 +38,9 @@ export default async function PositionsPage({ searchParams }: PositionsPageProps
         description="กำหนดตำแหน่งที่ใช้ในโครงสร้างบุคลากร"
         extra={
           hasPermission(access.permissions, "organization.positions.create") ? (
-            <Link href="/organization/positions/new">
-              <Button type="primary">สร้างตำแหน่ง</Button>
-            </Link>
+            <LinkButton href="/organization/positions/new" type="primary">
+              สร้างตำแหน่ง
+            </LinkButton>
           ) : null
         }
       />
@@ -73,7 +73,7 @@ export default async function PositionsPage({ searchParams }: PositionsPageProps
             ]}
           />
         </ListFilterForm>
-        <PositionTable rows={result.rows} />
+        <PositionTable sort={{ by: query.sort, order: query.order }} rows={result.rows} />
         <PaginationLinks
           page={result.page}
           totalPages={result.totalPages}

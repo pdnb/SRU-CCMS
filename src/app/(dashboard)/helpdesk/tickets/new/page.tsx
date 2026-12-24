@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Alert, Button } from "antd";
+import { Alert } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { SelectField, TextAreaField, TextField, toOptions } from "@/components/common/fields";
+import { toOptions } from "@/components/common/field-utils";
+import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -25,14 +25,7 @@ export default async function NewTicketPage() {
 
   return (
     <>
-      <PageHeader
-        title="แจ้งเรื่องใหม่"
-        extra={
-          <Link href="/helpdesk/tickets">
-            <Button>กลับรายการ</Button>
-          </Link>
-        }
-      />
+      <PageHeader title="แจ้งเรื่องใหม่" back={{ href: "/helpdesk/tickets", label: "กลับรายการ" }} />
       <SectionCard title="รายละเอียดปัญหาหรือคำขอบริการ">
         {categories.length === 0 ? (
           <Alert

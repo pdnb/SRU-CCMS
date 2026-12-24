@@ -1,8 +1,10 @@
+import { EmptyState } from "@/components/common/EmptyState";
+import calendar from "@/modules/calendar/components/calendar.module.css";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, Tag } from "antd";
-import { FilterSelect } from "@/components/common/ListFilterForm";
-import controls from "@/components/common/list-controls.module.css";
+import { Space, Tag } from "antd";
+import { FilterBar, FilterInput, FilterSelect } from "@/components/common/ListFilterForm";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
@@ -12,7 +14,7 @@ import { formatThaiDate } from "@/lib/datetime/format";
 import { singleValues, type SearchParams } from "@/lib/http/list-params";
 import { getCalendarMonth, CALENDAR_TYPES } from "@/modules/calendar/calendar-service";
 import { MonthGrid } from "@/modules/calendar/components/MonthGrid";
-import { MonthNav, monthTitle } from "@/modules/calendar/components/MonthNav";
+import { MonthNav } from "@/modules/calendar/components/MonthNav";
 import { CALENDAR_TYPE_COLORS, CALENDAR_TYPE_LABELS } from "@/modules/calendar/labels";
 import { calendarQuerySchema } from "@/modules/calendar/schemas";
 import { allDepartmentOptions } from "@/modules/service-shared/form-options";
@@ -64,64 +66,46 @@ export default async function CalendarPage({
         description="กิจกรรม ตารางเวร บำรุงรักษา กำหนดส่งงาน และเป้าหมายโครงการ ตามสิทธิ์ของคุณ"
         extra={
           can(context, "calendar.events.manage") ? (
-            <Link href="/calendar/events/new">
-              <Button type="primary">สร้างกิจกรรม</Button>
-            </Link>
+            <LinkButton href="/calendar/events/new" type="primary">
+              สร้างกิจกรรม
+            </LinkButton>
           ) : null
         }
       />
       <div className={styles.stack}>
         <SectionCard>
-          <form method="get" action="/calendar" className={controls.filterBar}>
-            <div className={controls.filterField}>
-              <label htmlFor="month" className={controls.filterLabel}>
-                เดือน
-              </label>
-              <input
-                id="month"
-                name="month"
-                type="month"
-                className={controls.filterInput}
-                defaultValue={month}
+          <div className={styles.stack}>
+            <FilterBar action="/calendar" submitLabel="แสดง">
+              <FilterInput name="month" label="เดือน" type="month" value={month} />
+              <FilterSelect
+                name="type"
+                label="ประเภท"
+                value={query.type ?? ""}
+                options={[
+                  { value: "", label: "ทั้งหมด" },
+                  ...CALENDAR_TYPES.map((type) => ({
+                    value: type,
+                    label: CALENDAR_TYPE_LABELS[type],
+                  })),
+                ]}
               />
+              <FilterSelect
+                name="departmentId"
+                label="หน่วยงาน (รวมหน่วยย่อย)"
+                value={query.departmentId ?? ""}
+                options={[{ value: "", label: "ทั้งหมด" }, ...departments]}
+              />
+            </FilterBar>
+            <MonthNav month={month} href={href} />
+            <div className={calendar.wide}>
+              <MonthGrid month={month} items={data.items} />
             </div>
-            <FilterSelect
-              name="type"
-              label="ประเภท"
-              value={query.type ?? ""}
-              options={[
-                { value: "", label: "ทั้งหมด" },
-                ...CALENDAR_TYPES.map((type) => ({
-                  value: type,
-                  label: CALENDAR_TYPE_LABELS[type],
-                })),
-              ]}
-            />
-            <FilterSelect
-              name="departmentId"
-              label="หน่วยงาน (รวมหน่วยย่อย)"
-              value={query.departmentId ?? ""}
-              options={[{ value: "", label: "ทั้งหมด" }, ...departments]}
-            />
-            <Button type="primary" htmlType="submit">
-              แสดง
-            </Button>
-          </form>
-          <MonthNav month={month} href={href} />
-        </SectionCard>
-
-        <SectionCard title={monthTitle(month)}>
-          <MonthGrid
-            firstDay={data.firstDay}
-            lastDay={data.lastDay}
-            today={today}
-            items={data.items}
-          />
+          </div>
         </SectionCard>
 
         <SectionCard title={`รายการในเดือนนี้ (${data.items.length})`}>
           {data.items.length === 0 ? (
-            <span className={styles.meta}>ไม่มีรายการตามตัวกรองที่เลือก</span>
+            <EmptyState description="ไม่มีรายการตามตัวกรองที่เลือก" />
           ) : (
             <div className={styles.stack}>
               {[...byDay]
@@ -133,12 +117,12 @@ export default async function CalendarPage({
                       entries={items.map((item) => ({
                         id: `${item.type}:${item.key}`,
                         title: (
-                          <>
+                          <Space size={8} wrap>
                             <Tag color={CALENDAR_TYPE_COLORS[item.type]}>
                               {CALENDAR_TYPE_LABELS[item.type]}
                             </Tag>
                             {item.href ? <Link href={item.href}>{item.title}</Link> : item.title}
-                          </>
+                          </Space>
                         ),
                         by: [
                           item.time,

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
 import { DataTable } from "@/components/common/DataTable";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { listSubnets } from "@/modules/infrastructure/infra-query-service";
@@ -26,9 +25,9 @@ export default async function SubnetsPage() {
         description="ทะเบียนเครือข่ายย่อยและหมายเลข IP"
         extra={
           can(context, "infrastructure.systems.manage") ? (
-            <Link href="/infrastructure/subnets/new">
-              <Button type="primary">เพิ่มเครือข่าย</Button>
-            </Link>
+            <LinkButton href="/infrastructure/subnets/new" type="primary">
+              เพิ่มเครือข่าย
+            </LinkButton>
           ) : null
         }
       />

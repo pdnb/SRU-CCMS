@@ -1,5 +1,5 @@
+import { StatBar } from "@/components/common/StatBar";
 import type { Metadata } from "next";
-import { Card, Col, Row, Statistic } from "antd";
 import { DataTable } from "@/components/common/DataTable";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
@@ -27,16 +27,8 @@ export default async function AssetReportPage() {
   return (
     <>
       <PageHeader title="รายงานทรัพย์สิน" description="สรุปจากทรัพย์สินในขอบเขตข้อมูลของคุณ" />
+      <StatBar items={stats} />
       <div className={styles.stack}>
-        <Row gutter={[12, 12]}>
-          {stats.map((stat) => (
-            <Col key={stat.title} xs={12} xl={6}>
-              <Card size="small">
-                <Statistic title={stat.title} value={stat.value} />
-              </Card>
-            </Col>
-          ))}
-        </Row>
         <SectionCard title="ตามสถานะ">
           <DataTable
             minWidth={320}

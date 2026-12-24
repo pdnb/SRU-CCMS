@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
 import { DataTable } from "@/components/common/DataTable";
-import { toOptions } from "@/components/common/fields";
+import { LinkButton } from "@/components/common/LinkButton";
+import { toOptions } from "@/components/common/field-utils";
 import { FilterSelect, ListFilterForm } from "@/components/common/ListFilterForm";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PaginationLinks } from "@/components/common/Pagination";
@@ -39,9 +38,9 @@ export default async function LaboratoriesPage({
         description="ทะเบียนห้อง เครื่องคอมพิวเตอร์ การตรวจห้อง และการใช้งาน"
         extra={
           can(context, "labs.rooms.manage") ? (
-            <Link href="/laboratories/rooms/new">
-              <Button type="primary">เพิ่มห้อง</Button>
-            </Link>
+            <LinkButton href="/laboratories/rooms/new" type="primary">
+              เพิ่มห้อง
+            </LinkButton>
           ) : null
         }
       />
@@ -72,6 +71,8 @@ export default async function LaboratoriesPage({
           />
         </ListFilterForm>
         <DataTable
+          sort={{ by: query.sort, order: query.order }}
+          sortable={{ name: "name", capacity: "capacity" }}
           emptyText="ไม่พบห้องปฏิบัติการ"
           columns={[
             { key: "name", title: "ห้อง" },

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Space, Table, Tag, Typography } from "antd";
+import { Space, Tag, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
+import { RecordTable } from "@/components/common/RecordTable";
 
 export interface UserTableRow {
   id: string;
@@ -23,7 +24,7 @@ const columns: ColumnsType<UserTableRow> = [
     render: (_value, row) => (
       <Space orientation="vertical" size={0}>
         <Link href={`/system/users/${row.id}`}>
-          <Typography.Text strong>{row.displayName}</Typography.Text>
+          <strong>{row.displayName}</strong>
         </Link>
         <Typography.Text type="secondary" style={{ fontSize: 12 }}>
           {row.username ? `@${row.username}` : "บัญชี Google"}
@@ -71,23 +72,15 @@ const columns: ColumnsType<UserTableRow> = [
     render: (value: string | null) =>
       value ?? <Typography.Text type="secondary">ยังไม่เคย</Typography.Text>,
   },
-  {
-    title: "",
-    key: "actions",
-    width: 100,
-    render: (_value, row) => <Link href={`/system/users/${row.id}`}>ดูรายละเอียด</Link>,
-  },
 ];
 
 export function UserTable({ rows }: { rows: UserTableRow[] }) {
   return (
-    <Table<UserTableRow>
-      rowKey="id"
+    <RecordTable<UserTableRow>
       columns={columns}
       dataSource={rows}
-      pagination={false}
-      scroll={{ x: 900 }}
-      locale={{ emptyText: "ไม่พบผู้ใช้งานตามเงื่อนไขที่ค้นหา" }}
+      minWidth={900}
+      emptyText="ไม่พบผู้ใช้งานตามเงื่อนไขที่ค้นหา"
     />
   );
 }

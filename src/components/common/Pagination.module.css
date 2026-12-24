@@ -1,28 +1,11 @@
 .root {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: flex-end;
   margin-top: 16px;
 }
 
-.info {
-  font-size: 13px;
-  color: var(--app-muted);
-}
-
-.actions {
+.root .arrow {
   display: flex;
-  gap: 16px;
-}
-
-.link {
-  font-size: 13px;
-  font-weight: 600;
-  color: #0958d9;
-}
-
-.disabled {
-  font-size: 13px;
-  color: var(--app-border);
+  align-items: center;
+  justify-content: center;
 }

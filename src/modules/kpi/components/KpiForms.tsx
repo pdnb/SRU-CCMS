@@ -1,14 +1,7 @@
 /** Create and edit forms for KPI settings. */
 import { ActionForm } from "@/components/common/ActionForm";
-import {
-  CheckField,
-  SelectField,
-  TextAreaField,
-  TextField,
-  toDateInput,
-  toOptions,
-  type Option,
-} from "@/components/common/fields";
+import { toDateInput, toOptions, type Option } from "@/components/common/field-utils";
+import { CheckField, SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import styles from "@/components/common/records.module.css";
 import type { KpiDataSource, KpiDirection } from "@/generated/prisma/enums";
 import {

@@ -1,41 +1,34 @@
-.scroll {
-  overflow-x: auto;
+/* The agenda already lists every entry, and seven columns do not fit a phone. */
+@media (max-width: 767px) {
+  .wide {
+    display: none;
+  }
 }
 
-.grid {
-  width: 100%;
-  min-width: 720px;
-  border-collapse: collapse;
-  table-layout: fixed;
+.month :global(tbody tr:not(:has(.ant-picker-cell-in-view))) {
+  display: none;
 }
 
-.grid th,
-.grid td {
-  border: 1px solid var(--app-border);
-  vertical-align: top;
+/* A day is not a choice here, so only today stands out. */
+.month:global(.ant-picker-calendar.ant-picker-calendar-full)
+  :global(
+    .ant-picker-cell-selected .ant-picker-calendar-date:not(.ant-picker-calendar-date-today)
+  ) {
+  background: transparent;
 }
 
-.grid th {
-  padding: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--app-muted);
+.month:global(.ant-picker-calendar.ant-picker-calendar-full)
+  :global(
+    .ant-picker-cell-selected
+      .ant-picker-calendar-date:not(.ant-picker-calendar-date-today)
+      .ant-picker-calendar-date-value
+  ) {
+  color: var(--app-text);
 }
 
-.grid td {
-  height: 96px;
-  padding: 4px;
-}
-
-.number {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.today {
-  outline: 2px solid #1d4e89;
-  outline-offset: -2px;
+/* Days of the neighbouring months only fill the grid. */
+.month :global(.ant-picker-cell-disabled .ant-picker-calendar-date) {
+  visibility: hidden;
 }
 
 .entries {
@@ -83,12 +76,6 @@
 .more {
   font-size: 11px;
   color: var(--app-muted);
-}
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 .monthNav {

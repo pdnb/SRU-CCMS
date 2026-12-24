@@ -1,14 +1,10 @@
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, Col, Descriptions, Row, Space, Tag } from "antd";
+import { Collapse, Col, Descriptions, Row, Space, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import {
-  SelectField,
-  TextAreaField,
-  TextField,
-  toOptions,
-  withCurrent,
-} from "@/components/common/fields";
+import { toOptions, withCurrent } from "@/components/common/field-utils";
+import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { RecordList } from "@/components/common/RecordList";
@@ -78,26 +74,18 @@ export default async function LaboratoryDetailPage({
       <PageHeader
         title={lab.name}
         description={lab.code}
-        extra={
-          <Space wrap>
-            <Tag color={LAB_STATUS_COLORS[lab.status]}>{LAB_STATUS_LABELS[lab.status]}</Tag>
-            <Link href="/laboratories/rooms">
-              <Button>กลับรายการห้อง</Button>
-            </Link>
-          </Space>
-        }
+        status={<Tag color={LAB_STATUS_COLORS[lab.status]}>{LAB_STATUS_LABELS[lab.status]}</Tag>}
+        back={{ href: "/laboratories/rooms", label: "กลับรายการห้อง" }}
       />
 
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={14}>
           <div className={styles.stack}>
-            <SectionCard title="ข้อมูลห้อง">
-              <div className={styles.stack}>
-                <Descriptions column={{ xs: 1, md: 2 }} size="small" items={info} />
-                {lab.description ? <div className={styles.preWrap}>{lab.description}</div> : null}
-                {can.manage ? (
-                  <details className={styles.disclosure}>
-                    <summary>แก้ไขข้อมูลห้อง</summary>
+            <SectionCard
+              title="ข้อมูลห้อง"
+              extra={
+                can.manage ? (
+                  <ActionPanel label="แก้ไขข้อมูลห้อง" size="small">
                     <LaboratoryForm
                       lab={lab}
                       departments={withCurrent(departments, {
@@ -115,12 +103,53 @@ export default async function LaboratoryDetailPage({
                           : null,
                       )}
                     />
-                  </details>
-                ) : null}
+                  </ActionPanel>
+                ) : null
+              }
+            >
+              <div className={styles.stack}>
+                <Descriptions column={{ xs: 1, md: 2 }} size="small" items={info} />
+                {lab.description ? <div className={styles.preWrap}>{lab.description}</div> : null}
               </div>
             </SectionCard>
 
-            <SectionCard title={`เครื่องคอมพิวเตอร์และอุปกรณ์ในห้อง (${detail.devices.length})`}>
+            <SectionCard
+              title={`เครื่องคอมพิวเตอร์และอุปกรณ์ในห้อง (${detail.devices.length})`}
+              extra={
+                can.manage && lab.status !== "CLOSED" ? (
+                  <ActionPanel label="ติดตั้งเครื่อง" title="ติดตั้งเครื่องในห้อง" kind="dialog" size="small">
+                    <ActionForm
+                      action={installDeviceAction}
+                      fields={fields}
+                      submitLabel="บันทึกการติดตั้ง"
+                      className={styles.form}
+                      resetOnSuccess
+                    >
+                      <div className={styles.grid}>
+                        <SelectField
+                          id="install-asset"
+                          name="assetId"
+                          label="ทรัพย์สินจากทะเบียน"
+                          required
+                          emptyLabel="เลือกทรัพย์สิน"
+                          options={installable.map((asset) => ({
+                            value: asset.id,
+                            label: `${asset.assetCode} ${asset.name}`,
+                          }))}
+                        />
+                        <TextField
+                          id="install-position"
+                          name="position"
+                          label="ตำแหน่ง (เช่น PC-01)"
+                          required
+                          maxLength={32}
+                        />
+                      </div>
+                    </ActionForm>
+                  </ActionPanel>
+                ) : null
+              }
+            >
               <div className={styles.stack}>
                 <RecordList
                   emptyText="ยังไม่มีเครื่องในห้อง"
@@ -138,8 +167,12 @@ export default async function LaboratoryDetailPage({
                     at: `ติดตั้ง ${formatThaiDateTime(device.installedAt)}`,
                     body: device.asset.specification,
                     extra: can.manage ? (
-                      <details className={styles.disclosure}>
-                        <summary>ถอดเครื่อง</summary>
+                      <ActionPanel
+                        label="ถอดเครื่อง"
+                        title={`ถอดเครื่อง ${device.position}`}
+                        kind="dialog"
+                        size="small"
+                      >
                         <ActionForm
                           action={removeDeviceAction}
                           fields={{ ...fields, deviceId: device.id }}
@@ -154,53 +187,31 @@ export default async function LaboratoryDetailPage({
                             required
                           />
                         </ActionForm>
-                      </details>
+                      </ActionPanel>
                     ) : null,
                   }))}
                 />
-                {can.manage && lab.status !== "CLOSED" ? (
-                  <ActionForm
-                    action={installDeviceAction}
-                    fields={fields}
-                    submitLabel="ติดตั้งเครื่อง"
-                    className={styles.form}
-                    resetOnSuccess
-                  >
-                    <div className={styles.grid}>
-                      <SelectField
-                        id="install-asset"
-                        name="assetId"
-                        label="ทรัพย์สินจากทะเบียน"
-                        required
-                        emptyLabel="เลือกทรัพย์สิน"
-                        options={installable.map((asset) => ({
-                          value: asset.id,
-                          label: `${asset.assetCode} ${asset.name}`,
-                        }))}
-                      />
-                      <TextField
-                        id="install-position"
-                        name="position"
-                        label="ตำแหน่ง (เช่น PC-01)"
-                        required
-                        maxLength={32}
-                      />
-                    </div>
-                  </ActionForm>
-                ) : null}
                 {detail.removedDevices.length > 0 ? (
-                  <details className={styles.disclosure}>
-                    <summary>ประวัติเครื่องที่ถอดออก ({detail.removedDevices.length})</summary>
-                    <RecordList
-                      entries={detail.removedDevices.map((device) => ({
-                        id: device.id,
-                        title: `${device.position} · ${device.asset.assetCode} ${device.asset.name}`,
-                        by: device.removedByName ?? undefined,
-                        at: device.removedAt!,
-                        body: device.removeReason,
-                      }))}
-                    />
-                  </details>
+                  <Collapse
+                    items={[
+                      {
+                        key: "removed",
+                        label: `ประวัติเครื่องที่ถอดออก (${detail.removedDevices.length})`,
+                        children: (
+                          <RecordList
+                            variant="timeline"
+                            entries={detail.removedDevices.map((device) => ({
+                              id: device.id,
+                              title: `${device.position} · ${device.asset.assetCode} ${device.asset.name}`,
+                              by: device.removedByName ?? undefined,
+                              at: device.removedAt!,
+                              body: device.removeReason,
+                            }))}
+                          />
+                        ),
+                      },
+                    ]}
+                  />
                 ) : null}
               </div>
             </SectionCard>
@@ -228,11 +239,11 @@ export default async function LaboratoryDetailPage({
 
         <Col xs={24} xl={10}>
           <div className={styles.stack}>
-            <SectionCard title="การตรวจห้อง">
-              <div className={styles.stack}>
-                {can.inspect ? (
-                  <details className={styles.disclosure}>
-                    <summary>บันทึกผลตรวจ</summary>
+            <SectionCard
+              title="การตรวจห้อง"
+              extra={
+                can.inspect ? (
+                  <ActionPanel label="บันทึกผลตรวจ" size="small">
                     <ActionForm
                       action={recordInspectionAction}
                       fields={fields}
@@ -275,8 +286,11 @@ export default async function LaboratoryDetailPage({
                       </div>
                       <TextAreaField id="inspect-notes" name="notes" label="ปัญหาที่พบและการติดตาม" />
                     </ActionForm>
-                  </details>
-                ) : null}
+                  </ActionPanel>
+                ) : null
+              }
+            >
+              <div className={styles.stack}>
                 <RecordList
                   entries={detail.inspections.map((row) => ({
                     id: row.id,
@@ -289,11 +303,11 @@ export default async function LaboratoryDetailPage({
               </div>
             </SectionCard>
 
-            <SectionCard title="การใช้ห้องปฏิบัติการ">
-              <div className={styles.stack}>
-                {can.inspect && lab.status === "ACTIVE" ? (
-                  <details className={styles.disclosure}>
-                    <summary>บันทึกการใช้ห้อง</summary>
+            <SectionCard
+              title="การใช้ห้องปฏิบัติการ"
+              extra={
+                can.inspect && lab.status === "ACTIVE" ? (
+                  <ActionPanel label="บันทึกการใช้ห้อง" size="small">
                     <ActionForm
                       action={recordUsageAction}
                       fields={fields}
@@ -328,8 +342,11 @@ export default async function LaboratoryDetailPage({
                         />
                       </div>
                     </ActionForm>
-                  </details>
-                ) : null}
+                  </ActionPanel>
+                ) : null
+              }
+            >
+              <div className={styles.stack}>
                 <RecordList
                   entries={detail.usages.map((row) => ({
                     id: row.id,

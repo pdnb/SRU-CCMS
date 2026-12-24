@@ -4,6 +4,7 @@ import {
   rescheduleDue,
   resumedResolutionDue,
   selectPolicy,
+  slaElapsedPercent,
   slaState,
 } from "@/modules/helpdesk/sla";
 
@@ -93,5 +94,28 @@ describe("slaState", () => {
         now: at(input.now),
       }),
     ).toBe(expected);
+  });
+});
+
+describe("slaElapsedPercent", () => {
+  const start = at("08:00");
+  const open = { start, due: at("12:00"), doneAt: null };
+
+  it.each([
+    ["just filed", { ...open, now: start }, 0],
+    ["halfway", { ...open, now: at("10:00") }, 50],
+    ["a minute left", { ...open, now: at("11:59") }, 99],
+    ["at the deadline", { ...open, now: at("12:00") }, 100],
+    ["long overdue", { ...open, now: at("20:00") }, 100],
+    ["done early", { ...open, doneAt: at("09:00"), now: at("20:00") }, 25],
+    ["waiting", { ...open, pausedAt: at("11:00"), now: at("20:00") }, 75],
+    ["a clock behind the server's", { ...open, now: at("07:00") }, 0],
+    ["a deadline that has passed at filing", { ...open, due: start, now: start }, 100],
+  ])("%s", (_name, input, expected) => {
+    expect(slaElapsedPercent(input)).toBe(expected);
+  });
+
+  it("has no share without a deadline", () => {
+    expect(slaElapsedPercent({ ...open, due: null, now: at("10:00") })).toBeNull();
   });
 });

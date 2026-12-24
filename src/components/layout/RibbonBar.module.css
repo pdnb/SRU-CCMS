@@ -2,82 +2,62 @@
   position: relative;
 }
 
-.strip {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  padding: 0 8px;
-  /* White on this blue is 6.4:1; see ADR-0010. */
+.ribbon .strip {
+  margin: 0;
+  /* The button that collapses the ribbon sits at the end. */
+  padding: 3px 44px 0 8px;
   background: var(--app-primary);
 }
 
-.tabs {
-  display: flex;
-  flex: 1;
-  gap: 2px;
-  min-width: 0;
-  /* Room for the focus ring, which the scroll container would otherwise clip. */
-  padding: 3px 3px 0;
-  overflow-x: auto;
-  scrollbar-width: none;
+.ribbon .strip::before {
+  border-bottom: 0;
 }
 
-.tab {
-  flex-shrink: 0;
-  padding: 6px 14px 7px;
-  border: 0;
-  border-radius: 6px 6px 0 0;
-  background: transparent;
-  color: #ffffff;
-  font: inherit;
-  font-size: 14px;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.tab:hover {
+.strip :global(.ant-tabs-tab:not(.ant-tabs-tab-active):hover) {
   background: rgba(255, 255, 255, 0.14);
-}
-
-.tab[aria-selected="true"] {
-  background: var(--app-ribbon-bg);
-  color: var(--app-primary);
-  font-weight: 600;
 }
 
 /* Collapsed: no panel to join, so the tab of the current group is only underlined. */
-.tab.tabClosed[aria-selected="true"] {
+.ribbon .closed.closed :global(.ant-tabs-tab-active) {
   background: transparent;
-  color: #ffffff;
   box-shadow: inset 0 -3px 0 #ffffff;
 }
 
-.toggle {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 28px;
-  margin-bottom: 4px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
+.ribbon .closed.closed :global(.ant-tabs-tab-active .ant-tabs-tab-btn) {
   color: #ffffff;
-  cursor: pointer;
 }
 
-.toggle:hover {
+/* Ant Design announces "Tab 1 of 9" in English on top of the browser's own. */
+.strip :global(.ant-tabs-tab-btn [aria-live]) {
+  display: none;
+}
+
+.ribbon .strip :global(.ant-tabs-nav-more) {
+  color: #ffffff;
+}
+
+.ribbon .toggle.toggle {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  color: #ffffff;
+}
+
+.ribbon .toggle.toggle:hover {
   background: rgba(255, 255, 255, 0.14);
 }
 
+.toggle:focus-visible,
 .strip :focus-visible {
   outline-color: #ffffff;
-  outline-offset: -2px;
 }
 
-.strip .tab[aria-selected="true"]:not(.tabClosed):focus-visible {
+.strip :global(.ant-tabs-tab-active) :focus-visible {
   outline-color: var(--app-primary);
+}
+
+.closed :global(.ant-tabs-tab-active) :focus-visible {
+  outline-color: #ffffff;
 }
 
 .panel {
@@ -89,11 +69,7 @@
   border-bottom: 1px solid var(--app-border);
 }
 
-.panel[hidden] {
-  display: none;
-}
-
-.overlay {
+.ribbon .overlay {
   position: absolute;
   top: 100%;
   right: 0;
@@ -130,44 +106,34 @@
   display: flex;
 }
 
-.button {
-  display: flex;
+.buttons .button {
   flex-direction: column;
-  align-items: center;
   gap: 4px;
   width: max-content;
   min-width: 76px;
   max-width: 104px;
+  height: auto;
   padding: 6px 6px 4px;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  color: var(--app-text);
-  text-align: center;
+  white-space: normal;
 }
 
-a.button:hover {
+.buttons .button:not(:disabled):hover {
   background: #e6f0ff;
 }
 
-.button[aria-current="page"] {
+.buttons .button[aria-current="page"] {
   background: #d6e4ff;
   border-color: #85a5ff;
   font-weight: 600;
 }
 
-.disabled {
-  color: var(--app-muted);
-  cursor: not-allowed;
-}
-
-.icon {
+.buttons .button :global(.ant-btn-icon) {
   font-size: 24px;
   line-height: 1;
-  color: var(--app-primary);
 }
 
-.disabled .icon {
-  color: inherit;
+.buttons .button:not(:disabled) :global(.ant-btn-icon) {
+  color: var(--app-primary);
 }
 
 .label {

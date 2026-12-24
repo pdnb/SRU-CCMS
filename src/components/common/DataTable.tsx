@@ -4,9 +4,10 @@
  * Table fed with plain, serialisable cells so Server Components can build rows
  * (dates and money already formatted) without a client component per entity.
  */
-import { useEffect, useRef } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
-import { Table, Tag } from "antd";
+import { Tag } from "antd";
+import { RecordTable, type TableSort } from "./RecordTable";
 import styles from "./records.module.css";
 
 export interface TagCell {
@@ -15,7 +16,17 @@ export interface TagCell {
 }
 
 export type Cell =
-  string | number | null | { text?: string; href?: string; sub?: string; tags?: TagCell[] };
+  | string
+  | number
+  | null
+  | {
+      text?: string;
+      href?: string;
+      sub?: string;
+      tags?: TagCell[];
+      /** Anything already rendered, such as the button that edits the row. */
+      node?: ReactNode;
+    };
 
 export interface DataColumn {
   key: string;
@@ -48,6 +59,7 @@ function renderCell(cell: Cell | undefined) {
           {tag.label}
         </Tag>
       ))}
+      {cell.node}
     </div>
   );
 }
@@ -55,39 +67,30 @@ function renderCell(cell: Cell | undefined) {
 export function DataTable({
   columns,
   rows,
-  emptyText = "ยังไม่มีข้อมูล",
-  minWidth = 720,
+  emptyText,
+  minWidth,
+  sort,
+  sortable,
 }: {
   columns: DataColumn[];
   rows: DataRow[];
   emptyText?: string;
   minWidth?: number;
+  sort?: TableSort;
+  sortable?: Readonly<Record<string, string>>;
 }) {
-  const container = useRef<HTMLDivElement>(null);
-
-  // A table wider than the screen scrolls sideways; the keyboard must reach it.
-  useEffect(() => {
-    const scroller = container.current?.querySelector(".ant-table-content");
-    if (!scroller) return;
-    scroller.setAttribute("tabindex", "0");
-    scroller.setAttribute("role", "group");
-    scroller.setAttribute("aria-label", "ตารางข้อมูล เลื่อนแนวนอนได้");
-  });
-
   return (
-    <div ref={container}>
-      <Table<DataRow>
-        rowKey="key"
-        columns={columns.map((column) => ({
-          ...column,
-          render: (_value: unknown, row: DataRow) => renderCell(row.cells[column.key]),
-        }))}
-        dataSource={rows}
-        pagination={false}
-        size="middle"
-        scroll={{ x: minWidth }}
-        locale={{ emptyText }}
-      />
-    </div>
+    <RecordTable<DataRow>
+      rowKey="key"
+      columns={columns.map((column) => ({
+        ...column,
+        render: (_value: unknown, row: DataRow) => renderCell(row.cells[column.key]),
+      }))}
+      dataSource={rows}
+      emptyText={emptyText}
+      minWidth={minWidth}
+      sort={sort}
+      sortable={sortable}
+    />
   );
 }

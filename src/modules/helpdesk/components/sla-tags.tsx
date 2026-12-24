@@ -1,4 +1,6 @@
-import { Tag } from "antd";
+import { Progress, Tag, type ProgressProps } from "antd";
+import styles from "@/components/common/records.module.css";
+import { formatThaiDateTime } from "@/lib/datetime/format";
 import {
   PRIORITY_COLORS,
   PRIORITY_LABELS,
@@ -21,3 +23,50 @@ export const TicketPriorityTag = ({ priority }: { priority: TicketPriority }) =>
 export const SlaTag = ({ state }: { state: SlaState }) => (
   <Tag color={SLA_STATE_COLORS[state]}>{SLA_STATE_LABELS[state]}</Tag>
 );
+
+/** From this share on, an open deadline is shown as close. */
+const NEAR_PERCENT = 75;
+
+function barLook(state: SlaState, percent: number): Pick<ProgressProps, "status" | "strokeColor"> {
+  if (state === "BREACHED") return { status: "exception" };
+  if (state === "MET") return { status: "success" };
+  return { status: "normal", strokeColor: percent >= NEAR_PERCENT ? "#d46b08" : undefined };
+}
+
+/** One SLA milestone: its state, the share of time used, and its dates. */
+export function SlaMilestone({
+  label,
+  state,
+  percent,
+  due,
+  doneLabel,
+  doneAt,
+}: {
+  label: string;
+  state: SlaState;
+  percent: number | null;
+  due: Date | null;
+  doneLabel: string;
+  doneAt: Date | null;
+}) {
+  return (
+    <div>
+      <div className={styles.row}>
+        <strong>{label}</strong>
+        <SlaTag state={state} />
+      </div>
+      {percent === null ? null : (
+        <Progress
+          percent={percent}
+          size="small"
+          aria-label={`${label}: ใช้เวลาไป ${percent}%`}
+          {...barLook(state, percent)}
+        />
+      )}
+      <div className={styles.meta}>
+        {due ? `กำหนด ${formatThaiDateTime(due)}` : "ไม่มีกำหนด"}
+        {doneAt ? ` · ${doneLabel} ${formatThaiDateTime(doneAt)}` : null}
+      </div>
+    </div>
+  );
+}

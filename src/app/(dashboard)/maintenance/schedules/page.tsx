@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
 import { DataTable } from "@/components/common/DataTable";
 import { FilterSelect, ListFilterForm } from "@/components/common/ListFilterForm";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PaginationLinks } from "@/components/common/Pagination";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -39,9 +38,9 @@ export default async function MaintenanceSchedulesPage({
         description="แผนตามรอบของทรัพย์สินและระบบ วันครบกำหนดคำนวณจากรอบของแผน"
         extra={
           can(context, "maintenance.schedules.manage") ? (
-            <Link href="/maintenance/schedules/new">
-              <Button type="primary">สร้างแผน</Button>
-            </Link>
+            <LinkButton href="/maintenance/schedules/new" type="primary">
+              สร้างแผน
+            </LinkButton>
           ) : null
         }
       />
@@ -66,6 +65,8 @@ export default async function MaintenanceSchedulesPage({
           />
         </ListFilterForm>
         <DataTable
+          sort={{ by: query.sort, order: query.order }}
+          sortable={{ schedule: "title" }}
           minWidth={980}
           emptyText="ไม่พบแผนบำรุงรักษา"
           columns={[

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ActionState } from "@/modules/identity/action-state";
@@ -7,6 +7,7 @@ import {
   MasterDataCategoryEditForm,
   MasterDataItemEditForm,
 } from "@/modules/system/components/master-data-edit-forms";
+import { renderApp } from "../helpers/render";
 
 const spyAction = () =>
   vi.fn(async (previous: ActionState, formData: FormData): Promise<ActionState> => {
@@ -20,7 +21,7 @@ const submitted = (action: ReturnType<typeof spyAction>) =>
 describe("master data edit forms", () => {
   it("submits a relabelled item with its identity and unchanged settings", async () => {
     const action = spyAction();
-    render(
+    renderApp(
       <MasterDataItemEditForm
         action={action}
         lockCode
@@ -36,7 +37,7 @@ describe("master data edit forms", () => {
       />,
     );
 
-    const label = screen.getByLabelText("ชื่อรายการ");
+    const label = screen.getByRole("textbox", { name: "ชื่อรายการ" });
     await userEvent.clear(label);
     await userEvent.type(label, "ใหม่");
     await userEvent.click(screen.getByRole("button", { name: "บันทึกรายการ" }));
@@ -50,19 +51,19 @@ describe("master data edit forms", () => {
       sortOrder: "3",
       isActive: "true",
     });
-    expect(screen.getByLabelText("รหัส")).toHaveAttribute("readonly");
+    expect(screen.getByRole("textbox", { name: "รหัส" })).toHaveAttribute("readonly");
   });
 
   it("submits a renamed category", async () => {
     const action = spyAction();
-    render(
+    renderApp(
       <MasterDataCategoryEditForm
         action={action}
         category={{ id: "cat-1", code: "TYPE", name: "เดิม", description: "" }}
       />,
     );
 
-    const name = screen.getByLabelText("ชื่อหมวดหมู่");
+    const name = screen.getByRole("textbox", { name: "ชื่อหมวดหมู่" });
     await userEvent.clear(name);
     await userEvent.type(name, "ใหม่");
     await userEvent.click(screen.getByRole("button", { name: "บันทึกหมวดหมู่" }));

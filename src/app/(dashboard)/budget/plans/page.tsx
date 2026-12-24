@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
 import { DataTable } from "@/components/common/DataTable";
-import { toOptions } from "@/components/common/fields";
+import { LinkButton } from "@/components/common/LinkButton";
+import { toOptions } from "@/components/common/field-utils";
 import { FilterSelect, ListFilterForm } from "@/components/common/ListFilterForm";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PaginationLinks } from "@/components/common/Pagination";
@@ -49,9 +48,9 @@ export default async function BudgetPlansPage({
         description="แผนงบตามปีงบประมาณ หน่วยงาน และแหล่งเงิน พร้อมยอดคงเหลือ"
         extra={
           can(context, "budget.plans.manage") ? (
-            <Link href="/budget/plans/new">
-              <Button type="primary">สร้างแผนงบประมาณ</Button>
-            </Link>
+            <LinkButton href="/budget/plans/new" type="primary">
+              สร้างแผนงบประมาณ
+            </LinkButton>
           ) : null
         }
       />
@@ -95,6 +94,8 @@ export default async function BudgetPlansPage({
           />
         </ListFilterForm>
         <DataTable
+          sort={{ by: query.sort, order: query.order }}
+          sortable={{ plan: "name", total: "totalAmount" }}
           minWidth={960}
           emptyText="ไม่พบแผนงบประมาณ"
           columns={[

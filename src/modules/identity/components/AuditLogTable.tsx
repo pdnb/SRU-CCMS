@@ -1,7 +1,8 @@
 "use client";
 
-import { Table, Tag, Typography } from "antd";
+import { Tag, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
+import { RecordTable } from "@/components/common/RecordTable";
 
 export interface AuditLogTableRow {
   id: string;
@@ -54,16 +55,11 @@ const columns: ColumnsType<AuditLogTableRow> = [
 
 export function AuditLogTable({ rows }: { rows: AuditLogTableRow[] }) {
   return (
-    <Table<AuditLogTableRow>
-      rowKey="id"
+    <RecordTable<AuditLogTableRow>
       columns={columns}
       dataSource={rows}
-      pagination={false}
-      scroll={{ x: 1000 }}
-      locale={{ emptyText: "ไม่พบบันทึกการตรวจสอบตามเงื่อนไขที่ค้นหา" }}
-      expandable={{
-        rowExpandable: () => false,
-      }}
+      minWidth={1000}
+      emptyText="ไม่พบบันทึกการตรวจสอบตามเงื่อนไขที่ค้นหา"
     />
   );
 }

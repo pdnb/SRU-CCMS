@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PaginationLinks } from "@/components/common/Pagination";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -50,9 +49,9 @@ export default async function PersonnelPage({ searchParams }: PersonnelPageProps
         extra={
           hasPermission(access.permissions, "organization.personnel.create") &&
           canManagePersonnelRecords(scope) ? (
-            <Link href="/organization/personnel/new">
-              <Button type="primary">เพิ่มบุคลากร</Button>
-            </Link>
+            <LinkButton href="/organization/personnel/new" type="primary">
+              เพิ่มบุคลากร
+            </LinkButton>
           ) : null
         }
       />
@@ -103,7 +102,7 @@ export default async function PersonnelPage({ searchParams }: PersonnelPageProps
           />
         </ListFilterForm>
 
-        <PersonnelTable rows={result.rows} />
+        <PersonnelTable sort={{ by: query.sort, order: query.order }} rows={result.rows} />
         <PaginationLinks
           page={result.page}
           totalPages={result.totalPages}

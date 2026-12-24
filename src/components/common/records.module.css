@@ -1,13 +1,14 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
+  max-width: 960px;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -17,32 +18,24 @@
   color: var(--app-text);
 }
 
+.required {
+  color: var(--app-danger);
+}
+
 .hint {
   font-size: 12px;
   color: var(--app-muted);
 }
 
-.control {
-  width: 100%;
-  min-height: 32px;
-  padding: 6px 10px;
-  border: 1px solid var(--app-border);
-  border-radius: 6px;
-  font-family: inherit;
-  font-size: 13px;
-  background: #fff;
-}
-
-.textarea {
-  composes: control;
-  min-height: 72px;
-  resize: vertical;
-}
-
-.grid {
+.grid,
+.gridThree {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 16px 12px;
+}
+
+.gridThree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .checkList {
@@ -56,18 +49,22 @@
   border-radius: 6px;
 }
 
-.check {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-}
-
 .fieldset {
   margin: 0;
   padding: 10px 12px;
   border: 1px solid var(--app-border);
   border-radius: 6px;
+}
+
+.permissions.permissions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 4px 8px;
+}
+
+/* The stack already leaves the space below the headline numbers. */
+.stack > [data-stat-bar] {
+  margin-bottom: 0;
 }
 
 .stack {
@@ -90,6 +87,20 @@
   border-bottom: 1px solid var(--app-border);
 }
 
+/* What the entry says, and what can be done with it at the end of the row. */
+.entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.entryBody {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
 .item:last-child {
   padding-bottom: 0;
   border-bottom: none;
@@ -103,6 +114,51 @@
   gap: 8px;
 }
 
+.comment {
+  display: flex;
+  gap: 12px;
+}
+
+.comment .avatar.avatar {
+  flex-shrink: 0;
+  background: #e6f4ff;
+  color: #003eb3;
+}
+
+.commentBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.commentHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.field .dropIcon.dropIcon {
+  font-size: 28px;
+  color: var(--app-primary);
+}
+
+/* Links that sit in running text need more than color to stand out. */
+.item a:not([class]) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.roleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.roleRow .roleScope {
+  max-width: 180px;
+}
+
 .meta {
   font-size: 12px;
   color: var(--app-muted);
@@ -113,18 +169,9 @@
   overflow-wrap: anywhere;
 }
 
-.disclosure summary {
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 13px;
-}
-
-.disclosure[open] summary {
-  margin-bottom: 12px;
-}
-
 @media (max-width: 767px) {
-  .grid {
+  .grid,
+  .gridThree {
     grid-template-columns: 1fr;
   }
 }

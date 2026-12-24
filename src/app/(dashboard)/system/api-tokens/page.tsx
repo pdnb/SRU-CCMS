@@ -1,3 +1,4 @@
+import styles from "@/components/common/records.module.css";
 import type { Metadata } from "next";
 import { ActionForm } from "@/components/common/ActionForm";
 import { DataTable } from "@/components/common/DataTable";
@@ -40,51 +41,56 @@ export default async function ApiTokensPage() {
         title="โทเค็น API"
         description="สำหรับระบบภายนอกที่เรียก /api/v1 สิทธิ์ของโทเค็นไม่เกินบัญชีเจ้าของ แนะนำให้สร้างบัญชีแยกสำหรับแต่ละระบบ"
       />
-      <SectionCard title="ออกโทเค็นใหม่">
-        <ApiTokenForm
-          owners={users.map((user) => ({
-            value: user.id,
-            label: `${displayNameOf(user)}${user.username ? ` (@${user.username})` : ""}`,
-          }))}
-        />
-      </SectionCard>
-      <SectionCard title={`โทเค็นทั้งหมด (${tokens.length})`}>
-        <DataTable
-          minWidth={900}
-          emptyText="ยังไม่มีโทเค็น"
-          columns={[
-            { key: "name", title: "ชื่อ" },
-            { key: "scopes", title: "ขอบเขต" },
-            { key: "expires", title: "หมดอายุ", width: 180 },
-            { key: "used", title: "ใช้ล่าสุด", width: 180 },
-            { key: "state", title: "สถานะ", width: 130 },
-          ]}
-          rows={tokens.map((token) => ({
-            key: token.id,
-            cells: {
-              name: { text: token.name, sub: `${token.prefix}… · ${token.ownerName}` },
-              scopes: token.scopes.join(", "),
-              expires: formatThaiDateTime(token.expiresAt),
-              used: token.lastUsedAt ? formatThaiDateTime(token.lastUsedAt) : "ยังไม่เคยใช้",
-              state: { tags: [STATES[token.state as keyof typeof STATES]] },
-            },
-          }))}
-        />
-        {tokens
-          .filter((token) => token.state === "ACTIVE")
-          .map((token) => (
-            <ActionForm
-              key={token.id}
-              action={revokeApiTokenAction}
-              fields={{ tokenId: token.id }}
-              submitLabel={`เพิกถอน: ${token.name} (${token.prefix}…)`}
-              confirmText="เพิกถอนโทเค็นนี้? ระบบที่ใช้อยู่จะเรียก API ไม่ได้ทันที"
-              primary={false}
-              danger
-              size="small"
-            />
-          ))}
-      </SectionCard>
+      <div className={styles.stack}>
+        <SectionCard title="ออกโทเค็นใหม่">
+          <ApiTokenForm
+            owners={users.map((user) => ({
+              value: user.id,
+              label: `${displayNameOf(user)}${user.username ? ` (@${user.username})` : ""}`,
+            }))}
+          />
+        </SectionCard>
+        <SectionCard title={`โทเค็นทั้งหมด (${tokens.length})`}>
+          <DataTable
+            minWidth={900}
+            emptyText="ยังไม่มีโทเค็น"
+            columns={[
+              { key: "name", title: "ชื่อ" },
+              { key: "scopes", title: "ขอบเขต" },
+              { key: "expires", title: "หมดอายุ", width: 180 },
+              { key: "used", title: "ใช้ล่าสุด", width: 180 },
+              { key: "state", title: "สถานะ", width: 130 },
+              { key: "revoke", title: "จัดการ", width: 220 },
+            ]}
+            rows={tokens.map((token) => ({
+              key: token.id,
+              cells: {
+                name: { text: token.name, sub: `${token.prefix}… · ${token.ownerName}` },
+                scopes: token.scopes.join(", "),
+                expires: formatThaiDateTime(token.expiresAt),
+                used: token.lastUsedAt ? formatThaiDateTime(token.lastUsedAt) : "ยังไม่เคยใช้",
+                state: { tags: [STATES[token.state as keyof typeof STATES]] },
+                revoke:
+                  token.state === "ACTIVE"
+                    ? {
+                        node: (
+                          <ActionForm
+                            action={revokeApiTokenAction}
+                            fields={{ tokenId: token.id }}
+                            submitLabel={`เพิกถอน: ${token.name} (${token.prefix}…)`}
+                            confirmText="เพิกถอนโทเค็นนี้? ระบบที่ใช้อยู่จะเรียก API ไม่ได้ทันที"
+                            primary={false}
+                            danger
+                            size="small"
+                          />
+                        ),
+                      }
+                    : null,
+              },
+            }))}
+          />
+        </SectionCard>
+      </div>
     </>
   );
 }

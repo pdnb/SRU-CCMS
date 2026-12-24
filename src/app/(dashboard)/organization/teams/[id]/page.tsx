@@ -1,8 +1,12 @@
+import { ActionForm } from "@/components/common/ActionForm";
+import { RecordActions } from "@/components/common/RecordActions";
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Alert, Button, Col, Row, Space, Tag } from "antd";
-import { Paragraph, Text, Title } from "@/components/common/antd";
+import { Alert, Col, Row, Space, Tag, Descriptions } from "antd";
 import { PageHeader } from "@/components/common/PageHeader";
+import { RecordList } from "@/components/common/RecordList";
+import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
 import { formatThaiDate } from "@/lib/datetime/format";
 import { loadOrNotFound } from "@/lib/http/load-or-not-found";
@@ -17,7 +21,6 @@ import {
   EndTeamMemberForm,
   TeamMemberForm,
 } from "@/modules/organization/components/personnel-forms";
-import { ConfirmActionForm } from "@/components/common/ConfirmActionForm";
 import { deleteTeamAction, updateTeamAction } from "@/modules/organization/actions/team-actions";
 
 export const dynamic = "force-dynamic";
@@ -56,13 +59,31 @@ export default async function TeamDetailPage({ params, searchParams }: TeamDetai
       <PageHeader
         title={team.name}
         description={`${team.code} · ${team.department.name}`}
+        status={team.isActive ? <Tag color="green">ใช้งาน</Tag> : <Tag>ปิดใช้งาน</Tag>}
+        back={{ href: "/organization/teams", label: "กลับรายการทีมงาน" }}
         extra={
-          <Space>
-            {team.isActive ? <Tag color="green">ใช้งาน</Tag> : <Tag>ปิดใช้งาน</Tag>}
-            <Link href="/organization/teams">
-              <Button>กลับรายการทีมงาน</Button>
-            </Link>
-          </Space>
+          <RecordActions
+            actions={[
+              {
+                key: "delete",
+                label: "ลบทีมงาน",
+                danger: true,
+                kind: "dialog",
+                offered: canDelete,
+                content: (
+                  <ActionForm
+                    action={deleteTeamAction}
+                    fields={{ teamId: team.id }}
+                    submitLabel="ยืนยันลบทีมงาน"
+                    danger
+                    className={styles.form}
+                  >
+                    <span>ลบได้เฉพาะทีมที่ไม่มีประวัติสมาชิก การลบย้อนกลับไม่ได้</span>
+                  </ActionForm>
+                ),
+              },
+            ]}
+          />
         }
       />
 
@@ -72,114 +93,111 @@ export default async function TeamDetailPage({ params, searchParams }: TeamDetai
 
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={13}>
-          <SectionCard title="ข้อมูลทีมงาน">
-            {canUpdate ? (
-              <TeamForm
-                action={updateTeamAction}
-                departments={departments}
-                data={{
-                  id: team.id,
-                  departmentId: team.departmentId,
-                  code: team.code,
-                  name: team.name,
-                  description: team.description ?? "",
-                  isActive: team.isActive,
-                }}
+          <div className={styles.stack}>
+            <SectionCard
+              title="ข้อมูลทีมงาน"
+              extra={
+                canUpdate ? (
+                  <ActionPanel label="แก้ไขทีมงาน" size="small">
+                    <TeamForm
+                      action={updateTeamAction}
+                      departments={departments}
+                      data={{
+                        id: team.id,
+                        departmentId: team.departmentId,
+                        code: team.code,
+                        name: team.name,
+                        description: team.description ?? "",
+                        isActive: team.isActive,
+                      }}
+                    />
+                  </ActionPanel>
+                ) : null
+              }
+            >
+              <Descriptions
+                column={{ xs: 1, md: 2 }}
+                size="small"
+                items={[
+                  { key: "code", label: "รหัส", children: team.code },
+                  { key: "dep", label: "หน่วยงาน", children: team.department.name },
+                  { key: "desc", label: "คำอธิบาย", children: team.description ?? "—" },
+                ]}
               />
-            ) : (
-              <Paragraph type="secondary">{team.description || "ไม่มีคำอธิบาย"}</Paragraph>
-            )}
-          </SectionCard>
+            </SectionCard>
 
-          <div style={{ marginTop: 16 }}>
-            <SectionCard title={`สมาชิกปัจจุบัน (${currentMembers.length})`}>
-              {currentMembers.length > 0 ? (
-                <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 2.2 }}>
-                  {currentMembers.map((member) => (
-                    <li key={member.id}>
+            <SectionCard
+              title={`สมาชิกปัจจุบัน (${currentMembers.length})`}
+              extra={
+                canManageMembers ? (
+                  <ActionPanel label="เพิ่มสมาชิก" title="เพิ่มสมาชิกในทีม" size="small">
+                    <TeamMemberForm
+                      teamId={team.id}
+                      personnel={personnel.map((person) => ({
+                        id: person.id,
+                        label: `${person.displayName} (${person.employeeCode})`,
+                      }))}
+                    />
+                  </ActionPanel>
+                ) : null
+              }
+            >
+              <RecordList
+                emptyText="ยังไม่มีสมาชิกในทีมนี้"
+                entries={currentMembers.map((member) => ({
+                  id: member.id,
+                  title: (
+                    <Space wrap size={8}>
                       <Link href={`/organization/personnel/${member.personnel.id}`}>
                         {member.personnel.displayName}
-                      </Link>{" "}
+                      </Link>
                       {member.role === "LEADER" ? (
                         <Tag color="gold">หัวหน้าทีม</Tag>
                       ) : (
                         <Tag>สมาชิก</Tag>
                       )}
-                      <Text type="secondary" style={{ fontSize: 12 }}>
-                        {" "}
-                        ตั้งแต่ {formatThaiDate(member.startDate)}
-                      </Text>
-                      {canManageMembers ? (
-                        <div style={{ marginTop: 4 }}>
-                          <EndTeamMemberForm memberId={member.id} teamId={team.id} />
-                        </div>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <Text type="secondary">ยังไม่มีสมาชิกในทีมนี้</Text>
-              )}
-              {canManageMembers ? (
-                <div
-                  style={{
-                    marginTop: 16,
-                    borderTop: "1px solid var(--app-border)",
-                    paddingTop: 16,
-                  }}
-                >
-                  <Title level={5}>เพิ่มสมาชิก</Title>
-                  <TeamMemberForm
-                    teamId={team.id}
-                    personnel={personnel.map((person) => ({
-                      id: person.id,
-                      label: `${person.displayName} (${person.employeeCode})`,
-                    }))}
-                  />
-                </div>
-              ) : null}
+                    </Space>
+                  ),
+                  at: `ตั้งแต่ ${formatThaiDate(member.startDate)}`,
+                  extra: canManageMembers ? (
+                    <ActionPanel
+                      label="ถอดออกจากทีม"
+                      title={`ถอด ${member.personnel.displayName} ออกจากทีม`}
+                      kind="dialog"
+                      size="small"
+                      danger
+                    >
+                      <EndTeamMemberForm
+                        memberId={member.id}
+                        memberName={member.personnel.displayName}
+                        teamId={team.id}
+                      />
+                    </ActionPanel>
+                  ) : null,
+                }))}
+              />
             </SectionCard>
           </div>
-
-          {canDelete ? (
-            <div style={{ marginTop: 16 }}>
-              <SectionCard title="โซนอันตราย">
-                <Paragraph type="secondary" style={{ fontSize: 13 }}>
-                  ลบได้เฉพาะทีมที่ไม่มีประวัติสมาชิก
-                </Paragraph>
-                <ConfirmActionForm
-                  action={deleteTeamAction}
-                  confirmText="ยืนยันลบทีมงานนี้?"
-                  fields={{ teamId: team.id }}
-                  label="ลบทีมงาน"
-                  danger
-                />
-              </SectionCard>
-            </div>
-          ) : null}
         </Col>
 
         <Col xs={24} xl={11}>
-          <SectionCard title={`ประวัติสมาชิก (${pastMembers.length})`}>
-            {pastMembers.length > 0 ? (
-              <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9 }}>
-                {pastMembers.map((member) => (
-                  <li key={member.id}>
+          <div className={styles.stack}>
+            <SectionCard title={`ประวัติสมาชิก (${pastMembers.length})`}>
+              <RecordList
+                emptyText="ยังไม่มีประวัติสมาชิกที่สิ้นสุด"
+                entries={pastMembers.map((member) => ({
+                  id: member.id,
+                  title: (
                     <Link href={`/organization/personnel/${member.personnel.id}`}>
                       {member.personnel.displayName}
-                    </Link>{" "}
-                    <Text type="secondary">
-                      {member.role === "LEADER" ? "หัวหน้าทีม" : "สมาชิก"}
-                      {" · "}
-                      {formatThaiDate(member.startDate)} – {formatThaiDate(member.endDate!)}
-                    </Text>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <Text type="secondary">ยังไม่มีประวัติสมาชิกที่สิ้นสุด</Text>
-            )}
-          </SectionCard>
+                    </Link>
+                  ),
+                  by: member.role === "LEADER" ? "หัวหน้าทีม" : "สมาชิก",
+                  at: `${formatThaiDate(member.startDate)} – ${formatThaiDate(member.endDate!)}`,
+                }))}
+              />
+            </SectionCard>
+          </div>
         </Col>
       </Row>
     </>

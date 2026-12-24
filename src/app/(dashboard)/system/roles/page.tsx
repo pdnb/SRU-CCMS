@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { requirePagePermission } from "@/lib/auth/page-guard";
@@ -25,9 +24,9 @@ export default async function RolesPage() {
         description="จัดการบทบาทและการอนุญาตของระบบ"
         extra={
           hasPermission(access.permissions, "system.roles.create") ? (
-            <Link href="/system/roles/new">
-              <Button type="primary">สร้างบทบาท</Button>
-            </Link>
+            <LinkButton href="/system/roles/new" type="primary">
+              สร้างบทบาท
+            </LinkButton>
           ) : null
         }
       />

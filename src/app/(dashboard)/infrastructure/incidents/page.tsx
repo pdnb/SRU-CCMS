@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
 import { DataTable } from "@/components/common/DataTable";
-import { toOptions } from "@/components/common/fields";
+import { LinkButton } from "@/components/common/LinkButton";
+import { toOptions } from "@/components/common/field-utils";
 import { FilterSelect, ListFilterForm } from "@/components/common/ListFilterForm";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PaginationLinks } from "@/components/common/Pagination";
@@ -45,9 +44,9 @@ export default async function IncidentsPage({
         title="เหตุขัดข้องโครงสร้างพื้นฐาน"
         extra={
           can(context, "infrastructure.incidents.report") ? (
-            <Link href="/infrastructure/incidents/new">
-              <Button type="primary">บันทึกเหตุขัดข้อง</Button>
-            </Link>
+            <LinkButton href="/infrastructure/incidents/new" type="primary">
+              บันทึกเหตุขัดข้อง
+            </LinkButton>
           ) : null
         }
       />
@@ -83,6 +82,8 @@ export default async function IncidentsPage({
           />
         </ListFilterForm>
         <DataTable
+          sort={{ by: query.sort, order: query.order }}
+          sortable={{ occurred: "occurredAt", severity: "severity", status: "status" }}
           minWidth={900}
           emptyText="ไม่พบเหตุขัดข้องตามเงื่อนไข"
           columns={[

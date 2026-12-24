@@ -1,8 +1,12 @@
+import { ActionForm } from "@/components/common/ActionForm";
+import { RecordActions } from "@/components/common/RecordActions";
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Alert, Button, Col, Row, Space, Tag } from "antd";
-import { Paragraph, Text } from "@/components/common/antd";
+import { Alert, Col, Row, Tag, Descriptions } from "antd";
 import { PageHeader } from "@/components/common/PageHeader";
+import { RecordList } from "@/components/common/RecordList";
+import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
 import { loadOrNotFound } from "@/lib/http/load-or-not-found";
 import { requirePagePermission } from "@/lib/auth/page-guard";
@@ -14,7 +18,6 @@ import {
 } from "@/modules/organization/department-service";
 import { canManageDepartment } from "@/modules/organization/scope";
 import { DepartmentForm } from "@/modules/organization/components/org-forms";
-import { ConfirmActionForm } from "@/components/common/ConfirmActionForm";
 import {
   deleteDepartmentAction,
   updateDepartmentAction,
@@ -64,118 +67,117 @@ export default async function DepartmentDetailPage({
       <PageHeader
         title={department.name}
         description={`${department.code}${department.shortName ? ` · ${department.shortName}` : ""}`}
+        status={department.isActive ? <Tag color="green">ใช้งาน</Tag> : <Tag>ปิดใช้งาน</Tag>}
+        back={{ href: "/organization/departments", label: "กลับรายการหน่วยงาน" }}
         extra={
-          <Space>
-            {department.isActive ? <Tag color="green">ใช้งาน</Tag> : <Tag>ปิดใช้งาน</Tag>}
-            <Link href="/organization/departments">
-              <Button>กลับรายการหน่วยงาน</Button>
-            </Link>
-          </Space>
+          <RecordActions
+            actions={[
+              {
+                key: "delete",
+                label: "ลบหน่วยงาน",
+                danger: true,
+                kind: "dialog",
+                offered: canDelete,
+                content: (
+                  <ActionForm
+                    action={deleteDepartmentAction}
+                    fields={{ departmentId: department.id }}
+                    submitLabel="ยืนยันลบหน่วยงาน"
+                    danger
+                    className={styles.form}
+                  >
+                    <span>
+                      ลบได้เฉพาะหน่วยงานที่ไม่มีหน่วยงานย่อย ไม่มีทีม และไม่มีประวัติการดำรงตำแหน่ง การลบย้อนกลับไม่ได้
+                    </span>
+                  </ActionForm>
+                ),
+              },
+            ]}
+          />
         }
       />
 
       {search.created === "1" ? (
-        <Alert
-          type="success"
-          showIcon
-          title="สร้างหน่วยงานเรียบร้อยแล้ว"
-          style={{ marginBottom: 16 }}
-        />
+        <Alert type="success" showIcon title="สร้างหน่วยงานเรียบร้อยแล้ว" style={{ marginBottom: 16 }} />
       ) : null}
 
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={13}>
-          <SectionCard title="ข้อมูลหน่วยงาน">
-            {canUpdate ? (
-              <DepartmentForm
-                action={updateDepartmentAction}
-                departments={departments}
-                data={{
-                  id: department.id,
-                  code: department.code,
-                  name: department.name,
-                  shortName: department.shortName ?? "",
-                  description: department.description ?? "",
-                  parentId: department.parentId ?? "",
-                  sortOrder: department.sortOrder,
-                  isActive: department.isActive,
-                }}
+          <div className={styles.stack}>
+            <SectionCard
+              title="ข้อมูลหน่วยงาน"
+              extra={
+                canUpdate ? (
+                  <ActionPanel label="แก้ไขหน่วยงาน" size="small">
+                    <DepartmentForm
+                      action={updateDepartmentAction}
+                      departments={departments}
+                      data={{
+                        id: department.id,
+                        code: department.code,
+                        name: department.name,
+                        shortName: department.shortName ?? "",
+                        description: department.description ?? "",
+                        parentId: department.parentId ?? "",
+                        sortOrder: department.sortOrder,
+                        isActive: department.isActive,
+                      }}
+                    />
+                  </ActionPanel>
+                ) : null
+              }
+            >
+              <Descriptions
+                column={{ xs: 1, md: 2 }}
+                size="small"
+                items={[
+                  { key: "code", label: "รหัส", children: department.code },
+                  { key: "short", label: "ชื่อย่อ", children: department.shortName ?? "—" },
+                  { key: "parent", label: "หน่วยงานแม่", children: department.parent?.name ?? "—" },
+                  { key: "desc", label: "คำอธิบาย", children: department.description ?? "—" },
+                ]}
               />
-            ) : (
-              <Paragraph type="secondary">{department.description || "ไม่มีคำอธิบาย"}</Paragraph>
-            )}
-          </SectionCard>
-
-          {canDelete ? (
-            <div style={{ marginTop: 16 }}>
-              <SectionCard title="โซนอันตราย">
-                <Paragraph type="secondary" style={{ fontSize: 13 }}>
-                  ลบได้เฉพาะหน่วยงานที่ไม่มีหน่วยงานย่อย ไม่มีทีม และไม่มีประวัติการดำรงตำแหน่ง
-                </Paragraph>
-                <ConfirmActionForm
-                  action={deleteDepartmentAction}
-                  confirmText="ยืนยันลบหน่วยงานนี้? การดำเนินการไม่สามารถย้อนกลับได้"
-                  fields={{ departmentId: department.id }}
-                  label="ลบหน่วยงาน"
-                  danger
-                />
-              </SectionCard>
-            </div>
-          ) : null}
+            </SectionCard>
+          </div>
         </Col>
 
         <Col xs={24} xl={11}>
-          <SectionCard title={`หน่วยงานย่อย (${department.children.length})`}>
-            {department.children.length > 0 ? (
-              <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 2 }}>
-                {department.children.map((child) => (
-                  <li key={child.id}>
-                    <Link href={`/organization/departments/${child.id}`}>{child.name}</Link>{" "}
-                    <Text type="secondary">({child.code})</Text>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <Text type="secondary">ไม่มีหน่วยงานย่อย</Text>
-            )}
-          </SectionCard>
-
-          <div style={{ marginTop: 16 }}>
-            <SectionCard title={`ทีมงาน (${department.teams.length})`}>
-              {department.teams.length > 0 ? (
-                <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 2 }}>
-                  {department.teams.map((team) => (
-                    <li key={team.id}>
-                      <Link href={`/organization/teams/${team.id}`}>{team.name}</Link>{" "}
-                      <Text type="secondary">({team.code})</Text>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <Text type="secondary">ยังไม่มีทีมงานในหน่วยงานนี้</Text>
-              )}
+          <div className={styles.stack}>
+            <SectionCard title={`หน่วยงานย่อย (${department.children.length})`}>
+              <RecordList
+                emptyText="ไม่มีหน่วยงานย่อย"
+                entries={department.children.map((child) => ({
+                  id: child.id,
+                  title: <Link href={`/organization/departments/${child.id}`}>{child.name}</Link>,
+                  by: child.code,
+                }))}
+              />
             </SectionCard>
-          </div>
 
-          <div style={{ marginTop: 16 }}>
+            <SectionCard title={`ทีมงาน (${department.teams.length})`}>
+              <RecordList
+                emptyText="ยังไม่มีทีมงานในหน่วยงานนี้"
+                entries={department.teams.map((team) => ({
+                  id: team.id,
+                  title: <Link href={`/organization/teams/${team.id}`}>{team.name}</Link>,
+                  by: team.code,
+                }))}
+              />
+            </SectionCard>
+
             <SectionCard title={`บุคลากรปัจจุบัน (${department.currentPersonnel.length})`}>
-              {department.currentPersonnel.length > 0 ? (
-                <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 2 }}>
-                  {department.currentPersonnel.map((assignment) => (
-                    <li key={assignment.id}>
-                      <Link href={`/organization/personnel/${assignment.personnel.id}`}>
-                        {assignment.personnel.displayName}
-                      </Link>
-                      <Text type="secondary">
-                        {" · "}
-                        {assignment.position?.name ?? "ไม่ระบุตำแหน่ง"}
-                      </Text>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <Text type="secondary">ยังไม่มีบุคลากรในหน่วยงานนี้</Text>
-              )}
+              <RecordList
+                emptyText="ยังไม่มีบุคลากรในหน่วยงานนี้"
+                entries={department.currentPersonnel.map((assignment) => ({
+                  id: assignment.id,
+                  title: (
+                    <Link href={`/organization/personnel/${assignment.personnel.id}`}>
+                      {assignment.personnel.displayName}
+                    </Link>
+                  ),
+                  by: assignment.position?.name ?? "ไม่ระบุตำแหน่ง",
+                }))}
+              />
             </SectionCard>
           </div>
         </Col>

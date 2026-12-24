@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Alert, Button, Col, Descriptions, Progress, Row, Space, Tag } from "antd";
+import { Alert, Col, Descriptions, Progress, Row, Space, Tag } from "antd";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { formatThaiDate, formatThaiDateTime } from "@/lib/datetime/format";
 import { loadOrNotFound } from "@/lib/http/load-or-not-found";
-import { TaskActionsPanel } from "@/modules/work-management/components/detail/TaskActionsPanel";
+import { TaskActions } from "@/modules/work-management/components/detail/TaskActions";
 import {
   TaskApprovals,
   TaskAttachments,
@@ -13,6 +13,7 @@ import {
   TaskTimeline,
 } from "@/modules/work-management/components/detail/TaskRecords";
 import {
+  AddDependency,
   TaskAssigneeForm,
   TaskDependencies,
   TaskEditSection,
@@ -87,16 +88,15 @@ export default async function TaskDetailPage({
       <PageHeader
         title={task.title}
         description={task.taskNo}
-        extra={
-          <Space wrap>
+        status={
+          <Space wrap size={4}>
             <TaskStatusTag status={task.status} />
             <TaskPriorityTag priority={task.priority} />
             {detail.overdue ? <OverdueTag /> : null}
-            <Link href="/work/tasks">
-              <Button>กลับรายการงาน</Button>
-            </Link>
           </Space>
         }
+        back={{ href: "/work/tasks", label: "กลับรายการงาน" }}
+        extra={<TaskActions detail={detail} />}
       />
 
       {(await searchParams).created === "1" ? (
@@ -106,17 +106,15 @@ export default async function TaskDetailPage({
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={15}>
           <div className={styles.stack}>
-            <SectionCard title="ข้อมูลงาน">
+            <SectionCard
+              title="ข้อมูลงาน"
+              extra={actions.canEdit ? <TaskEditSection detail={detail} context={context} /> : null}
+            >
               <div className={styles.stack}>
                 <Progress percent={task.progress} aria-label="ความคืบหน้าของงาน" />
                 <div className={styles.preWrap}>{task.description || "ไม่มีรายละเอียด"}</div>
                 <Descriptions column={{ xs: 1, md: 2 }} size="small" items={info} />
-                {actions.canEdit ? <TaskEditSection detail={detail} context={context} /> : null}
               </div>
-            </SectionCard>
-
-            <SectionCard title="การดำเนินการ">
-              <TaskActionsPanel detail={detail} />
             </SectionCard>
 
             <SectionCard title={`ไฟล์แนบและหลักฐาน (${detail.attachments.length})`}>
@@ -135,7 +133,12 @@ export default async function TaskDetailPage({
 
         <Col xs={24} xl={9}>
           <div className={styles.stack}>
-            <SectionCard title="ผู้รับผิดชอบ">
+            <SectionCard
+              title="ผู้รับผิดชอบ"
+              extra={
+                actions.canAssign ? <TaskAssigneeForm detail={detail} context={context} /> : null
+              }
+            >
               <div className={styles.stack}>
                 {detail.assignees.length === 0 ? (
                   <span className={styles.meta}>ยังไม่มอบหมาย</span>
@@ -154,12 +157,14 @@ export default async function TaskDetailPage({
                     ))}
                   </ul>
                 )}
-                {actions.canAssign ? <TaskAssigneeForm detail={detail} context={context} /> : null}
               </div>
             </SectionCard>
 
-            <SectionCard title="งานที่ต้องทำก่อน">
-              <TaskDependencies detail={detail} context={context} />
+            <SectionCard
+              title="งานที่ต้องทำก่อน"
+              extra={actions.canEdit ? <AddDependency detail={detail} context={context} /> : null}
+            >
+              <TaskDependencies detail={detail} />
             </SectionCard>
 
             <SectionCard title="ไทม์ไลน์และประวัติงาน">

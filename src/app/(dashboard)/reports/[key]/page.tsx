@@ -1,10 +1,9 @@
+import { StatBar } from "@/components/common/StatBar";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Alert, Button, Card, Col, Descriptions, Row, Statistic } from "antd";
+import { Alert, Descriptions } from "antd";
 import { DataTable } from "@/components/common/DataTable";
-import { FilterSelect } from "@/components/common/ListFilterForm";
-import controls from "@/components/common/list-controls.module.css";
+import { FilterBar, FilterSelect } from "@/components/common/ListFilterForm";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PaginationLinks } from "@/components/common/Pagination";
 import styles from "@/components/common/records.module.css";
@@ -97,15 +96,11 @@ export default async function ReportPage({
       <PageHeader
         title={REPORTS[key].title}
         description={REPORTS[key].description}
-        extra={
-          <Link href="/reports">
-            <Button>รายงานทั้งหมด</Button>
-          </Link>
-        }
+        back={{ href: "/reports", label: "รายงานทั้งหมด" }}
       />
       <div className={styles.stack}>
         <SectionCard>
-          <form method="get" action={`/reports/${key}`} className={controls.filterBar}>
+          <FilterBar action={`/reports/${key}`} submitLabel="แสดงรายงาน">
             <FilterSelect
               name="fiscalYearId"
               label="ปีงบประมาณ"
@@ -159,10 +154,7 @@ export default async function ReportPage({
                 { value: "desc", label: "มากไปน้อย (ฮ–ก)" },
               ]}
             />
-            <Button type="primary" htmlType="submit">
-              แสดงรายงาน
-            </Button>
-          </form>
+          </FilterBar>
           {error ? <Alert type="error" showIcon title={error} /> : null}
         </SectionCard>
 
@@ -194,15 +186,9 @@ export default async function ReportPage({
                 <span className={styles.hint}>ไฟล์ที่ดาวน์โหลดมีทุกแถวตามตัวกรองและลำดับข้างต้น</span>
               )}
             </SectionCard>
-            <Row gutter={[12, 12]}>
-              {table.summary.map((entry) => (
-                <Col key={entry.label} xs={12} md={8} xl={4}>
-                  <Card size="small">
-                    <Statistic title={entry.label} value={entry.value} />
-                  </Card>
-                </Col>
-              ))}
-            </Row>
+            <StatBar
+              items={table.summary.map((entry) => ({ title: entry.label, value: entry.value }))}
+            />
             <SectionCard title={`ข้อมูล (${table.rows.length} แถว)`}>
               <DataTable
                 minWidth={Math.max(720, table.columns.length * 130)}

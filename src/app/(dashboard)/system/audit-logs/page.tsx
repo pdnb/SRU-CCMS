@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Button } from "antd";
+import { FilterBar, FilterInput } from "@/components/common/ListFilterForm";
 import { PaginationLinks } from "@/components/common/Pagination";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -8,7 +8,6 @@ import { requirePagePermission } from "@/lib/auth/page-guard";
 import { auditListQuerySchema } from "@/modules/identity/schemas";
 import { listAuditLogs } from "@/modules/identity/audit-service";
 import { AuditLogTable, type AuditLogTableRow } from "@/modules/identity/components/AuditLogTable";
-import styles from "@/components/common/list-controls.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -73,35 +72,20 @@ export default async function AuditLogsPage({ searchParams }: AuditLogsPageProps
       />
 
       <SectionCard title={`บันทึกทั้งหมด (${result.total})`}>
-        <form method="get" action="/system/audit-logs" className={styles.filterBar}>
-          <div className={styles.filterField}>
-            <label htmlFor="q" className={styles.filterLabel}>
-              ค้นหา
-            </label>
-            <input
-              id="q"
-              name="q"
-              className={styles.filterInput}
-              defaultValue={query.q}
-              placeholder="ผู้ดำเนินการ การกระทำ หรือเอนทิตี้"
-            />
-          </div>
-          <div className={styles.filterField}>
-            <label htmlFor="action" className={styles.filterLabel}>
-              การกระทำ
-            </label>
-            <input
-              id="action"
-              name="action"
-              className={styles.filterInput}
-              defaultValue={query.action}
-              placeholder="เช่น user.created"
-            />
-          </div>
-          <Button type="primary" htmlType="submit">
-            ค้นหา
-          </Button>
-        </form>
+        <FilterBar action="/system/audit-logs">
+          <FilterInput
+            name="q"
+            label="ค้นหา"
+            value={query.q}
+            placeholder="ผู้ดำเนินการ การกระทำ หรือเอนทิตี้"
+          />
+          <FilterInput
+            name="action"
+            label="การกระทำ"
+            value={query.action}
+            placeholder="เช่น user.created"
+          />
+        </FilterBar>
 
         <AuditLogTable rows={rows} />
         <PaginationLinks page={result.page} totalPages={result.totalPages} buildHref={buildHref} />

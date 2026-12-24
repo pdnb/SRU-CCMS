@@ -1,8 +1,10 @@
+import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, Space, Tag } from "antd";
+import { Space, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import { SelectField, TextField, toOptions, withCurrent } from "@/components/common/fields";
+import { toOptions, withCurrent } from "@/components/common/field-utils";
+import { SelectField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { RecordList } from "@/components/common/RecordList";
@@ -48,48 +50,61 @@ export default async function SubnetDetailPage({ params }: { params: Promise<{ i
         ]
           .filter(Boolean)
           .join(" · ")}
+        status={subnet.isActive ? null : <Tag>ปิดใช้งาน</Tag>}
+        back={{ href: "/infrastructure/subnets", label: "กลับรายการเครือข่าย" }}
         extra={
-          <Space wrap>
-            {subnet.isActive ? null : <Tag>ปิดใช้งาน</Tag>}
-            <Link href="/infrastructure/subnets">
-              <Button>กลับรายการเครือข่าย</Button>
-            </Link>
-          </Space>
+          can.manage ? (
+            <ActionPanel label="แก้ไขข้อมูลเครือข่าย">
+              <SubnetForm
+                subnet={subnet}
+                departments={withCurrent(departments, {
+                  value: subnet.departmentId,
+                  label: subnet.department.name,
+                })}
+              />
+            </ActionPanel>
+          ) : null
         }
       />
 
       <div className={styles.stack}>
-        <SectionCard title={`หมายเลข IP ที่ใช้อยู่ (${inUse.length})`}>
+        <SectionCard
+          title={`หมายเลข IP ที่ใช้อยู่ (${inUse.length})`}
+          extra={
+            can.manage && subnet.isActive ? (
+              <ActionPanel label="บันทึกการใช้ IP" type="primary">
+                <ActionForm
+                  action={allocateIpAction}
+                  fields={{ subnetId: subnet.id }}
+                  submitLabel="บันทึก"
+                  className={styles.form}
+                  resetOnSuccess
+                >
+                  <div className={styles.grid}>
+                    <TextField id="ip-address" name="address" label="หมายเลข IP" required />
+                    <SelectField
+                      id="ip-status"
+                      name="status"
+                      label="ประเภท"
+                      options={toOptions(IP_STATUS_LABELS)}
+                      defaultValue="ASSIGNED"
+                    />
+                    <SelectField
+                      id="ip-system"
+                      name="systemId"
+                      label="ใช้กับระบบ"
+                      emptyLabel="ไม่ระบุ"
+                      options={systems.map((row) => ({ value: row.id, label: row.label }))}
+                    />
+                    <TextField id="ip-hostname" name="hostname" label="Hostname" />
+                    <TextField id="ip-description" name="description" label="คำอธิบาย" />
+                  </div>
+                </ActionForm>
+              </ActionPanel>
+            ) : null
+          }
+        >
           <div className={styles.stack}>
-            {can.manage && subnet.isActive ? (
-              <ActionForm
-                action={allocateIpAction}
-                fields={{ subnetId: subnet.id }}
-                submitLabel="บันทึกการใช้ IP"
-                className={styles.form}
-                resetOnSuccess
-              >
-                <div className={styles.grid}>
-                  <TextField id="ip-address" name="address" label="หมายเลข IP" required />
-                  <SelectField
-                    id="ip-status"
-                    name="status"
-                    label="ประเภท"
-                    options={toOptions(IP_STATUS_LABELS)}
-                    defaultValue="ASSIGNED"
-                  />
-                  <SelectField
-                    id="ip-system"
-                    name="systemId"
-                    label="ใช้กับระบบ"
-                    emptyLabel="ไม่ระบุ"
-                    options={systems.map((row) => ({ value: row.id, label: row.label }))}
-                  />
-                  <TextField id="ip-hostname" name="hostname" label="Hostname" />
-                  <TextField id="ip-description" name="description" label="คำอธิบาย" />
-                </div>
-              </ActionForm>
-            ) : null}
             <RecordList
               emptyText="ยังไม่มีหมายเลขที่ใช้อยู่"
               entries={inUse.map((row) => ({
@@ -125,6 +140,7 @@ export default async function SubnetDetailPage({ params }: { params: Promise<{ i
 
         <SectionCard title={`ประวัติการคืนหมายเลข (${released.length})`}>
           <RecordList
+            variant="timeline"
             entries={released.map((row) => ({
               id: row.id,
               title: `${row.address}${row.system ? ` · ${row.system.code}` : ""}`,
@@ -134,18 +150,6 @@ export default async function SubnetDetailPage({ params }: { params: Promise<{ i
             }))}
           />
         </SectionCard>
-
-        {can.manage ? (
-          <SectionCard title="แก้ไขข้อมูลเครือข่าย">
-            <SubnetForm
-              subnet={subnet}
-              departments={withCurrent(departments, {
-                value: subnet.departmentId,
-                label: subnet.department.name,
-              })}
-            />
-          </SectionCard>
-        ) : null}
       </div>
     </>
   );

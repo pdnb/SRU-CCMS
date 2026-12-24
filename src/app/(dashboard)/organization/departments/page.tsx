@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Alert, Button } from "antd";
+import { Alert } from "antd";
+import { LinkButton } from "@/components/common/LinkButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { requirePagePermission } from "@/lib/auth/page-guard";
@@ -42,9 +42,9 @@ export default async function DepartmentsPage({ searchParams }: DepartmentsPageP
         extra={
           hasPermission(access.permissions, "organization.departments.create") &&
           canManagePersonnelRecords(scope) ? (
-            <Link href="/organization/departments/new">
-              <Button type="primary">สร้างหน่วยงาน</Button>
-            </Link>
+            <LinkButton href="/organization/departments/new" type="primary">
+              สร้างหน่วยงาน
+            </LinkButton>
           ) : null
         }
       />
@@ -78,6 +78,7 @@ export default async function DepartmentsPage({ searchParams }: DepartmentsPageP
           />
         </ListFilterForm>
         <DepartmentTable
+          sort={{ by: query.sort, order: query.order }}
           rows={result.rows.map((row) => ({
             id: row.id,
             code: row.code,

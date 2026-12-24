@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { requirePagePermission } from "@/lib/auth/page-guard";
@@ -22,11 +20,7 @@ export default async function NewUserPage() {
       <PageHeader
         title="สร้างผู้ใช้"
         description="สร้างบัญชีผู้ใช้ใหม่พร้อมรหัสผ่านชั่วคราวและบทบาทเริ่มต้น"
-        extra={
-          <Link href="/system/users">
-            <Button>กลับรายการผู้ใช้</Button>
-          </Link>
-        }
+        back={{ href: "/system/users", label: "กลับรายการผู้ใช้" }}
       />
       <SectionCard>
         <UserCreateForm roles={roles} />

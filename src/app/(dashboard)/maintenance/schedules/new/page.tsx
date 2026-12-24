@@ -1,14 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Alert, Button } from "antd";
+import { Alert } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
-import {
-  SelectField,
-  TextAreaField,
-  TextField,
-  toDateInput,
-  toOptions,
-} from "@/components/common/fields";
+import { toDateInput, toOptions } from "@/components/common/field-utils";
+import { SelectField, TextAreaField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -39,11 +33,7 @@ export default async function NewSchedulePage() {
       <PageHeader
         title="สร้างแผนบำรุงรักษา"
         description="เมื่อบันทึกผลรอบแรกแล้ว จะเปลี่ยนทรัพย์สิน รอบ และวันครบกำหนดแรกไม่ได้"
-        extra={
-          <Link href="/maintenance/schedules">
-            <Button>กลับรายการ</Button>
-          </Link>
-        }
+        back={{ href: "/maintenance/schedules", label: "กลับรายการ" }}
       />
       <SectionCard>
         {targets.length === 0 ? (

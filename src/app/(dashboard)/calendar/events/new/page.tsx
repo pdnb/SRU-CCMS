@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
@@ -21,14 +19,7 @@ export default async function NewEventPage() {
 
   return (
     <>
-      <PageHeader
-        title="สร้างกิจกรรม"
-        extra={
-          <Link href="/calendar">
-            <Button>กลับปฏิทิน</Button>
-          </Link>
-        }
-      />
+      <PageHeader title="สร้างกิจกรรม" back={{ href: "/calendar", label: "กลับปฏิทิน" }} />
       <SectionCard>
         <ActionForm action={createEventAction} submitLabel="สร้างกิจกรรม" className={styles.form}>
           <EventFields

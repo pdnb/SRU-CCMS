@@ -1,6 +1,7 @@
+import { ActionPanel } from "@/components/common/ActionPanel";
+import { DataTable } from "@/components/common/DataTable";
 import type { Metadata } from "next";
-import { Alert, Space, Tag } from "antd";
-import { Text } from "@/components/common/antd";
+import { Alert, Space } from "antd";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
 import { formatThaiDate } from "@/lib/datetime/format";
@@ -14,7 +15,6 @@ import {
   setCurrentFiscalYearAction,
   setFiscalYearClosedAction,
 } from "@/modules/system/actions/fiscal-year-actions";
-import styles from "@/modules/system/components/forms.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -32,45 +32,40 @@ export default async function FiscalYearsPage() {
       <PageHeader
         title="ปีงบประมาณ"
         description="กำหนดปีงบประมาณไทย (1 ตุลาคม – 30 กันยายน) และปีปัจจุบัน"
+        extra={
+          canManage ? (
+            <ActionPanel label="เพิ่มปีงบประมาณ" title="เพิ่มปีงบประมาณใหม่" type="primary" kind="dialog">
+              <FiscalYearCreateForm />
+            </ActionPanel>
+          ) : null
+        }
       />
 
-      {canManage ? (
-        <div style={{ marginBottom: 16 }}>
-          <SectionCard title="เพิ่มปีงบประมาณ">
-            <FiscalYearCreateForm />
-          </SectionCard>
-        </div>
-      ) : null}
-
       <SectionCard title={`ปีงบประมาณทั้งหมด (${fiscalYears.length})`}>
-        {fiscalYears.length === 0 ? (
-          <Text type="secondary">ยังไม่มีปีงบประมาณ</Text>
-        ) : (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>ปีงบประมาณ</th>
-                <th>ช่วงวันที่</th>
-                <th>สถานะ</th>
-                {canManage ? <th>จัดการ</th> : null}
-              </tr>
-            </thead>
-            <tbody>
-              {fiscalYears.map((fiscalYear) => (
-                <tr key={fiscalYear.id}>
-                  <td>{fiscalYearLabel(fiscalYear.year)}</td>
-                  <td>
-                    {formatThaiDate(fiscalYear.startDate)} – {formatThaiDate(fiscalYear.endDate)}
-                  </td>
-                  <td>
-                    <Space size={4} wrap>
-                      {fiscalYear.isCurrent ? <Tag color="green">ปัจจุบัน</Tag> : null}
-                      {fiscalYear.isClosed ? <Tag>ปิดแล้ว</Tag> : <Tag color="blue">เปิด</Tag>}
-                    </Space>
-                  </td>
-                  {canManage ? (
-                    <td>
-                      <Space size={4} wrap>
+        <DataTable
+          minWidth={720}
+          emptyText="ยังไม่มีปีงบประมาณ"
+          columns={[
+            { key: "year", title: "ปีงบประมาณ" },
+            { key: "dates", title: "ช่วงวันที่", width: 260 },
+            { key: "status", title: "สถานะ", width: 160 },
+            ...(canManage ? [{ key: "manage", title: "จัดการ", width: 220 }] : []),
+          ]}
+          rows={fiscalYears.map((fiscalYear) => ({
+            key: fiscalYear.id,
+            cells: {
+              year: fiscalYearLabel(fiscalYear.year),
+              dates: `${formatThaiDate(fiscalYear.startDate)} – ${formatThaiDate(fiscalYear.endDate)}`,
+              status: {
+                tags: [
+                  ...(fiscalYear.isCurrent ? [{ label: "ปัจจุบัน", color: "green" }] : []),
+                  fiscalYear.isClosed ? { label: "ปิดแล้ว" } : { label: "เปิด", color: "blue" },
+                ],
+              },
+              manage: canManage
+                ? {
+                    node: (
+                      <Space size={8} wrap>
                         {!fiscalYear.isCurrent && !fiscalYear.isClosed ? (
                           <ConfirmActionForm
                             action={setCurrentFiscalYearAction}
@@ -94,22 +89,16 @@ export default async function FiscalYearsPage() {
                           danger={!fiscalYear.isClosed}
                         />
                       </Space>
-                    </td>
-                  ) : null}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+                    ),
+                  }
+                : null,
+            },
+          }))}
+        />
       </SectionCard>
 
       {!canManage ? (
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginTop: 16 }}
-          title="คุณมีสิทธิ์อ่านข้อมูลปีงบประมาณเท่านั้น"
-        />
+        <Alert type="info" showIcon style={{ marginTop: 16 }} title="คุณมีสิทธิ์อ่านข้อมูลปีงบประมาณเท่านั้น" />
       ) : null}
     </>
   );

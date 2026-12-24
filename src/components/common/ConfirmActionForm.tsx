@@ -1,14 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition } from "react";
 import { Button, type ButtonProps } from "antd";
 import { FormFeedback } from "@/components/common/FormFeedback";
-import { initialActionState, type ActionState } from "@/modules/identity/action-state";
+import { useAction, useConfirm, type ServerAction } from "@/components/common/useAction";
 
-/**
- * Generic confirmation-aware form for small server actions (delete/deactivate).
- * Uses a native confirm dialog before submitting to prevent accidental clicks.
- */
+/** A single button that asks first, then runs a small Server Action. */
 export function ConfirmActionForm({
   action,
   confirmText,
@@ -18,7 +15,7 @@ export function ConfirmActionForm({
   size,
   type,
 }: {
-  action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
+  action: ServerAction;
   confirmText: string;
   fields: Record<string, string>;
   label: string;
@@ -26,25 +23,34 @@ export function ConfirmActionForm({
   size?: ButtonProps["size"];
   type?: ButtonProps["type"];
 }) {
-  const [state, formAction, isPending] = useActionState(action, initialActionState);
+  const [state, formAction, isPending] = useAction(action);
+  const confirm = useConfirm();
 
   return (
     <form
       action={formAction}
-      onSubmit={(event) => {
-        if (!window.confirm(confirmText)) {
-          event.preventDefault();
-        }
+      onSubmit={async (event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        if (!(await confirm(confirmText, danger))) return;
+        startTransition(() => formAction(data));
       }}
     >
       {Object.entries(fields).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
       {/* Ant Design buttons default to type="button", which never submits. */}
-      <Button htmlType="submit" type={type} danger={danger} size={size} loading={isPending}>
+      <Button
+        htmlType="submit"
+        type={type}
+        danger={danger}
+        size={size}
+        disabled={isPending}
+        aria-busy={isPending}
+      >
         {label}
       </Button>
-      <FormFeedback state={state} />
+      {state.status === "error" ? <FormFeedback state={state} /> : null}
     </form>
   );
 }
