@@ -50,11 +50,15 @@ export default async function KpiSettingsPage() {
         description="เมื่อตัวชี้วัดมีค่าเป้าหมายแล้ว จะเปลี่ยนทิศทางและแหล่งข้อมูลไม่ได้"
       />
       <div className={styles.stack}>
-        <SectionCard title={`รอบรายงาน (${periods.length})`}>
-          <div className={styles.stack}>
-            <ActionPanel label="เพิ่มรอบรายงาน">
+        <SectionCard
+          title={`รอบรายงาน (${periods.length})`}
+          extra={
+            <ActionPanel label="เพิ่มรอบรายงาน" size="small">
               <KpiPeriodForm fiscalYears={years} />
             </ActionPanel>
+          }
+        >
+          <div className={styles.stack}>
             <RecordList
               emptyText="ยังไม่มีรอบรายงาน"
               entries={periods.map((period) => {
@@ -97,11 +101,15 @@ export default async function KpiSettingsPage() {
           </div>
         </SectionCard>
 
-        <SectionCard title={`หมวดตัวชี้วัด (${categories.length})`}>
-          <div className={styles.stack}>
-            <ActionPanel label="เพิ่มหมวด">
+        <SectionCard
+          title={`หมวดตัวชี้วัด (${categories.length})`}
+          extra={
+            <ActionPanel label="เพิ่มหมวด" size="small">
               <KpiCategoryForm />
             </ActionPanel>
+          }
+        >
+          <div className={styles.stack}>
             <RecordList
               emptyText="ยังไม่มีหมวดตัวชี้วัด"
               entries={categories.map((category) => ({

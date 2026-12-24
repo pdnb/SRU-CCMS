@@ -116,30 +116,22 @@ export default async function SystemDetailPage({ params }: { params: Promise<{ i
         }
         back={{ href: "/infrastructure/systems", label: "กลับทะเบียน" }}
         extra={
-          <>
-            {can.report ? (
-              <LinkButton
-                href={`/infrastructure/incidents/new?systemId=${system.id}`}
-                type="primary"
-              >
-                บันทึกเหตุขัดข้อง
-              </LinkButton>
-            ) : null}
-          </>
+          can.report ? (
+            <LinkButton href={`/infrastructure/incidents/new?systemId=${system.id}`} type="primary">
+              บันทึกเหตุขัดข้อง
+            </LinkButton>
+          ) : null
         }
       />
 
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={14}>
           <div className={styles.stack}>
-            <SectionCard title="ข้อมูลระบบ">
-              <div className={styles.stack}>
-                <Descriptions column={{ xs: 1, md: 2 }} size="small" items={info} />
-                {system.description ? (
-                  <div className={styles.preWrap}>{system.description}</div>
-                ) : null}
-                {options ? (
-                  <ActionPanel label="แก้ไขข้อมูลและสถานะ">
+            <SectionCard
+              title="ข้อมูลระบบ"
+              extra={
+                options ? (
+                  <ActionPanel label="แก้ไขข้อมูลและสถานะ" size="small">
                     <SystemForm
                       system={system}
                       options={{
@@ -173,14 +165,22 @@ export default async function SystemDetailPage({ params }: { params: Promise<{ i
                       }}
                     />
                   </ActionPanel>
+                ) : null
+              }
+            >
+              <div className={styles.stack}>
+                <Descriptions column={{ xs: 1, md: 2 }} size="small" items={info} />
+                {system.description ? (
+                  <div className={styles.preWrap}>{system.description}</div>
                 ) : null}
               </div>
             </SectionCard>
 
-            <SectionCard title={`บันทึกการบำรุงรักษา (${detail.maintenance.length})`}>
-              <div className={styles.stack}>
-                {can.manage && system.status !== "RETIRED" ? (
-                  <ActionPanel label="เปิดรายการบำรุงรักษา">
+            <SectionCard
+              title={`บันทึกการบำรุงรักษา (${detail.maintenance.length})`}
+              extra={
+                can.manage && system.status !== "RETIRED" ? (
+                  <ActionPanel label="เปิดรายการบำรุงรักษา" size="small">
                     <ActionForm
                       action={openSystemMaintenanceAction}
                       fields={{ systemId: system.id }}
@@ -219,7 +219,10 @@ export default async function SystemDetailPage({ params }: { params: Promise<{ i
                       <TextAreaField id="work-description" name="description" label="รายละเอียด" />
                     </ActionForm>
                   </ActionPanel>
-                ) : null}
+                ) : null
+              }
+            >
+              <div className={styles.stack}>
                 <RecordList
                   entries={detail.maintenance.map((record) => ({
                     id: record.id,

@@ -1,4 +1,4 @@
-import { ActionPanel } from "@/components/common/ActionPanel";
+import { RecordActions } from "@/components/common/RecordActions";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Col, Descriptions, Row, Space, Tag } from "antd";
@@ -104,6 +104,160 @@ export default async function IncidentDetailPage({ params }: { params: Promise<{
           </Space>
         }
         back={{ href: "/infrastructure/incidents", label: "กลับรายการ" }}
+        extra={
+          <RecordActions
+            actions={[
+              {
+                key: "investigate",
+                label: "เริ่มตรวจสอบ",
+                offered: can.investigate,
+                step: true,
+                kind: "dialog",
+                content: (
+                  <ActionForm
+                    {...form}
+                    action={investigateIncidentAction}
+                    submitLabel="บันทึกและเริ่มตรวจสอบ"
+                  >
+                    <TextField id="investigate-note" name="note" label="แนวทางตรวจสอบ" required />
+                  </ActionForm>
+                ),
+              },
+              {
+                key: "resolve",
+                label: "บันทึกการแก้ไขเสร็จ",
+                offered: can.resolve,
+                step: true,
+                content: (
+                  <ActionForm {...form} action={resolveIncidentAction} submitLabel="บันทึกว่าแก้ไขแล้ว">
+                    <TextField
+                      id="resolvedAt"
+                      name="resolvedAt"
+                      label="เวลาที่แก้ไขเสร็จ (เวลาไทย)"
+                      type="datetime-local"
+                      required
+                      defaultValue={bangkokInputValue(new Date())}
+                    />
+                    <TextAreaField id="resolution" name="resolution" label="วิธีแก้ไข" required />
+                    <TextAreaField
+                      id="resolve-cause"
+                      name="rootCause"
+                      label="สาเหตุที่แท้จริง (ถ้าทราบ)"
+                    />
+                  </ActionForm>
+                ),
+              },
+              {
+                key: "close",
+                label: "ปิดเหตุ",
+                offered: can.close,
+                step: true,
+                kind: "dialog",
+                content: (
+                  <ActionForm
+                    {...form}
+                    action={closeIncidentAction}
+                    submitLabel="ยืนยันปิดเหตุ"
+                    confirmText="ปิดเหตุแล้วจะแก้ไขไม่ได้อีก ยืนยันหรือไม่"
+                  >
+                    <TextAreaField
+                      id="close-cause"
+                      name="rootCause"
+                      label="สาเหตุที่แท้จริง"
+                      defaultValue={incident.rootCause ?? ""}
+                      required
+                    />
+                  </ActionForm>
+                ),
+              },
+              {
+                key: "note",
+                label: "บันทึกความคืบหน้า",
+                offered: can.note,
+                kind: "dialog",
+                content: (
+                  <ActionForm
+                    {...form}
+                    action={addIncidentNoteAction}
+                    submitLabel="บันทึก"
+                    resetOnSuccess
+                  >
+                    <TextAreaField id="note" name="note" label="ความคืบหน้า" required />
+                  </ActionForm>
+                ),
+              },
+              {
+                key: "update",
+                label: "ปรับความรุนแรง ผลกระทบ และผู้รับผิดชอบ",
+                offered: can.update,
+                content: (
+                  <ActionForm {...form} action={updateIncidentAction} submitLabel="บันทึกการประเมิน">
+                    <div className={styles.grid}>
+                      <SelectField
+                        id="update-severity"
+                        name="severity"
+                        label="ความรุนแรง"
+                        options={toOptions(SEVERITY_LABELS)}
+                        defaultValue={incident.severity}
+                      />
+                      <SelectField
+                        id="update-owner"
+                        name="ownerPersonnelId"
+                        label="ผู้รับผิดชอบ"
+                        emptyLabel="ไม่ระบุ"
+                        options={withCurrent(
+                          personnel,
+                          incident.ownerPersonnelId
+                            ? {
+                                value: incident.ownerPersonnelId,
+                                label: incident.owner!.displayName,
+                              }
+                            : null,
+                        )}
+                        defaultValue={incident.ownerPersonnelId ?? ""}
+                      />
+                    </div>
+                    <TextAreaField
+                      id="update-impact"
+                      name="impact"
+                      label="ผลกระทบ"
+                      defaultValue={incident.impact ?? ""}
+                    />
+                  </ActionForm>
+                ),
+              },
+              {
+                key: "reopen",
+                label: "อาการกลับมา เปิดตรวจสอบอีกครั้ง",
+                offered: can.reopen,
+                kind: "dialog",
+                content: (
+                  <ActionForm {...form} action={reopenIncidentAction} submitLabel="เปิดอีกครั้ง">
+                    <TextField id="reopen-note" name="note" label="อาการที่พบ" required />
+                  </ActionForm>
+                ),
+              },
+              {
+                key: "cancel",
+                label: "ยกเลิก (แจ้งผิด)",
+                offered: can.cancel,
+                danger: true,
+                kind: "dialog",
+                content: (
+                  <ActionForm
+                    {...form}
+                    action={cancelIncidentAction}
+                    submitLabel="ยกเลิกเหตุ"
+                    confirmText="ยืนยันการยกเลิกเหตุนี้ใช่หรือไม่"
+                    danger
+                  >
+                    <TextField id="cancel-reason" name="reason" label="เหตุผล" required />
+                  </ActionForm>
+                ),
+              },
+            ]}
+          />
+        }
       />
 
       <Row gutter={[16, 16]}>
@@ -120,137 +274,6 @@ export default async function IncidentDetailPage({ params }: { params: Promise<{
                 ))}
               </div>
             </SectionCard>
-
-            <SectionCard title="การดำเนินการ">
-              <div className={styles.stack}>
-                {can.investigate ? (
-                  <ActionForm {...form} action={investigateIncidentAction} submitLabel="เริ่มตรวจสอบ">
-                    <TextField id="investigate-note" name="note" label="แนวทางตรวจสอบ" required />
-                  </ActionForm>
-                ) : null}
-                {can.note ? (
-                  <ActionForm
-                    {...form}
-                    action={addIncidentNoteAction}
-                    submitLabel="บันทึกความคืบหน้า"
-                    primary={false}
-                    resetOnSuccess
-                  >
-                    <TextAreaField id="note" name="note" label="ความคืบหน้า" required />
-                  </ActionForm>
-                ) : null}
-                {can.resolve ? (
-                  <ActionPanel label="บันทึกการแก้ไขเสร็จ">
-                    <ActionForm
-                      {...form}
-                      action={resolveIncidentAction}
-                      submitLabel="บันทึกว่าแก้ไขแล้ว"
-                    >
-                      <TextField
-                        id="resolvedAt"
-                        name="resolvedAt"
-                        label="เวลาที่แก้ไขเสร็จ (เวลาไทย)"
-                        type="datetime-local"
-                        required
-                        defaultValue={bangkokInputValue(new Date())}
-                      />
-                      <TextAreaField id="resolution" name="resolution" label="วิธีแก้ไข" required />
-                      <TextAreaField
-                        id="resolve-cause"
-                        name="rootCause"
-                        label="สาเหตุที่แท้จริง (ถ้าทราบ)"
-                      />
-                    </ActionForm>
-                  </ActionPanel>
-                ) : null}
-                {can.close ? (
-                  <ActionForm
-                    {...form}
-                    action={closeIncidentAction}
-                    submitLabel="ปิดเหตุ"
-                    confirmText="ปิดเหตุแล้วจะแก้ไขไม่ได้อีก ยืนยันหรือไม่"
-                  >
-                    <TextAreaField
-                      id="close-cause"
-                      name="rootCause"
-                      label="สาเหตุที่แท้จริง"
-                      defaultValue={incident.rootCause ?? ""}
-                      required
-                    />
-                  </ActionForm>
-                ) : null}
-                {can.reopen ? (
-                  <ActionPanel label="อาการกลับมา เปิดตรวจสอบอีกครั้ง">
-                    <ActionForm
-                      {...form}
-                      action={reopenIncidentAction}
-                      submitLabel="เปิดอีกครั้ง"
-                      primary={false}
-                    >
-                      <TextField id="reopen-note" name="note" label="อาการที่พบ" required />
-                    </ActionForm>
-                  </ActionPanel>
-                ) : null}
-                {can.update ? (
-                  <ActionPanel label="ปรับความรุนแรง ผลกระทบ และผู้รับผิดชอบ">
-                    <ActionForm
-                      {...form}
-                      action={updateIncidentAction}
-                      submitLabel="บันทึกการประเมิน"
-                      primary={false}
-                    >
-                      <div className={styles.grid}>
-                        <SelectField
-                          id="update-severity"
-                          name="severity"
-                          label="ความรุนแรง"
-                          options={toOptions(SEVERITY_LABELS)}
-                          defaultValue={incident.severity}
-                        />
-                        <SelectField
-                          id="update-owner"
-                          name="ownerPersonnelId"
-                          label="ผู้รับผิดชอบ"
-                          emptyLabel="ไม่ระบุ"
-                          options={withCurrent(
-                            personnel,
-                            incident.ownerPersonnelId
-                              ? {
-                                  value: incident.ownerPersonnelId,
-                                  label: incident.owner!.displayName,
-                                }
-                              : null,
-                          )}
-                          defaultValue={incident.ownerPersonnelId ?? ""}
-                        />
-                      </div>
-                      <TextAreaField
-                        id="update-impact"
-                        name="impact"
-                        label="ผลกระทบ"
-                        defaultValue={incident.impact ?? ""}
-                      />
-                    </ActionForm>
-                  </ActionPanel>
-                ) : null}
-                {can.cancel ? (
-                  <ActionPanel label="ยกเลิก (แจ้งผิด)">
-                    <ActionForm
-                      {...form}
-                      action={cancelIncidentAction}
-                      submitLabel="ยกเลิกเหตุ"
-                      confirmText="ยืนยันการยกเลิกเหตุนี้ใช่หรือไม่"
-                      danger
-                    >
-                      <TextField id="cancel-reason" name="reason" label="เหตุผล" required />
-                    </ActionForm>
-                  </ActionPanel>
-                ) : null}
-                {!can.note && !can.close && !can.reopen && !can.update ? (
-                  <span className={styles.meta}>ไม่มีการดำเนินการที่คุณทำได้</span>
-                ) : null}
-              </div>
-            </SectionCard>
           </div>
         </Col>
 
@@ -258,6 +281,7 @@ export default async function IncidentDetailPage({ params }: { params: Promise<{
           <div className={styles.stack}>
             <SectionCard title="ลำดับเหตุการณ์">
               <RecordList
+                variant="timeline"
                 entries={detail.updates.map((row) => ({
                   id: row.id,
                   title:

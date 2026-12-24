@@ -1,10 +1,10 @@
+import { activeCell } from "@/components/common/field-utils";
+import { DataTable } from "@/components/common/DataTable";
 import { ActionPanel } from "@/components/common/ActionPanel";
 import type { Metadata } from "next";
-import { Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
 import { CheckField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
-import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
 import {
@@ -86,51 +86,68 @@ export default async function AssetSettingsPage() {
     <>
       <PageHeader title="หมวดและสถานที่ทรัพย์สิน" />
       <div className={styles.stack}>
-        <SectionCard title={`หมวดหมู่ทรัพย์สิน (${categories.length})`}>
-          <RecordList
-            entries={categories.map((row) => ({
-              id: row.id,
-              title: (
-                <>
-                  <strong>{row.name}</strong> · {row.code}{" "}
-                  {row.isActive ? null : <Tag>ปิดใช้งาน</Tag>}
-                </>
-              ),
-
-              extra: (
-                <ActionPanel label="แก้ไข" title={`แก้ไข ${row.name}`} size="small">
-                  <CategoryForm row={row} />
-                </ActionPanel>
-              ),
+        <SectionCard
+          title={`หมวดหมู่ทรัพย์สิน (${categories.length})`}
+          extra={
+            <ActionPanel label="เพิ่มหมวดหมู่" type="primary">
+              <CategoryForm />
+            </ActionPanel>
+          }
+        >
+          <DataTable
+            columns={[
+              { key: "name", title: "หมวดหมู่" },
+              { key: "status", title: "สถานะ", width: 130 },
+              { key: "edit", title: "จัดการ", width: 110 },
+            ]}
+            rows={categories.map((row) => ({
+              key: row.id,
+              cells: {
+                name: { text: row.name, sub: row.code },
+                status: activeCell(row.isActive),
+                edit: {
+                  node: (
+                    <ActionPanel label="แก้ไข" title={`แก้ไข ${row.name}`} size="small">
+                      <CategoryForm row={row} />
+                    </ActionPanel>
+                  ),
+                },
+              },
             }))}
           />
-          <div className={styles.section}>
-            <strong>เพิ่มหมวดหมู่</strong>
-            <CategoryForm />
-          </div>
         </SectionCard>
-        <SectionCard title={`สถานที่ (${locations.length})`}>
-          <RecordList
-            entries={locations.map((row) => ({
-              id: row.id,
-              title: (
-                <>
-                  <strong>{row.name}</strong> · {row.code}{" "}
-                  {row.isActive ? null : <Tag>ปิดใช้งาน</Tag>}
-                </>
-              ),
-
-              extra: (
-                <ActionPanel label="แก้ไข" title={`แก้ไข ${row.name}`} size="small">
-                  <LocationForm row={row} />
-                </ActionPanel>
-              ),
+        <SectionCard
+          title={`สถานที่ (${locations.length})`}
+          extra={
+            <ActionPanel label="เพิ่มสถานที่" type="primary">
+              <LocationForm />
+            </ActionPanel>
+          }
+        >
+          <DataTable
+            columns={[
+              { key: "name", title: "สถานที่" },
+              { key: "status", title: "สถานะ", width: 130 },
+              { key: "edit", title: "จัดการ", width: 110 },
+            ]}
+            rows={locations.map((row) => ({
+              key: row.id,
+              cells: {
+                name: {
+                  text: row.name,
+                  sub: [row.code, row.building, row.floor, row.room].filter(Boolean).join(" · "),
+                },
+                status: activeCell(row.isActive),
+                edit: {
+                  node: (
+                    <ActionPanel label="แก้ไข" title={`แก้ไข ${row.name}`} size="small">
+                      <LocationForm row={row} />
+                    </ActionPanel>
+                  ),
+                },
+              },
             }))}
           />
-          <div className={styles.section}>
-            <strong>เพิ่มสถานที่</strong>
-            <LocationForm />
-          </div>
         </SectionCard>
       </div>
     </>

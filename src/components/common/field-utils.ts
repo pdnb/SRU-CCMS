@@ -15,3 +15,8 @@ export function withCurrent(options: Option[], current: Option | null | undefine
   if (!current || options.some((option) => option.value === current.value)) return options;
   return [current, ...options];
 }
+
+/** Table cell saying whether a setting is in use. */
+export const activeCell = (isActive: boolean) => ({
+  tags: [isActive ? { label: "ใช้งาน", color: "green" } : { label: "ปิดใช้งาน" }],
+});

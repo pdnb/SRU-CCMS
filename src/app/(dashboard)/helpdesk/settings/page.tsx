@@ -1,7 +1,8 @@
+import { activeCell } from "@/components/common/field-utils";
 import type { Metadata } from "next";
 import { ActionForm } from "@/components/common/ActionForm";
 import { ActionPanel } from "@/components/common/ActionPanel";
-import { DataTable, type TagCell } from "@/components/common/DataTable";
+import { DataTable } from "@/components/common/DataTable";
 import { toOptions, type Option } from "@/components/common/field-utils";
 import { CheckField, SelectField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -23,10 +24,6 @@ export const metadata: Metadata = { title: "ตั้งค่า Helpdesk แ�
 
 type Category = Awaited<ReturnType<typeof listTicketCategories>>[number];
 type Policy = Awaited<ReturnType<typeof listSlaPolicies>>[number];
-
-const activeCell = (isActive: boolean): { tags: TagCell[] } => ({
-  tags: [isActive ? { label: "ใช้งาน", color: "green" } : { label: "ปิดใช้งาน" }],
-});
 
 function CategoryForm({
   row,

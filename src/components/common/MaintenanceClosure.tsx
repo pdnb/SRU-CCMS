@@ -25,7 +25,7 @@ export function MaintenanceClosure({
   const all = { ...fields, maintenanceId: recordId };
 
   return (
-    <ActionPanel label="ปิดรายการนี้">
+    <ActionPanel label="ปิดรายการนี้" size="small">
       <div className={styles.stack}>
         <ActionForm
           action={complete}

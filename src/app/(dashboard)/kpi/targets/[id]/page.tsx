@@ -214,6 +214,7 @@ export default async function KpiTargetPage({ params }: { params: Promise<{ id: 
 
         <SectionCard title="ประวัติการดำเนินการ">
           <RecordList
+            variant="timeline"
             entries={target.activity.map((entry) => ({
               id: entry.id,
               title: ACTIVITY_LABELS[entry.action] ?? entry.action,

@@ -87,7 +87,39 @@ export default async function WorkloadRecordPage({
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={15}>
           <div className={styles.stack}>
-            <SectionCard title="ข้อมูลภาระงาน">
+            <SectionCard
+              title="ข้อมูลภาระงาน"
+              extra={
+                detail.canEdit ? (
+                  <ActionPanel label="แก้ไขบันทึก" size="small">
+                    <ActionForm
+                      action={updateRecordAction}
+                      fields={{ recordId: record.id }}
+                      submitLabel="บันทึกการแก้ไข"
+                      primary={false}
+                      className={styles.form}
+                    >
+                      <RecordFields
+                        periods={[{ value: record.periodId, label: record.periodName }]}
+                        items={withCurrent(items, {
+                          value: record.itemId,
+                          label: `${record.itemName} (ปิดใช้งานแล้ว)`,
+                        })}
+                        today={toDateInput(todayInBangkok())}
+                        values={{
+                          periodId: record.periodId,
+                          itemId: record.itemId,
+                          activityDate: toDateInput(record.activityDate),
+                          title: record.title,
+                          description: record.description ?? "",
+                          quantity: record.quantity,
+                        }}
+                      />
+                    </ActionForm>
+                  </ActionPanel>
+                ) : null
+              }
+            >
               <div className={styles.stack}>
                 <Descriptions
                   column={{ xs: 1, md: 2 }}
@@ -114,34 +146,6 @@ export default async function WorkloadRecordPage({
                 <div className={styles.preWrap}>{record.description ?? "ไม่มีรายละเอียด"}</div>
                 {record.itemDescription ? (
                   <span className={styles.hint}>เกณฑ์ของรายการ: {record.itemDescription}</span>
-                ) : null}
-                {detail.canEdit ? (
-                  <ActionPanel label="แก้ไขบันทึก">
-                    <ActionForm
-                      action={updateRecordAction}
-                      fields={{ recordId: record.id }}
-                      submitLabel="บันทึกการแก้ไข"
-                      primary={false}
-                      className={styles.form}
-                    >
-                      <RecordFields
-                        periods={[{ value: record.periodId, label: record.periodName }]}
-                        items={withCurrent(items, {
-                          value: record.itemId,
-                          label: `${record.itemName} (ปิดใช้งานแล้ว)`,
-                        })}
-                        today={toDateInput(todayInBangkok())}
-                        values={{
-                          periodId: record.periodId,
-                          itemId: record.itemId,
-                          activityDate: toDateInput(record.activityDate),
-                          title: record.title,
-                          description: record.description ?? "",
-                          quantity: record.quantity,
-                        }}
-                      />
-                    </ActionForm>
-                  </ActionPanel>
                 ) : null}
               </div>
             </SectionCard>
@@ -243,6 +247,7 @@ export default async function WorkloadRecordPage({
 
             <SectionCard title="ประวัติการส่งและตรวจรับ">
               <RecordList
+                variant="timeline"
                 emptyText="ยังไม่เคยส่งตรวจ"
                 entries={approvals.map((approval) => ({
                   id: approval.id,

@@ -45,11 +45,15 @@ export default async function WorkloadSettingsPage() {
         description="การแก้เกณฑ์ไม่เปลี่ยนค่าของบันทึกที่ส่งตรวจแล้ว"
       />
       <div className={styles.stack}>
-        <SectionCard title={`รอบประเมิน (${periods.length})`}>
-          <div className={styles.stack}>
-            <ActionPanel label="เพิ่มรอบประเมิน">
+        <SectionCard
+          title={`รอบประเมิน (${periods.length})`}
+          extra={
+            <ActionPanel label="เพิ่มรอบประเมิน" size="small">
               <PeriodForm fiscalYears={years} />
             </ActionPanel>
+          }
+        >
+          <div className={styles.stack}>
             <RecordList
               emptyText="ยังไม่มีรอบประเมิน"
               entries={periods.map((period) => ({
@@ -92,11 +96,15 @@ export default async function WorkloadSettingsPage() {
           </div>
         </SectionCard>
 
-        <SectionCard title="ลำดับชั้นภาระงาน: ด้าน › กลุ่ม › รายการ">
-          <div className={styles.stack}>
-            <ActionPanel label="เพิ่มด้านภาระงาน">
+        <SectionCard
+          title="ลำดับชั้นภาระงาน: ด้าน › กลุ่ม › รายการ"
+          extra={
+            <ActionPanel label="เพิ่มด้านภาระงาน" size="small">
               <CategoryForm />
             </ActionPanel>
+          }
+        >
+          <div className={styles.stack}>
             {categories.length === 0 ? (
               <span className={styles.meta}>ยังไม่ได้กำหนดเกณฑ์ภาระงาน</span>
             ) : null}

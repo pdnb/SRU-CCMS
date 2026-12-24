@@ -90,6 +90,17 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
           <Tag color={ASSET_STATUS_COLORS[asset.status]}>{ASSET_STATUS_LABELS[asset.status]}</Tag>
         }
         back={{ href: "/assets/registry", label: "กลับทะเบียน" }}
+        extra={
+          <AssetActions
+            detail={detail}
+            options={{
+              categories: categories.map((row) => ({ value: row.id, label: row.name })),
+              departments,
+              locations,
+              personnel,
+            }}
+          />
+        }
       />
 
       <Row gutter={[16, 16]}>
@@ -103,18 +114,6 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
                 ) : null}
                 {asset.note ? <div className={styles.preWrap}>{asset.note}</div> : null}
               </div>
-            </SectionCard>
-
-            <SectionCard title="การดำเนินการ">
-              <AssetActions
-                detail={detail}
-                options={{
-                  categories: categories.map((row) => ({ value: row.id, label: row.name })),
-                  departments,
-                  locations,
-                  personnel,
-                }}
-              />
             </SectionCard>
 
             <SectionCard title={`ประวัติซ่อมบำรุง (${detail.maintenance.length})`}>
@@ -176,6 +175,7 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
           <div className={styles.stack}>
             <SectionCard title="ประวัติการโอนย้ายและการถือครอง">
               <RecordList
+                variant="timeline"
                 entries={detail.transfers.map((row) => ({
                   id: row.id,
                   title: <strong>{row.reason}</strong>,
@@ -193,6 +193,7 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
             </SectionCard>
             <SectionCard title="ประวัติสถานะ">
               <RecordList
+                variant="timeline"
                 entries={detail.statusHistory.map((row) => ({
                   id: row.id,
                   title: `${row.fromStatus ? `${ASSET_STATUS_LABELS[row.fromStatus]} → ` : ""}${ASSET_STATUS_LABELS[row.toStatus]}`,
