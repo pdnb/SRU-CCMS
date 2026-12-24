@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Alert, Button, Col, Row, Space, Tag } from "antd";
-import { Paragraph, Text } from "@/components/common/antd";
+import { Paragraph } from "@/components/common/antd";
 import { PageHeader } from "@/components/common/PageHeader";
+import { RecordList } from "@/components/common/RecordList";
+import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
 import { formatThaiDate } from "@/lib/datetime/format";
 import { loadOrNotFound } from "@/lib/http/load-or-not-found";
@@ -61,40 +63,33 @@ export default async function PositionDetailPage({
       />
 
       {search.created === "1" ? (
-        <Alert
-          type="success"
-          showIcon
-          title="สร้างตำแหน่งเรียบร้อยแล้ว"
-          style={{ marginBottom: 16 }}
-        />
+        <Alert type="success" showIcon title="สร้างตำแหน่งเรียบร้อยแล้ว" style={{ marginBottom: 16 }} />
       ) : null}
 
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={13}>
-          <SectionCard title="ข้อมูลตำแหน่ง">
-            {canUpdate ? (
-              <PositionForm
-                action={updatePositionAction}
-                data={{
-                  id: position.id,
-                  code: position.code,
-                  name: position.name,
-                  level: position.level,
-                  description: position.description ?? "",
-                  isActive: position.isActive,
-                }}
-              />
-            ) : (
-              <Paragraph type="secondary">{position.description || "ไม่มีคำอธิบาย"}</Paragraph>
-            )}
-          </SectionCard>
+          <div className={styles.stack}>
+            <SectionCard title="ข้อมูลตำแหน่ง">
+              {canUpdate ? (
+                <PositionForm
+                  action={updatePositionAction}
+                  data={{
+                    id: position.id,
+                    code: position.code,
+                    name: position.name,
+                    level: position.level,
+                    description: position.description ?? "",
+                    isActive: position.isActive,
+                  }}
+                />
+              ) : (
+                <Paragraph type="secondary">{position.description || "ไม่มีคำอธิบาย"}</Paragraph>
+              )}
+            </SectionCard>
 
-          {canDelete ? (
-            <div style={{ marginTop: 16 }}>
+            {canDelete ? (
               <SectionCard title="โซนอันตราย">
-                <Paragraph type="secondary" style={{ fontSize: 13 }}>
-                  ลบได้เฉพาะตำแหน่งที่ไม่มีประวัติการดำรงตำแหน่ง
-                </Paragraph>
+                <Paragraph type="secondary">ลบได้เฉพาะตำแหน่งที่ไม่มีประวัติการดำรงตำแหน่ง</Paragraph>
                 <ConfirmActionForm
                   action={deletePositionAction}
                   confirmText="ยืนยันลบตำแหน่งนี้?"
@@ -103,33 +98,30 @@ export default async function PositionDetailPage({
                   danger
                 />
               </SectionCard>
-            </div>
-          ) : null}
+            ) : null}
+          </div>
         </Col>
 
         <Col xs={24} xl={11}>
-          <SectionCard title={`ประวัติการดำรงตำแหน่ง (${position.assignments.length})`}>
-            {position.assignments.length > 0 ? (
-              <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9 }}>
-                {position.assignments.map((assignment) => (
-                  <li key={assignment.id}>
+          <div className={styles.stack}>
+            <SectionCard title={`ประวัติการดำรงตำแหน่ง (${position.assignments.length})`}>
+              <RecordList
+                emptyText="ยังไม่มีประวัติการดำรงตำแหน่ง"
+                entries={position.assignments.map((assignment) => ({
+                  id: assignment.id,
+                  title: (
                     <Link href={`/organization/personnel/${assignment.personnel.id}`}>
                       {assignment.personnel.displayName}
                     </Link>
-                    <Text type="secondary">
-                      {" · "}
-                      {assignment.department.name}
-                      {" · "}
-                      {formatThaiDate(assignment.startDate)}
-                      {assignment.endDate ? ` – ${formatThaiDate(assignment.endDate)}` : " – ปัจจุบัน"}
-                    </Text>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <Text type="secondary">ยังไม่มีประวัติการดำรงตำแหน่ง</Text>
-            )}
-          </SectionCard>
+                  ),
+                  by: assignment.department.name,
+                  at: `${formatThaiDate(assignment.startDate)} – ${
+                    assignment.endDate ? formatThaiDate(assignment.endDate) : "ปัจจุบัน"
+                  }`,
+                }))}
+              />
+            </SectionCard>
+          </div>
         </Col>
       </Row>
     </>

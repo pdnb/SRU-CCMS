@@ -1,12 +1,11 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Checkbox, Input, Space, Typography } from "antd";
-import { FormFeedback } from "@/components/common/FormFeedback";
-import { SubmitButton } from "@/components/common/SubmitButton";
-import { initialActionState } from "@/modules/identity/action-state";
+import { ActionForm } from "@/components/common/ActionForm";
+import { Field, TextField } from "@/components/common/fields";
 import { createUserAction, updateUserAction } from "@/modules/identity/actions/user-actions";
-import styles from "./auth-forms.module.css";
+import styles from "@/components/common/records.module.css";
 
 export interface RoleOption {
   id: string;
@@ -18,7 +17,6 @@ export interface RoleOption {
 const DEFAULT_STAFF_ROLE = "STAFF";
 
 export function UserCreateForm({ roles }: { roles: RoleOption[] }) {
-  const [state, formAction] = useActionState(createUserAction, initialActionState);
   const [roleIds, setRoleIds] = useState<string[]>(
     roles.some((role) => role.code === DEFAULT_STAFF_ROLE)
       ? [roles.find((role) => role.code === DEFAULT_STAFF_ROLE)!.id]
@@ -32,112 +30,71 @@ export function UserCreateForm({ roles }: { roles: RoleOption[] }) {
   };
 
   return (
-    <div style={{ maxWidth: 720 }}>
-      <FormFeedback state={state} />
-
-      <form action={formAction} className={styles.form}>
-        <div className={styles.field}>
-          <label htmlFor="cu-username" className={styles.label}>
-            ชื่อผู้ใช้ <span style={{ color: "#ff4d4f" }}>*</span>
-          </label>
-          <Input
-            id="cu-username"
-            name="username"
-            autoComplete="off"
-            placeholder="เช่น somchai"
-            required
-          />
-        </div>
-
-        <div className={styles.gridTwo}>
-          <div className={styles.field}>
-            <label htmlFor="cu-displayName" className={styles.label}>
-              ชื่อที่แสดง <span style={{ color: "#ff4d4f" }}>*</span>
-            </label>
-            <Input id="cu-displayName" name="displayName" placeholder="เช่น สมชาย ใจดี" required />
-          </div>
-          <div className={styles.field}>
-            <label htmlFor="cu-email" className={styles.label}>
-              อีเมล
-            </label>
-            <Input
-              id="cu-email"
-              name="email"
-              type="email"
-              autoComplete="off"
-              placeholder="somchai@sru.ac.th"
-            />
-          </div>
-        </div>
-
-        <div className={styles.gridTwo}>
-          <div className={styles.field}>
-            <label htmlFor="cu-firstName" className={styles.label}>
-              ชื่อจริง
-            </label>
-            <Input id="cu-firstName" name="firstName" />
-          </div>
-          <div className={styles.field}>
-            <label htmlFor="cu-lastName" className={styles.label}>
-              นามสกุล
-            </label>
-            <Input id="cu-lastName" name="lastName" />
-          </div>
-        </div>
-
-        <div className={styles.gridTwo}>
-          <div className={styles.field}>
-            <label htmlFor="cu-phone" className={styles.label}>
-              เบอร์โทร
-            </label>
-            <Input id="cu-phone" name="phone" />
-          </div>
-          <div className={styles.field}>
-            <label htmlFor="cu-positionTitle" className={styles.label}>
-              ตำแหน่ง
-            </label>
-            <Input id="cu-positionTitle" name="positionTitle" />
-          </div>
-        </div>
-
-        <div className={styles.field}>
-          <label htmlFor="cu-password" className={styles.label}>
-            รหัสผ่านชั่วคราว <span style={{ color: "#ff4d4f" }}>*</span>
-          </label>
+    <ActionForm action={createUserAction} submitLabel="สร้างผู้ใช้" className={styles.form}>
+      <div className={styles.grid}>
+        <TextField
+          id="cu-username"
+          name="username"
+          label="ชื่อผู้ใช้"
+          autoComplete="off"
+          placeholder="เช่น somchai"
+          required
+        />
+        <Field
+          id="cu-password"
+          label="รหัสผ่านชั่วคราว"
+          hint="ผู้ใช้จะถูกบังคับให้เปลี่ยนรหัสผ่านเมื่อเข้าสู่ระบบครั้งแรก"
+          required
+        >
           <Input.Password id="cu-password" name="password" autoComplete="new-password" required />
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-            ผู้ใช้จะถูกบังคับให้เปลี่ยนรหัสผ่านเมื่อเข้าสู่ระบบครั้งแรก
-          </Typography.Text>
-        </div>
+        </Field>
+        <TextField
+          id="cu-displayName"
+          name="displayName"
+          label="ชื่อที่แสดง"
+          placeholder="เช่น สมชาย ใจดี"
+          required
+        />
+        <TextField
+          id="cu-email"
+          name="email"
+          label="อีเมล"
+          type="email"
+          autoComplete="off"
+          placeholder="somchai@sru.ac.th"
+        />
+        <TextField id="cu-firstName" name="firstName" label="ชื่อจริง" />
+        <TextField id="cu-lastName" name="lastName" label="นามสกุล" />
+        <TextField id="cu-phone" name="phone" label="เบอร์โทร" />
+        <TextField id="cu-positionTitle" name="positionTitle" label="ตำแหน่ง" />
+      </div>
 
-        <div className={styles.field}>
-          <span className={styles.label}>
-            บทบาท <span style={{ color: "#ff4d4f" }}>*</span>
+      <div className={styles.field} role="group" aria-labelledby="cu-roles">
+        <span id="cu-roles" className={styles.label}>
+          บทบาท
+          <span aria-hidden="true" className={styles.required}>
+            {" *"}
           </span>
-          <Space orientation="vertical" size={4}>
-            {roles.map((role) => (
-              <Checkbox
-                key={role.id}
-                checked={roleIds.includes(role.id)}
-                onChange={() => toggle(role.id)}
-              >
-                {role.name} <Typography.Text type="secondary">({role.code})</Typography.Text>
-              </Checkbox>
-            ))}
-          </Space>
-          {roleIds.map((id) => (
-            <input key={id} type="hidden" name="roleIds" value={id} />
+        </span>
+        <Space orientation="vertical" size={4}>
+          {roles.map((role) => (
+            <Checkbox
+              key={role.id}
+              checked={roleIds.includes(role.id)}
+              onChange={() => toggle(role.id)}
+            >
+              {role.name} <Typography.Text type="secondary">({role.code})</Typography.Text>
+            </Checkbox>
           ))}
-          {roleIds.length === 0 ? (
-            <Typography.Text type="danger" style={{ fontSize: 12 }}>
-              กรุณาเลือกอย่างน้อย 1 บทบาท
-            </Typography.Text>
-          ) : null}
-        </div>
-
-        <SubmitButton>สร้างผู้ใช้</SubmitButton>
-      </form>
-    </div>
+        </Space>
+        {roleIds.map((id) => (
+          <input key={id} type="hidden" name="roleIds" value={id} />
+        ))}
+        {roleIds.length === 0 ? (
+          <Typography.Text type="danger">กรุณาเลือกอย่างน้อย 1 บทบาท</Typography.Text>
+        ) : null}
+      </div>
+    </ActionForm>
   );
 }
 
@@ -152,67 +109,32 @@ export interface UserEditData {
 }
 
 export function UserEditForm({ data }: { data: UserEditData }) {
-  const [state, formAction] = useActionState(updateUserAction, initialActionState);
-
   return (
-    <div>
-      <FormFeedback state={state} />
-
-      <form action={formAction} className={styles.form}>
-        <input type="hidden" name="userId" value={data.userId} />
-
-        <div className={styles.gridTwo}>
-          <div className={styles.field}>
-            <label htmlFor="eu-displayName" className={styles.label}>
-              ชื่อที่แสดง
-            </label>
-            <Input
-              id="eu-displayName"
-              name="displayName"
-              defaultValue={data.displayName}
-              required
-            />
-          </div>
-          <div className={styles.field}>
-            <label htmlFor="eu-email" className={styles.label}>
-              อีเมล
-            </label>
-            <Input id="eu-email" name="email" type="email" defaultValue={data.email} />
-          </div>
-        </div>
-
-        <div className={styles.gridTwo}>
-          <div className={styles.field}>
-            <label htmlFor="eu-firstName" className={styles.label}>
-              ชื่อจริง
-            </label>
-            <Input id="eu-firstName" name="firstName" defaultValue={data.firstName} />
-          </div>
-          <div className={styles.field}>
-            <label htmlFor="eu-lastName" className={styles.label}>
-              นามสกุล
-            </label>
-            <Input id="eu-lastName" name="lastName" defaultValue={data.lastName} />
-          </div>
-        </div>
-
-        <div className={styles.gridTwo}>
-          <div className={styles.field}>
-            <label htmlFor="eu-phone" className={styles.label}>
-              เบอร์โทร
-            </label>
-            <Input id="eu-phone" name="phone" defaultValue={data.phone} />
-          </div>
-          <div className={styles.field}>
-            <label htmlFor="eu-positionTitle" className={styles.label}>
-              ตำแหน่ง
-            </label>
-            <Input id="eu-positionTitle" name="positionTitle" defaultValue={data.positionTitle} />
-          </div>
-        </div>
-
-        <SubmitButton>บันทึกข้อมูล</SubmitButton>
-      </form>
-    </div>
+    <ActionForm
+      action={updateUserAction}
+      fields={{ userId: data.userId }}
+      submitLabel="บันทึกข้อมูล"
+      className={styles.form}
+    >
+      <div className={styles.grid}>
+        <TextField
+          id="eu-displayName"
+          name="displayName"
+          label="ชื่อที่แสดง"
+          defaultValue={data.displayName}
+          required
+        />
+        <TextField id="eu-email" name="email" label="อีเมล" type="email" defaultValue={data.email} />
+        <TextField id="eu-firstName" name="firstName" label="ชื่อจริง" defaultValue={data.firstName} />
+        <TextField id="eu-lastName" name="lastName" label="นามสกุล" defaultValue={data.lastName} />
+        <TextField id="eu-phone" name="phone" label="เบอร์โทร" defaultValue={data.phone} />
+        <TextField
+          id="eu-positionTitle"
+          name="positionTitle"
+          label="ตำแหน่ง"
+          defaultValue={data.positionTitle}
+        />
+      </div>
+    </ActionForm>
   );
 }

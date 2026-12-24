@@ -9,6 +9,7 @@ import {
   type Option,
 } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
+import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
 import { prisma } from "@/lib/db/prisma";
@@ -163,32 +164,51 @@ export default async function HelpdeskSettingsPage() {
       />
       <div className={styles.stack}>
         <SectionCard title={`หมวดหมู่เรื่องแจ้ง (${categories.length})`}>
-          <div className={styles.stack}>
-            {categories.map((row) => (
-              <details key={row.id} className={styles.disclosure}>
-                <summary>
-                  {row.code} · {row.name} → {row.department.name}
-                  {row.team ? ` · ${row.team.name}` : ""} {row.isActive ? null : <Tag>ปิดใช้งาน</Tag>}
-                </summary>
-                <CategoryForm row={row} departments={departments} teams={teamOptions} />
-              </details>
-            ))}
+          <RecordList
+            entries={categories.map((row) => ({
+              id: row.id,
+              title: (
+                <>
+                  <strong>{row.name}</strong> · {row.code}{" "}
+                  {row.isActive ? null : <Tag>ปิดใช้งาน</Tag>}
+                </>
+              ),
+              by: [row.department.name, row.team?.name].filter(Boolean).join(" · "),
+              extra: (
+                <details className={styles.disclosure}>
+                  <summary>แก้ไข {row.name}</summary>
+                  <CategoryForm row={row} departments={departments} teams={teamOptions} />
+                </details>
+              ),
+            }))}
+          />
+          <div className={styles.section}>
+            <strong>เพิ่มหมวดหมู่</strong>
             <CategoryForm departments={departments} teams={teamOptions} />
           </div>
         </SectionCard>
 
         <SectionCard title={`นโยบาย SLA (${policies.length})`}>
-          <div className={styles.stack}>
-            {policies.map((row) => (
-              <details key={row.id} className={styles.disclosure}>
-                <summary>
-                  {row.name} · {PRIORITY_LABELS[row.priority]} · {row.category?.name ?? "ทุกหมวดหมู่"}{" "}
-                  · ตอบสนอง {row.responseMinutes} นาที / แก้ไข {row.resolutionMinutes} นาที{" "}
+          <RecordList
+            entries={policies.map((row) => ({
+              id: row.id,
+              title: (
+                <>
+                  <strong>{row.name}</strong> · {PRIORITY_LABELS[row.priority]}{" "}
                   {row.isActive ? null : <Tag>ปิดใช้งาน</Tag>}
-                </summary>
-                <PolicyForm row={row} categories={categoryOptions} />
-              </details>
-            ))}
+                </>
+              ),
+              by: `${row.category?.name ?? "ทุกหมวดหมู่"} · ตอบสนอง ${row.responseMinutes} นาที / แก้ไข ${row.resolutionMinutes} นาที`,
+              extra: (
+                <details className={styles.disclosure}>
+                  <summary>แก้ไข {row.name}</summary>
+                  <PolicyForm row={row} categories={categoryOptions} />
+                </details>
+              ),
+            }))}
+          />
+          <div className={styles.section}>
+            <strong>เพิ่มนโยบาย</strong>
             <PolicyForm categories={categoryOptions} />
           </div>
         </SectionCard>

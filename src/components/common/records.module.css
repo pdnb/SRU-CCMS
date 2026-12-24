@@ -1,13 +1,14 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
+  max-width: 960px;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -17,6 +18,10 @@
   color: var(--app-text);
 }
 
+.required {
+  color: var(--app-danger);
+}
+
 .hint {
   font-size: 12px;
   color: var(--app-muted);
@@ -24,25 +29,46 @@
 
 .control {
   width: 100%;
-  min-height: 32px;
-  padding: 6px 10px;
+  height: 32px;
+  padding: 4px 11px;
   border: 1px solid var(--app-border);
   border-radius: 6px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--app-text);
   background: #fff;
+}
+
+.control:hover {
+  border-color: var(--app-primary);
+}
+
+/* Browsers indent select text by about 4px; this lines it up with inputs. */
+select.control {
+  padding-left: 7px;
+}
+
+input.control:read-only {
+  background: var(--app-bg);
 }
 
 .textarea {
   composes: control;
+  height: auto;
   min-height: 72px;
   resize: vertical;
 }
 
-.grid {
+.grid,
+.gridThree {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 16px 12px;
+}
+
+.gridThree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .checkList {
@@ -59,8 +85,8 @@
 .check {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  gap: 8px;
+  font-size: 14px;
 }
 
 .fieldset {
@@ -74,6 +100,16 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+/* A second topic inside one card, such as "add an item" below the list. */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--app-border);
 }
 
 .items {
@@ -103,6 +139,59 @@
   gap: 8px;
 }
 
+/* Links that sit in running text need more than color to stand out. */
+.item a:not([class]) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.inlineForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.inlineForm .control {
+  width: 160px;
+}
+
+.roleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.roleRow .control {
+  width: auto;
+}
+
+.tableScroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th,
+.table td {
+  padding: 12px 8px;
+  border-bottom: 1px solid #f0f0f0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  font-weight: 600;
+  white-space: nowrap;
+  background: #fafafa;
+}
+
 .meta {
   font-size: 12px;
   color: var(--app-muted);
@@ -113,18 +202,69 @@
   overflow-wrap: anywhere;
 }
 
-.disclosure summary {
+/* A button that shows or hides a form, without the browser's triangle marker. */
+.disclosure > summary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 4px 15px;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--app-text);
+  background: #fff;
+  list-style: none;
   cursor: pointer;
-  font-weight: 600;
-  font-size: 13px;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
 }
 
-.disclosure[open] summary {
-  margin-bottom: 12px;
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure > summary:hover,
+.disclosure[open] > summary {
+  border-color: var(--app-primary);
+  color: var(--app-primary);
+}
+
+.disclosure[open] > summary {
+  margin-bottom: 16px;
+  background: #e6f4ff;
+}
+
+.item > .disclosure,
+.table .disclosure {
+  margin-top: 8px;
+}
+
+.disclosure + .tableScroll {
+  margin-top: 12px;
 }
 
 @media (max-width: 767px) {
-  .grid {
+  .grid,
+  .gridThree {
     grid-template-columns: 1fr;
+  }
+
+  /* 16px keeps iOS from zooming in on focus; 40px is easier to tap. */
+  .control {
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .textarea {
+    height: auto;
+  }
+
+  .disclosure > summary {
+    min-height: 40px;
   }
 }

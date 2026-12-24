@@ -1,0 +1,9 @@
+/* Record links inside a card must not look like plain text. */
+.card a:not([class]) {
+  color: var(--app-primary);
+}
+
+.card a:not([class]):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

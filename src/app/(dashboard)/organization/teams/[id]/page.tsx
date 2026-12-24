@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Alert, Button, Col, Row, Space, Tag } from "antd";
-import { Paragraph, Text, Title } from "@/components/common/antd";
+import { Paragraph, Title } from "@/components/common/antd";
 import { PageHeader } from "@/components/common/PageHeader";
+import { RecordList } from "@/components/common/RecordList";
+import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
 import { formatThaiDate } from "@/lib/datetime/format";
 import { loadOrNotFound } from "@/lib/http/load-or-not-found";
@@ -72,62 +74,55 @@ export default async function TeamDetailPage({ params, searchParams }: TeamDetai
 
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={13}>
-          <SectionCard title="ข้อมูลทีมงาน">
-            {canUpdate ? (
-              <TeamForm
-                action={updateTeamAction}
-                departments={departments}
-                data={{
-                  id: team.id,
-                  departmentId: team.departmentId,
-                  code: team.code,
-                  name: team.name,
-                  description: team.description ?? "",
-                  isActive: team.isActive,
-                }}
-              />
-            ) : (
-              <Paragraph type="secondary">{team.description || "ไม่มีคำอธิบาย"}</Paragraph>
-            )}
-          </SectionCard>
+          <div className={styles.stack}>
+            <SectionCard title="ข้อมูลทีมงาน">
+              {canUpdate ? (
+                <TeamForm
+                  action={updateTeamAction}
+                  departments={departments}
+                  data={{
+                    id: team.id,
+                    departmentId: team.departmentId,
+                    code: team.code,
+                    name: team.name,
+                    description: team.description ?? "",
+                    isActive: team.isActive,
+                  }}
+                />
+              ) : (
+                <Paragraph type="secondary">{team.description || "ไม่มีคำอธิบาย"}</Paragraph>
+              )}
+            </SectionCard>
 
-          <div style={{ marginTop: 16 }}>
             <SectionCard title={`สมาชิกปัจจุบัน (${currentMembers.length})`}>
-              {currentMembers.length > 0 ? (
-                <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 2.2 }}>
-                  {currentMembers.map((member) => (
-                    <li key={member.id}>
+              <RecordList
+                emptyText="ยังไม่มีสมาชิกในทีมนี้"
+                entries={currentMembers.map((member) => ({
+                  id: member.id,
+                  title: (
+                    <Space wrap size={8}>
                       <Link href={`/organization/personnel/${member.personnel.id}`}>
                         {member.personnel.displayName}
-                      </Link>{" "}
+                      </Link>
                       {member.role === "LEADER" ? (
                         <Tag color="gold">หัวหน้าทีม</Tag>
                       ) : (
                         <Tag>สมาชิก</Tag>
                       )}
-                      <Text type="secondary" style={{ fontSize: 12 }}>
-                        {" "}
-                        ตั้งแต่ {formatThaiDate(member.startDate)}
-                      </Text>
-                      {canManageMembers ? (
-                        <div style={{ marginTop: 4 }}>
-                          <EndTeamMemberForm memberId={member.id} teamId={team.id} />
-                        </div>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <Text type="secondary">ยังไม่มีสมาชิกในทีมนี้</Text>
-              )}
+                    </Space>
+                  ),
+                  at: `ตั้งแต่ ${formatThaiDate(member.startDate)}`,
+                  extra: canManageMembers ? (
+                    <EndTeamMemberForm
+                      memberId={member.id}
+                      memberName={member.personnel.displayName}
+                      teamId={team.id}
+                    />
+                  ) : null,
+                }))}
+              />
               {canManageMembers ? (
-                <div
-                  style={{
-                    marginTop: 16,
-                    borderTop: "1px solid var(--app-border)",
-                    paddingTop: 16,
-                  }}
-                >
+                <div className={styles.section}>
                   <Title level={5}>เพิ่มสมาชิก</Title>
                   <TeamMemberForm
                     teamId={team.id}
@@ -139,14 +134,10 @@ export default async function TeamDetailPage({ params, searchParams }: TeamDetai
                 </div>
               ) : null}
             </SectionCard>
-          </div>
 
-          {canDelete ? (
-            <div style={{ marginTop: 16 }}>
+            {canDelete ? (
               <SectionCard title="โซนอันตราย">
-                <Paragraph type="secondary" style={{ fontSize: 13 }}>
-                  ลบได้เฉพาะทีมที่ไม่มีประวัติสมาชิก
-                </Paragraph>
+                <Paragraph type="secondary">ลบได้เฉพาะทีมที่ไม่มีประวัติสมาชิก</Paragraph>
                 <ConfirmActionForm
                   action={deleteTeamAction}
                   confirmText="ยืนยันลบทีมงานนี้?"
@@ -155,31 +146,28 @@ export default async function TeamDetailPage({ params, searchParams }: TeamDetai
                   danger
                 />
               </SectionCard>
-            </div>
-          ) : null}
+            ) : null}
+          </div>
         </Col>
 
         <Col xs={24} xl={11}>
-          <SectionCard title={`ประวัติสมาชิก (${pastMembers.length})`}>
-            {pastMembers.length > 0 ? (
-              <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9 }}>
-                {pastMembers.map((member) => (
-                  <li key={member.id}>
+          <div className={styles.stack}>
+            <SectionCard title={`ประวัติสมาชิก (${pastMembers.length})`}>
+              <RecordList
+                emptyText="ยังไม่มีประวัติสมาชิกที่สิ้นสุด"
+                entries={pastMembers.map((member) => ({
+                  id: member.id,
+                  title: (
                     <Link href={`/organization/personnel/${member.personnel.id}`}>
                       {member.personnel.displayName}
-                    </Link>{" "}
-                    <Text type="secondary">
-                      {member.role === "LEADER" ? "หัวหน้าทีม" : "สมาชิก"}
-                      {" · "}
-                      {formatThaiDate(member.startDate)} – {formatThaiDate(member.endDate!)}
-                    </Text>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <Text type="secondary">ยังไม่มีประวัติสมาชิกที่สิ้นสุด</Text>
-            )}
-          </SectionCard>
+                    </Link>
+                  ),
+                  by: member.role === "LEADER" ? "หัวหน้าทีม" : "สมาชิก",
+                  at: `${formatThaiDate(member.startDate)} – ${formatThaiDate(member.endDate!)}`,
+                }))}
+              />
+            </SectionCard>
+          </div>
         </Col>
       </Row>
     </>

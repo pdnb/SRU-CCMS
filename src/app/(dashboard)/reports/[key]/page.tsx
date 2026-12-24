@@ -3,8 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Alert, Button, Card, Col, Descriptions, Row, Statistic } from "antd";
 import { DataTable } from "@/components/common/DataTable";
-import { FilterSelect } from "@/components/common/ListFilterForm";
-import controls from "@/components/common/list-controls.module.css";
+import { FilterBar, FilterSelect } from "@/components/common/ListFilterForm";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PaginationLinks } from "@/components/common/Pagination";
 import styles from "@/components/common/records.module.css";
@@ -105,7 +104,7 @@ export default async function ReportPage({
       />
       <div className={styles.stack}>
         <SectionCard>
-          <form method="get" action={`/reports/${key}`} className={controls.filterBar}>
+          <FilterBar action={`/reports/${key}`} submitLabel="แสดงรายงาน">
             <FilterSelect
               name="fiscalYearId"
               label="ปีงบประมาณ"
@@ -159,10 +158,7 @@ export default async function ReportPage({
                 { value: "desc", label: "มากไปน้อย (ฮ–ก)" },
               ]}
             />
-            <Button type="primary" htmlType="submit">
-              แสดงรายงาน
-            </Button>
-          </form>
+          </FilterBar>
           {error ? <Alert type="error" showIcon title={error} /> : null}
         </SectionCard>
 

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 import { Button } from "antd";
 import styles from "./list-controls.module.css";
 
@@ -23,7 +23,7 @@ export function FilterSelect({
       <label htmlFor={name} className={styles.filterLabel}>
         {label}
       </label>
-      <select id={name} name={name} className={styles.select} defaultValue={value}>
+      <select id={name} name={name} className={styles.filterControl} defaultValue={value}>
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
@@ -34,7 +34,58 @@ export function FilterSelect({
   );
 }
 
-/** GET form for server-side search, filtering and sorting of list pages. */
+export function FilterInput({
+  name,
+  label,
+  value,
+  ...input
+}: { name: string; label: string; value: string | undefined } & Pick<
+  InputHTMLAttributes<HTMLInputElement>,
+  "type" | "placeholder"
+>) {
+  return (
+    <div className={styles.filterText}>
+      <label htmlFor={name} className={styles.filterLabel}>
+        {label}
+      </label>
+      <input
+        id={name}
+        name={name}
+        className={styles.filterControl}
+        defaultValue={value}
+        {...input}
+      />
+    </div>
+  );
+}
+
+/** GET form around any set of filters, with the submit and reset controls. */
+export function FilterBar({
+  action,
+  submitLabel = "ค้นหา",
+  children,
+}: {
+  action: string;
+  submitLabel?: string;
+  children: ReactNode;
+}) {
+  return (
+    <form method="get" action={action} className={styles.filterBar}>
+      {children}
+      <div className={styles.filterActions}>
+        <Button type="primary" htmlType="submit">
+          {submitLabel}
+        </Button>
+        {/* A full page load, not <Link>: the uncontrolled inputs must reset too. */}
+        <a href={action} className={styles.reset}>
+          ล้างตัวกรอง
+        </a>
+      </div>
+    </form>
+  );
+}
+
+/** Filter bar for list pages with server-side search, filtering and sorting. */
 export function ListFilterForm({
   action,
   search,
@@ -46,26 +97,15 @@ export function ListFilterForm({
 }: {
   action: string;
   search: string | undefined;
-  searchPlaceholder: string;
+  searchPlaceholder?: string;
   sort: string;
   sortOptions: FilterOption[];
   order: "asc" | "desc";
   children?: ReactNode;
 }) {
   return (
-    <form method="get" action={action} className={styles.filterBar}>
-      <div className={styles.filterField}>
-        <label htmlFor="q" className={styles.filterLabel}>
-          ค้นหา
-        </label>
-        <input
-          id="q"
-          name="q"
-          className={styles.filterInput}
-          defaultValue={search}
-          placeholder={searchPlaceholder}
-        />
-      </div>
+    <FilterBar action={action}>
+      <FilterInput name="q" label="ค้นหา" value={search} placeholder={searchPlaceholder} />
       {children}
       <FilterSelect name="sort" label="เรียงตาม" value={sort} options={sortOptions} />
       <FilterSelect
@@ -77,9 +117,6 @@ export function ListFilterForm({
           { value: "desc", label: "มากไปน้อย (ฮ–ก)" },
         ]}
       />
-      <Button type="primary" htmlType="submit">
-        ค้นหา
-      </Button>
-    </form>
+    </FilterBar>
   );
 }

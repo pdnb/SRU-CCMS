@@ -1,5 +1,6 @@
 .root {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -7,22 +8,45 @@
 }
 
 .info {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--app-muted);
 }
 
 .actions {
   display: flex;
-  gap: 16px;
+  gap: 8px;
+}
+
+.link,
+.disabled {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 15px;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  font-size: 14px;
 }
 
 .link {
-  font-size: 13px;
-  font-weight: 600;
-  color: #0958d9;
+  background: #fff;
+  color: var(--app-text);
+}
+
+.link:hover {
+  border-color: var(--app-primary);
+  color: var(--app-primary);
 }
 
 .disabled {
-  font-size: 13px;
-  color: var(--app-border);
+  background: var(--app-bg);
+  color: var(--app-muted);
+  cursor: not-allowed;
+}
+
+@media (max-width: 767px) {
+  .link,
+  .disabled {
+    min-height: 40px;
+  }
 }

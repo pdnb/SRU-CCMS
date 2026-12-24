@@ -3,8 +3,7 @@ import Link from "next/link";
 import { Button, Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
 import { TextField } from "@/components/common/fields";
-import { FilterSelect } from "@/components/common/ListFilterForm";
-import controls from "@/components/common/list-controls.module.css";
+import { FilterBar, FilterInput, FilterSelect } from "@/components/common/ListFilterForm";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PaginationLinks } from "@/components/common/Pagination";
 import { RecordList } from "@/components/common/RecordList";
@@ -68,25 +67,9 @@ export default async function DutyRosterPage({
       />
       <SectionCard title={`${monthTitle(month)} (${result.total})`}>
         <div className={styles.stack}>
-          <form method="get" action="/calendar/duties" className={controls.filterBar}>
-            <div className={controls.filterField}>
-              <label htmlFor="month" className={controls.filterLabel}>
-                เดือน
-              </label>
-              <input
-                id="month"
-                name="month"
-                type="month"
-                className={controls.filterInput}
-                defaultValue={month}
-              />
-            </div>
-            <div className={controls.filterField}>
-              <label htmlFor="q" className={controls.filterLabel}>
-                ค้นหาชื่อ
-              </label>
-              <input id="q" name="q" className={controls.filterInput} defaultValue={values.q} />
-            </div>
+          <FilterBar action="/calendar/duties" submitLabel="แสดง">
+            <FilterInput name="month" label="เดือน" type="month" value={month} />
+            <FilterInput name="q" label="ค้นหาชื่อ" value={values.q} />
             <FilterSelect
               name="departmentId"
               label="หน่วยงาน (รวมหน่วยย่อย)"
@@ -102,10 +85,7 @@ export default async function DutyRosterPage({
                 { value: "desc", label: "ใหม่ไปเก่า" },
               ]}
             />
-            <Button type="primary" htmlType="submit">
-              แสดง
-            </Button>
-          </form>
+          </FilterBar>
           <MonthNav month={month} href={href} />
           <RecordList
             emptyText="ไม่มีเวรตามตัวกรองที่เลือก"

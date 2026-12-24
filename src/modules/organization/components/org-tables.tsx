@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Space, Table, Tag, Typography } from "antd";
+import { Space, Tag, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
+import { RecordTable } from "@/components/common/RecordTable";
 
 export interface DepartmentTableRow {
   id: string;
@@ -24,7 +25,7 @@ const departmentColumns: ColumnsType<DepartmentTableRow> = [
     render: (_value, row) => (
       <div style={{ paddingLeft: row.depth * 16 }}>
         <Link href={`/organization/departments/${row.id}`}>
-          <Typography.Text strong>{row.name}</Typography.Text>
+          <strong>{row.name}</strong>
         </Link>
         <Typography.Text type="secondary" style={{ fontSize: 12, display: "block" }}>
           {row.code}
@@ -58,23 +59,15 @@ const departmentColumns: ColumnsType<DepartmentTableRow> = [
     width: 100,
     render: (isActive: boolean) => (isActive ? <Tag color="green">ใช้งาน</Tag> : <Tag>ปิดใช้งาน</Tag>),
   },
-  {
-    title: "",
-    key: "actions",
-    width: 90,
-    render: (_value, row) => <Link href={`/organization/departments/${row.id}`}>จัดการ</Link>,
-  },
 ];
 
 export function DepartmentTable({ rows }: { rows: DepartmentTableRow[] }) {
   return (
-    <Table<DepartmentTableRow>
-      rowKey="id"
+    <RecordTable<DepartmentTableRow>
       columns={departmentColumns}
       dataSource={rows}
-      pagination={false}
-      scroll={{ x: 900 }}
-      locale={{ emptyText: "ยังไม่มีหน่วยงานในโครงสร้าง" }}
+      minWidth={900}
+      emptyText="ยังไม่มีหน่วยงานในโครงสร้าง"
     />
   );
 }
@@ -96,7 +89,7 @@ const positionColumns: ColumnsType<PositionTableRow> = [
     render: (_value, row) => (
       <Space orientation="vertical" size={0}>
         <Link href={`/organization/positions/${row.id}`}>
-          <Typography.Text strong>{row.name}</Typography.Text>
+          <strong>{row.name}</strong>
         </Link>
         <Typography.Text type="secondary" style={{ fontSize: 12 }}>
           {row.code}
@@ -119,23 +112,15 @@ const positionColumns: ColumnsType<PositionTableRow> = [
     width: 100,
     render: (isActive: boolean) => (isActive ? <Tag color="green">ใช้งาน</Tag> : <Tag>ปิดใช้งาน</Tag>),
   },
-  {
-    title: "",
-    key: "actions",
-    width: 90,
-    render: (_value, row) => <Link href={`/organization/positions/${row.id}`}>จัดการ</Link>,
-  },
 ];
 
 export function PositionTable({ rows }: { rows: PositionTableRow[] }) {
   return (
-    <Table<PositionTableRow>
-      rowKey="id"
+    <RecordTable<PositionTableRow>
       columns={positionColumns}
       dataSource={rows}
-      pagination={false}
-      scroll={{ x: 700 }}
-      locale={{ emptyText: "ยังไม่มีตำแหน่งงาน" }}
+      minWidth={700}
+      emptyText="ยังไม่มีตำแหน่งงาน"
     />
   );
 }
@@ -158,7 +143,7 @@ const teamColumns: ColumnsType<TeamTableRow> = [
     render: (_value, row) => (
       <Space orientation="vertical" size={0}>
         <Link href={`/organization/teams/${row.id}`}>
-          <Typography.Text strong>{row.name}</Typography.Text>
+          <strong>{row.name}</strong>
         </Link>
         <Typography.Text type="secondary" style={{ fontSize: 12 }}>
           {row.code} · {row.departmentName}
@@ -181,23 +166,15 @@ const teamColumns: ColumnsType<TeamTableRow> = [
     width: 100,
     render: (isActive: boolean) => (isActive ? <Tag color="green">ใช้งาน</Tag> : <Tag>ปิดใช้งาน</Tag>),
   },
-  {
-    title: "",
-    key: "actions",
-    width: 90,
-    render: (_value, row) => <Link href={`/organization/teams/${row.id}`}>จัดการ</Link>,
-  },
 ];
 
 export function TeamTable({ rows }: { rows: TeamTableRow[] }) {
   return (
-    <Table<TeamTableRow>
-      rowKey="id"
+    <RecordTable<TeamTableRow>
       columns={teamColumns}
       dataSource={rows}
-      pagination={false}
-      scroll={{ x: 800 }}
-      locale={{ emptyText: "ยังไม่มีทีมงาน" }}
+      minWidth={800}
+      emptyText="ยังไม่มีทีมงาน"
     />
   );
 }
@@ -233,7 +210,7 @@ const personnelColumns: ColumnsType<PersonnelTableRow> = [
     render: (_value, row) => (
       <Space orientation="vertical" size={0}>
         <Link href={`/organization/personnel/${row.id}`}>
-          <Typography.Text strong>{row.displayName}</Typography.Text>
+          <strong>{row.displayName}</strong>
         </Link>
         <Typography.Text type="secondary" style={{ fontSize: 12 }}>
           {row.employeeCode}
@@ -278,23 +255,15 @@ const personnelColumns: ColumnsType<PersonnelTableRow> = [
       <Tag color={statusColors[status]}>{statusLabels[status]}</Tag>
     ),
   },
-  {
-    title: "",
-    key: "actions",
-    width: 90,
-    render: (_value, row) => <Link href={`/organization/personnel/${row.id}`}>จัดการ</Link>,
-  },
 ];
 
 export function PersonnelTable({ rows }: { rows: PersonnelTableRow[] }) {
   return (
-    <Table<PersonnelTableRow>
-      rowKey="id"
+    <RecordTable<PersonnelTableRow>
       columns={personnelColumns}
       dataSource={rows}
-      pagination={false}
-      scroll={{ x: 900 }}
-      locale={{ emptyText: "ไม่พบบุคลากรตามเงื่อนไขที่ค้นหา" }}
+      minWidth={900}
+      emptyText="ไม่พบบุคลากรตามเงื่อนไขที่ค้นหา"
     />
   );
 }

@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Alert, Button, Col, Row, Tag } from "antd";
+import { Alert, Col, Row, Tag } from "antd";
 import { DataTable } from "@/components/common/DataTable";
-import { FilterSelect } from "@/components/common/ListFilterForm";
-import controls from "@/components/common/list-controls.module.css";
+import { FilterBar, FilterSelect } from "@/components/common/ListFilterForm";
 import { PageHeader } from "@/components/common/PageHeader";
 import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
@@ -85,7 +84,7 @@ export default async function ExecutiveDashboardPage({
       />
       <div className={styles.stack}>
         <SectionCard>
-          <form method="get" action="/reports/executive" className={controls.filterBar}>
+          <FilterBar action="/reports/executive" submitLabel="แสดง">
             <FilterSelect
               name="fiscalYearId"
               label="ปีงบประมาณ"
@@ -98,10 +97,7 @@ export default async function ExecutiveDashboardPage({
               value={values.departmentId ?? ""}
               options={[{ value: "", label: wide ? "ทั้งองค์กร" : "ทุกหน่วยงานในขอบเขต" }, ...choices]}
             />
-            <Button type="primary" htmlType="submit">
-              แสดง
-            </Button>
-          </form>
+          </FilterBar>
           {data ? (
             <span className={styles.hint}>
               {data.labels.map((entry) => `${entry.label}: ${entry.value}`).join(" · ")} · ข้อมูล ณ{" "}

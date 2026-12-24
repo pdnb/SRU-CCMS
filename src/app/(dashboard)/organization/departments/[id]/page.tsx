@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Alert, Button, Col, Row, Space, Tag } from "antd";
-import { Paragraph, Text } from "@/components/common/antd";
+import { Paragraph } from "@/components/common/antd";
 import { PageHeader } from "@/components/common/PageHeader";
+import { RecordList } from "@/components/common/RecordList";
+import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
 import { loadOrNotFound } from "@/lib/http/load-or-not-found";
 import { requirePagePermission } from "@/lib/auth/page-guard";
@@ -75,41 +77,36 @@ export default async function DepartmentDetailPage({
       />
 
       {search.created === "1" ? (
-        <Alert
-          type="success"
-          showIcon
-          title="สร้างหน่วยงานเรียบร้อยแล้ว"
-          style={{ marginBottom: 16 }}
-        />
+        <Alert type="success" showIcon title="สร้างหน่วยงานเรียบร้อยแล้ว" style={{ marginBottom: 16 }} />
       ) : null}
 
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={13}>
-          <SectionCard title="ข้อมูลหน่วยงาน">
-            {canUpdate ? (
-              <DepartmentForm
-                action={updateDepartmentAction}
-                departments={departments}
-                data={{
-                  id: department.id,
-                  code: department.code,
-                  name: department.name,
-                  shortName: department.shortName ?? "",
-                  description: department.description ?? "",
-                  parentId: department.parentId ?? "",
-                  sortOrder: department.sortOrder,
-                  isActive: department.isActive,
-                }}
-              />
-            ) : (
-              <Paragraph type="secondary">{department.description || "ไม่มีคำอธิบาย"}</Paragraph>
-            )}
-          </SectionCard>
+          <div className={styles.stack}>
+            <SectionCard title="ข้อมูลหน่วยงาน">
+              {canUpdate ? (
+                <DepartmentForm
+                  action={updateDepartmentAction}
+                  departments={departments}
+                  data={{
+                    id: department.id,
+                    code: department.code,
+                    name: department.name,
+                    shortName: department.shortName ?? "",
+                    description: department.description ?? "",
+                    parentId: department.parentId ?? "",
+                    sortOrder: department.sortOrder,
+                    isActive: department.isActive,
+                  }}
+                />
+              ) : (
+                <Paragraph type="secondary">{department.description || "ไม่มีคำอธิบาย"}</Paragraph>
+              )}
+            </SectionCard>
 
-          {canDelete ? (
-            <div style={{ marginTop: 16 }}>
+            {canDelete ? (
               <SectionCard title="โซนอันตราย">
-                <Paragraph type="secondary" style={{ fontSize: 13 }}>
+                <Paragraph type="secondary">
                   ลบได้เฉพาะหน่วยงานที่ไม่มีหน่วยงานย่อย ไม่มีทีม และไม่มีประวัติการดำรงตำแหน่ง
                 </Paragraph>
                 <ConfirmActionForm
@@ -120,62 +117,47 @@ export default async function DepartmentDetailPage({
                   danger
                 />
               </SectionCard>
-            </div>
-          ) : null}
+            ) : null}
+          </div>
         </Col>
 
         <Col xs={24} xl={11}>
-          <SectionCard title={`หน่วยงานย่อย (${department.children.length})`}>
-            {department.children.length > 0 ? (
-              <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 2 }}>
-                {department.children.map((child) => (
-                  <li key={child.id}>
-                    <Link href={`/organization/departments/${child.id}`}>{child.name}</Link>{" "}
-                    <Text type="secondary">({child.code})</Text>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <Text type="secondary">ไม่มีหน่วยงานย่อย</Text>
-            )}
-          </SectionCard>
-
-          <div style={{ marginTop: 16 }}>
-            <SectionCard title={`ทีมงาน (${department.teams.length})`}>
-              {department.teams.length > 0 ? (
-                <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 2 }}>
-                  {department.teams.map((team) => (
-                    <li key={team.id}>
-                      <Link href={`/organization/teams/${team.id}`}>{team.name}</Link>{" "}
-                      <Text type="secondary">({team.code})</Text>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <Text type="secondary">ยังไม่มีทีมงานในหน่วยงานนี้</Text>
-              )}
+          <div className={styles.stack}>
+            <SectionCard title={`หน่วยงานย่อย (${department.children.length})`}>
+              <RecordList
+                emptyText="ไม่มีหน่วยงานย่อย"
+                entries={department.children.map((child) => ({
+                  id: child.id,
+                  title: <Link href={`/organization/departments/${child.id}`}>{child.name}</Link>,
+                  by: child.code,
+                }))}
+              />
             </SectionCard>
-          </div>
 
-          <div style={{ marginTop: 16 }}>
+            <SectionCard title={`ทีมงาน (${department.teams.length})`}>
+              <RecordList
+                emptyText="ยังไม่มีทีมงานในหน่วยงานนี้"
+                entries={department.teams.map((team) => ({
+                  id: team.id,
+                  title: <Link href={`/organization/teams/${team.id}`}>{team.name}</Link>,
+                  by: team.code,
+                }))}
+              />
+            </SectionCard>
+
             <SectionCard title={`บุคลากรปัจจุบัน (${department.currentPersonnel.length})`}>
-              {department.currentPersonnel.length > 0 ? (
-                <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 2 }}>
-                  {department.currentPersonnel.map((assignment) => (
-                    <li key={assignment.id}>
-                      <Link href={`/organization/personnel/${assignment.personnel.id}`}>
-                        {assignment.personnel.displayName}
-                      </Link>
-                      <Text type="secondary">
-                        {" · "}
-                        {assignment.position?.name ?? "ไม่ระบุตำแหน่ง"}
-                      </Text>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <Text type="secondary">ยังไม่มีบุคลากรในหน่วยงานนี้</Text>
-              )}
+              <RecordList
+                emptyText="ยังไม่มีบุคลากรในหน่วยงานนี้"
+                entries={department.currentPersonnel.map((assignment) => ({
+                  id: assignment.id,
+                  title: (
+                    <Link href={`/organization/personnel/${assignment.personnel.id}`}>
+                      {assignment.personnel.displayName}
+                    </Link>
+                  ),
+                  by: assignment.position?.name ?? "ไม่ระบุตำแหน่ง",
+                }))}
+              />
             </SectionCard>
           </div>
         </Col>

@@ -21,7 +21,7 @@ import {
   updateCategoryAction,
   updateItemAction,
 } from "@/modules/system/actions/master-data-actions";
-import styles from "@/modules/system/components/forms.module.css";
+import styles from "@/components/common/records.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -70,13 +70,11 @@ export default async function MasterDataPage() {
             }
           >
             {category.description ? (
-              <Paragraph type="secondary" style={{ fontSize: 13 }}>
-                {category.description}
-              </Paragraph>
+              <Paragraph type="secondary">{category.description}</Paragraph>
             ) : null}
 
             {canManage ? (
-              <details style={{ marginBottom: 12 }}>
+              <details className={styles.disclosure}>
                 <summary>แก้ไขหมวดหมู่</summary>
                 <MasterDataCategoryEditForm
                   action={updateCategoryAction}
@@ -91,91 +89,96 @@ export default async function MasterDataPage() {
               </details>
             ) : null}
 
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>รหัส</th>
-                  <th>ชื่อรายการ</th>
-                  <th>ค่า</th>
-                  <th>ลำดับ</th>
-                  <th>สถานะ</th>
-                  {canManage ? <th>จัดการ</th> : null}
-                </tr>
-              </thead>
-              <tbody>
-                {category.items.map((item) => (
-                  <tr key={item.id}>
-                    <td>{item.code}</td>
-                    <td>{item.label}</td>
-                    <td>{item.value ?? "—"}</td>
-                    <td>{item.sortOrder}</td>
-                    <td>{item.isActive ? <Tag color="green">ใช้งาน</Tag> : <Tag>ปิดใช้งาน</Tag>}</td>
-                    {canManage ? (
-                      <td>
-                        <Space size={4} wrap>
-                          <ConfirmActionForm
-                            action={updateItemAction}
-                            confirmText={
-                              item.isActive ? "ยืนยันปิดใช้งานรายการนี้?" : "ยืนยันเปิดใช้งานรายการนี้?"
-                            }
-                            fields={{
-                              itemId: item.id,
-                              categoryId: category.id,
-                              code: item.code,
-                              label: item.label,
-                              value: item.value ?? "",
-                              sortOrder: String(item.sortOrder),
-                              isActive: item.isActive ? "false" : "true",
-                            }}
-                            label={item.isActive ? "ปิดใช้งาน" : "เปิดใช้งาน"}
-                            size="small"
-                          />
-
-                          {!category.isSystem ? (
-                            <ConfirmActionForm
-                              action={deleteItemAction}
-                              confirmText="ยืนยันลบรายการนี้?"
-                              fields={{ itemId: item.id }}
-                              label="ลบ"
-                              size="small"
-                              danger
-                            />
-                          ) : null}
-                        </Space>
-                        <details style={{ marginTop: 4 }}>
-                          <summary>แก้ไข {item.code}</summary>
-                          <MasterDataItemEditForm
-                            action={updateItemAction}
-                            lockCode={category.isSystem}
-                            item={{
-                              id: item.id,
-                              categoryId: category.id,
-                              code: item.code,
-                              label: item.label,
-                              value: item.value ?? "",
-                              sortOrder: item.sortOrder,
-                              isActive: item.isActive,
-                            }}
-                          />
-                        </details>
-                      </td>
-                    ) : null}
-                  </tr>
-                ))}
-                {category.items.length === 0 ? (
+            <div
+              className={styles.tableScroll}
+              tabIndex={0}
+              role="group"
+              aria-label="ตารางข้อมูล เลื่อนแนวนอนได้"
+            >
+              <table className={styles.table}>
+                <thead>
                   <tr>
-                    <td colSpan={canManage ? 6 : 5}>
-                      <Text type="secondary">ยังไม่มีรายการ</Text>
-                    </td>
+                    <th>รหัส</th>
+                    <th>ชื่อรายการ</th>
+                    <th>ค่า</th>
+                    <th>ลำดับ</th>
+                    <th>สถานะ</th>
+                    {canManage ? <th>จัดการ</th> : null}
                   </tr>
-                ) : null}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {category.items.map((item) => (
+                    <tr key={item.id}>
+                      <td>{item.code}</td>
+                      <td>{item.label}</td>
+                      <td>{item.value ?? "—"}</td>
+                      <td>{item.sortOrder}</td>
+                      <td>{item.isActive ? <Tag color="green">ใช้งาน</Tag> : <Tag>ปิดใช้งาน</Tag>}</td>
+                      {canManage ? (
+                        <td>
+                          <Space size={4} wrap>
+                            <ConfirmActionForm
+                              action={updateItemAction}
+                              confirmText={
+                                item.isActive ? "ยืนยันปิดใช้งานรายการนี้?" : "ยืนยันเปิดใช้งานรายการนี้?"
+                              }
+                              fields={{
+                                itemId: item.id,
+                                categoryId: category.id,
+                                code: item.code,
+                                label: item.label,
+                                value: item.value ?? "",
+                                sortOrder: String(item.sortOrder),
+                                isActive: item.isActive ? "false" : "true",
+                              }}
+                              label={item.isActive ? "ปิดใช้งาน" : "เปิดใช้งาน"}
+                              size="small"
+                            />
+
+                            {!category.isSystem ? (
+                              <ConfirmActionForm
+                                action={deleteItemAction}
+                                confirmText="ยืนยันลบรายการนี้?"
+                                fields={{ itemId: item.id }}
+                                label="ลบ"
+                                size="small"
+                                danger
+                              />
+                            ) : null}
+                          </Space>
+                          <details className={styles.disclosure}>
+                            <summary>แก้ไข {item.code}</summary>
+                            <MasterDataItemEditForm
+                              action={updateItemAction}
+                              lockCode={category.isSystem}
+                              item={{
+                                id: item.id,
+                                categoryId: category.id,
+                                code: item.code,
+                                label: item.label,
+                                value: item.value ?? "",
+                                sortOrder: item.sortOrder,
+                                isActive: item.isActive,
+                              }}
+                            />
+                          </details>
+                        </td>
+                      ) : null}
+                    </tr>
+                  ))}
+                  {category.items.length === 0 ? (
+                    <tr>
+                      <td colSpan={canManage ? 6 : 5}>
+                        <Text type="secondary">ยังไม่มีรายการ</Text>
+                      </td>
+                    </tr>
+                  ) : null}
+                </tbody>
+              </table>
+            </div>
 
             {canManage ? (
-              <div
-                style={{ marginTop: 16, borderTop: "1px solid var(--app-border)", paddingTop: 16 }}
-              >
+              <div className={styles.section}>
                 <Title level={5}>เพิ่มรายการ</Title>
                 <MasterDataItemForm categoryId={category.id} />
               </div>

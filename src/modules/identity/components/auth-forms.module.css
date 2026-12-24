@@ -58,24 +58,3 @@
   gap: 12px;
   margin-top: 16px;
 }
-
-.gridTwo {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.select {
-  padding: 6px 10px;
-  border: 1px solid var(--app-border);
-  border-radius: 6px;
-  font-size: 13px;
-  font-family: inherit;
-  background: #fff;
-}
-
-@media (max-width: 575px) {
-  .gridTwo {
-    grid-template-columns: 1fr;
-  }
-}

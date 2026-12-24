@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Button, Tag } from "antd";
-import { FilterSelect } from "@/components/common/ListFilterForm";
-import controls from "@/components/common/list-controls.module.css";
+import { FilterBar, FilterInput, FilterSelect } from "@/components/common/ListFilterForm";
 import { PageHeader } from "@/components/common/PageHeader";
 import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
@@ -72,19 +71,8 @@ export default async function CalendarPage({
       />
       <div className={styles.stack}>
         <SectionCard>
-          <form method="get" action="/calendar" className={controls.filterBar}>
-            <div className={controls.filterField}>
-              <label htmlFor="month" className={controls.filterLabel}>
-                เดือน
-              </label>
-              <input
-                id="month"
-                name="month"
-                type="month"
-                className={controls.filterInput}
-                defaultValue={month}
-              />
-            </div>
+          <FilterBar action="/calendar" submitLabel="แสดง">
+            <FilterInput name="month" label="เดือน" type="month" value={month} />
             <FilterSelect
               name="type"
               label="ประเภท"
@@ -103,10 +91,7 @@ export default async function CalendarPage({
               value={query.departmentId ?? ""}
               options={[{ value: "", label: "ทั้งหมด" }, ...departments]}
             />
-            <Button type="primary" htmlType="submit">
-              แสดง
-            </Button>
-          </form>
+          </FilterBar>
           <MonthNav month={month} href={href} />
         </SectionCard>
 

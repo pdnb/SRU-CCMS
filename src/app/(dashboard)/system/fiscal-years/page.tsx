@@ -14,7 +14,7 @@ import {
   setCurrentFiscalYearAction,
   setFiscalYearClosedAction,
 } from "@/modules/system/actions/fiscal-year-actions";
-import styles from "@/modules/system/components/forms.module.css";
+import styles from "@/components/common/records.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -46,70 +46,72 @@ export default async function FiscalYearsPage() {
         {fiscalYears.length === 0 ? (
           <Text type="secondary">ยังไม่มีปีงบประมาณ</Text>
         ) : (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>ปีงบประมาณ</th>
-                <th>ช่วงวันที่</th>
-                <th>สถานะ</th>
-                {canManage ? <th>จัดการ</th> : null}
-              </tr>
-            </thead>
-            <tbody>
-              {fiscalYears.map((fiscalYear) => (
-                <tr key={fiscalYear.id}>
-                  <td>{fiscalYearLabel(fiscalYear.year)}</td>
-                  <td>
-                    {formatThaiDate(fiscalYear.startDate)} – {formatThaiDate(fiscalYear.endDate)}
-                  </td>
-                  <td>
-                    <Space size={4} wrap>
-                      {fiscalYear.isCurrent ? <Tag color="green">ปัจจุบัน</Tag> : null}
-                      {fiscalYear.isClosed ? <Tag>ปิดแล้ว</Tag> : <Tag color="blue">เปิด</Tag>}
-                    </Space>
-                  </td>
-                  {canManage ? (
+          <div
+            className={styles.tableScroll}
+            tabIndex={0}
+            role="group"
+            aria-label="ตารางข้อมูล เลื่อนแนวนอนได้"
+          >
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>ปีงบประมาณ</th>
+                  <th>ช่วงวันที่</th>
+                  <th>สถานะ</th>
+                  {canManage ? <th>จัดการ</th> : null}
+                </tr>
+              </thead>
+              <tbody>
+                {fiscalYears.map((fiscalYear) => (
+                  <tr key={fiscalYear.id}>
+                    <td>{fiscalYearLabel(fiscalYear.year)}</td>
+                    <td>
+                      {formatThaiDate(fiscalYear.startDate)} – {formatThaiDate(fiscalYear.endDate)}
+                    </td>
                     <td>
                       <Space size={4} wrap>
-                        {!fiscalYear.isCurrent && !fiscalYear.isClosed ? (
-                          <ConfirmActionForm
-                            action={setCurrentFiscalYearAction}
-                            confirmText="กำหนดปีงบประมาณนี้เป็นปีปัจจุบัน?"
-                            fields={{ fiscalYearId: fiscalYear.id }}
-                            label="ตั้งเป็นปัจจุบัน"
-                            size="small"
-                          />
-                        ) : null}
-                        <ConfirmActionForm
-                          action={setFiscalYearClosedAction}
-                          confirmText={
-                            fiscalYear.isClosed ? "ยืนยันเปิดปีงบประมาณนี้ใหม่?" : "ยืนยันปิดปีงบประมาณนี้?"
-                          }
-                          fields={{
-                            fiscalYearId: fiscalYear.id,
-                            isClosed: fiscalYear.isClosed ? "false" : "true",
-                          }}
-                          label={fiscalYear.isClosed ? "เปิดใหม่" : "ปิดปี"}
-                          size="small"
-                          danger={!fiscalYear.isClosed}
-                        />
+                        {fiscalYear.isCurrent ? <Tag color="green">ปัจจุบัน</Tag> : null}
+                        {fiscalYear.isClosed ? <Tag>ปิดแล้ว</Tag> : <Tag color="blue">เปิด</Tag>}
                       </Space>
                     </td>
-                  ) : null}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                    {canManage ? (
+                      <td>
+                        <Space size={4} wrap>
+                          {!fiscalYear.isCurrent && !fiscalYear.isClosed ? (
+                            <ConfirmActionForm
+                              action={setCurrentFiscalYearAction}
+                              confirmText="กำหนดปีงบประมาณนี้เป็นปีปัจจุบัน?"
+                              fields={{ fiscalYearId: fiscalYear.id }}
+                              label="ตั้งเป็นปัจจุบัน"
+                              size="small"
+                            />
+                          ) : null}
+                          <ConfirmActionForm
+                            action={setFiscalYearClosedAction}
+                            confirmText={
+                              fiscalYear.isClosed ? "ยืนยันเปิดปีงบประมาณนี้ใหม่?" : "ยืนยันปิดปีงบประมาณนี้?"
+                            }
+                            fields={{
+                              fiscalYearId: fiscalYear.id,
+                              isClosed: fiscalYear.isClosed ? "false" : "true",
+                            }}
+                            label={fiscalYear.isClosed ? "เปิดใหม่" : "ปิดปี"}
+                            size="small"
+                            danger={!fiscalYear.isClosed}
+                          />
+                        </Space>
+                      </td>
+                    ) : null}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </SectionCard>
 
       {!canManage ? (
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginTop: 16 }}
-          title="คุณมีสิทธิ์อ่านข้อมูลปีงบประมาณเท่านั้น"
-        />
+        <Alert type="info" showIcon style={{ marginTop: 16 }} title="คุณมีสิทธิ์อ่านข้อมูลปีงบประมาณเท่านั้น" />
       ) : null}
     </>
   );

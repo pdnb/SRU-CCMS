@@ -8,7 +8,8 @@ export interface Option {
   label: string;
 }
 
-function Field({
+/** Label, required mark and hint around any control. */
+export function Field({
   id,
   label,
   required,
@@ -25,7 +26,11 @@ function Field({
     <div className={styles.field}>
       <label htmlFor={id} className={styles.label}>
         {label}
-        {required ? <span aria-hidden="true"> *</span> : null}
+        {required ? (
+          <span aria-hidden="true" className={styles.required}>
+            {" *"}
+          </span>
+        ) : null}
       </label>
       {children}
       {hint ? <span className={styles.hint}>{hint}</span> : null}

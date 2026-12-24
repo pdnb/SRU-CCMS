@@ -10,6 +10,13 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 160px;
+  max-width: 280px;
+}
+
+.filterText {
+  composes: filterField;
+  flex: 1 1 220px;
 }
 
 .filterLabel {
@@ -18,22 +25,40 @@
   color: var(--app-muted);
 }
 
-.filterInput {
-  min-width: 180px;
-  padding: 6px 10px;
-  border: 1px solid var(--app-border);
-  border-radius: 6px;
-  font-size: 13px;
-  font-family: inherit;
-  background: #fff;
+.filterControl {
+  composes: control from "./records.module.css";
 }
 
-.select {
-  min-width: 160px;
-  padding: 6px 10px;
-  border: 1px solid var(--app-border);
-  border-radius: 6px;
-  font-size: 13px;
-  font-family: inherit;
-  background: #fff;
+.filterActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.reset {
+  padding: 5px 4px;
+  font-size: 14px;
+  color: var(--app-primary);
+}
+
+.reset:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .filterBar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filterField {
+    min-width: 0;
+    max-width: none;
+  }
+
+  .filterText,
+  .filterActions {
+    grid-column: 1 / -1;
+  }
 }

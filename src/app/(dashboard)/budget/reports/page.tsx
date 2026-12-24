@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import { Button } from "antd";
 import { DataTable } from "@/components/common/DataTable";
-import { FilterSelect } from "@/components/common/ListFilterForm";
-import controls from "@/components/common/list-controls.module.css";
+import { FilterBar, FilterSelect } from "@/components/common/ListFilterForm";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -55,7 +53,7 @@ export default async function BudgetReportPage({
       />
       <div className={styles.stack}>
         <SectionCard>
-          <form method="get" action="/budget/reports" className={controls.filterBar}>
+          <FilterBar action="/budget/reports" submitLabel="แสดงรายงาน">
             <FilterSelect
               name="fiscalYearId"
               label="ปีงบประมาณ"
@@ -68,10 +66,7 @@ export default async function BudgetReportPage({
               value={departmentId ?? ""}
               options={[{ value: "", label: "ทั้งหมด" }, ...departments]}
             />
-            <Button type="primary" htmlType="submit">
-              แสดงรายงาน
-            </Button>
-          </form>
+          </FilterBar>
         </SectionCard>
 
         {report ? (

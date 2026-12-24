@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, type ReactNode } from "react";
+import { Fragment, startTransition, useActionState, useState, type ReactNode } from "react";
 import { Button } from "antd";
 import { FormFeedback } from "@/components/common/FormFeedback";
 import { initialActionState, type ActionState } from "@/modules/identity/action-state";
@@ -34,18 +34,21 @@ export function ActionForm({
   children?: ReactNode;
 }) {
   const [state, formAction, isPending] = useActionState(action, initialActionState);
-  const formRef = useRef<HTMLFormElement>(null);
+  const [handledState, setHandledState] = useState(state);
+  const [round, setRound] = useState(0);
 
-  useEffect(() => {
-    if (resetOnSuccess && state.status === "success") formRef.current?.reset();
-  }, [resetOnSuccess, state]);
+  // Remounts the fields instead of calling `form.reset()`, which leaves Ant
+  // Design inputs (a password, for one) filled in.
+  if (state !== handledState) {
+    setHandledState(state);
+    if (resetOnSuccess && state.status === "success") setRound(round + 1);
+  }
 
   return (
     <div>
       <FormFeedback state={state} />
       {/* `action` still posts through the Server Action before hydration. */}
       <form
-        ref={formRef}
         action={formAction}
         className={className}
         onSubmit={(event) => {
@@ -58,7 +61,7 @@ export function ActionForm({
         {Object.entries(fields).map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />
         ))}
-        {children}
+        <Fragment key={round}>{children}</Fragment>
         <div>
           <Button
             type={primary ? "primary" : "default"}

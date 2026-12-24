@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { Button, Card, Col, Row, Statistic } from "antd";
+import { Card, Col, Row, Statistic } from "antd";
 import { DataTable, type DataColumn } from "@/components/common/DataTable";
-import { FilterSelect } from "@/components/common/ListFilterForm";
-import controls from "@/components/common/list-controls.module.css";
+import { FilterBar, FilterSelect } from "@/components/common/ListFilterForm";
 import { PageHeader } from "@/components/common/PageHeader";
 import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
@@ -115,7 +114,7 @@ export default async function WorkloadReportPage({
       />
       <div className={styles.stack}>
         <SectionCard>
-          <form method="get" action="/workload/reports" className={controls.filterBar}>
+          <FilterBar action="/workload/reports" submitLabel="แสดงรายงาน">
             <FilterSelect
               name="periodId"
               label="รอบประเมิน"
@@ -140,10 +139,7 @@ export default async function WorkloadReportPage({
               value={departmentId ?? ""}
               options={[{ value: "", label: "ทั้งหมด" }, ...departments]}
             />
-            <Button type="primary" htmlType="submit">
-              แสดงรายงาน
-            </Button>
-          </form>
+          </FilterBar>
           <span className={styles.hint}>นับเฉพาะบันทึกที่คุณมีสิทธิ์เห็น คะแนนรวมนับเฉพาะรายการที่รับรองแล้ว</span>
         </SectionCard>
 

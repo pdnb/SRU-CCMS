@@ -36,7 +36,7 @@ describe("master data edit forms", () => {
       />,
     );
 
-    const label = screen.getByLabelText("ชื่อรายการ");
+    const label = screen.getByRole("textbox", { name: "ชื่อรายการ" });
     await userEvent.clear(label);
     await userEvent.type(label, "ใหม่");
     await userEvent.click(screen.getByRole("button", { name: "บันทึกรายการ" }));
@@ -50,7 +50,7 @@ describe("master data edit forms", () => {
       sortOrder: "3",
       isActive: "true",
     });
-    expect(screen.getByLabelText("รหัส")).toHaveAttribute("readonly");
+    expect(screen.getByRole("textbox", { name: "รหัส" })).toHaveAttribute("readonly");
   });
 
   it("submits a renamed category", async () => {
@@ -62,7 +62,7 @@ describe("master data edit forms", () => {
       />,
     );
 
-    const name = screen.getByLabelText("ชื่อหมวดหมู่");
+    const name = screen.getByRole("textbox", { name: "ชื่อหมวดหมู่" });
     await userEvent.clear(name);
     await userEvent.type(name, "ใหม่");
     await userEvent.click(screen.getByRole("button", { name: "บันทึกหมวดหมู่" }));

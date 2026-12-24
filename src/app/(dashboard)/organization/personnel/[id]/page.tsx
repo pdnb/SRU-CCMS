@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Alert, Button, Col, Row, Space, Tag } from "antd";
 import { Paragraph, Text, Title } from "@/components/common/antd";
 import { PageHeader } from "@/components/common/PageHeader";
+import { RecordList } from "@/components/common/RecordList";
+import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
 import { formatThaiDate } from "@/lib/datetime/format";
 import { loadOrNotFound } from "@/lib/http/load-or-not-found";
@@ -119,33 +121,33 @@ export default async function PersonnelDetailPage({
 
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={13}>
-          <SectionCard title="ข้อมูลบุคลากร">
-            {canUpdate ? (
-              <PersonnelEditForm
-                action={updatePersonnelAction}
-                data={{
-                  id: personnel.id,
-                  employeeCode: personnel.employeeCode,
-                  firstName: personnel.firstName,
-                  lastName: personnel.lastName,
-                  displayName: personnel.displayName,
-                  email: personnel.email ?? "",
-                  phone: personnel.phone ?? "",
-                  hiredAt: toDateInput(personnel.hiredAt),
-                  status: personnel.status,
-                  departmentId: currentAssignment?.departmentId ?? "",
-                  positionId: currentAssignment?.positionId ?? "",
-                  userId: personnel.userId ?? "",
-                }}
-              />
-            ) : (
-              <Paragraph type="secondary">
-                {personnel.email ?? "ไม่มีอีเมล"} · {personnel.phone ?? "ไม่มีเบอร์โทร"}
-              </Paragraph>
-            )}
-          </SectionCard>
+          <div className={styles.stack}>
+            <SectionCard title="ข้อมูลบุคลากร">
+              {canUpdate ? (
+                <PersonnelEditForm
+                  action={updatePersonnelAction}
+                  data={{
+                    id: personnel.id,
+                    employeeCode: personnel.employeeCode,
+                    firstName: personnel.firstName,
+                    lastName: personnel.lastName,
+                    displayName: personnel.displayName,
+                    email: personnel.email ?? "",
+                    phone: personnel.phone ?? "",
+                    hiredAt: toDateInput(personnel.hiredAt),
+                    status: personnel.status,
+                    departmentId: currentAssignment?.departmentId ?? "",
+                    positionId: currentAssignment?.positionId ?? "",
+                    userId: personnel.userId ?? "",
+                  }}
+                />
+              ) : (
+                <Paragraph type="secondary">
+                  {personnel.email ?? "ไม่มีอีเมล"} · {personnel.phone ?? "ไม่มีเบอร์โทร"}
+                </Paragraph>
+              )}
+            </SectionCard>
 
-          <div style={{ marginTop: 16 }}>
             <SectionCard title="การเชื่อมบัญชีผู้ใช้">
               {canLinkUser ? (
                 <LinkUserForm
@@ -160,10 +162,8 @@ export default async function PersonnelDetailPage({
                 </Text>
               )}
             </SectionCard>
-          </div>
 
-          {canDeactivate ? (
-            <div style={{ marginTop: 16 }}>
+            {canDeactivate ? (
               <SectionCard title="สถานะบุคลากร">
                 <PersonnelStatusForm
                   personnelId={personnel.id}
@@ -171,95 +171,81 @@ export default async function PersonnelDetailPage({
                   action={setPersonnelStatusAction}
                 />
               </SectionCard>
-            </div>
-          ) : null}
+            ) : null}
+          </div>
         </Col>
 
         <Col xs={24} xl={11}>
-          <SectionCard title="การดำรงตำแหน่งปัจจุบัน">
-            {currentAssignment ? (
-              <>
-                <Paragraph>
-                  <strong>{currentAssignment.department.name}</strong>
-                  <br />
-                  {currentAssignment.position?.name ?? "ไม่ระบุตำแหน่ง"}
-                  <br />
-                  <Text type="secondary" style={{ fontSize: 13 }}>
-                    ตั้งแต่ {formatThaiDate(currentAssignment.startDate)}
-                  </Text>
-                </Paragraph>
-              </>
-            ) : (
-              <Text type="secondary">ไม่มีตำแหน่งปัจจุบัน</Text>
-            )}
-
-            {canAssign && personnel.status === "ACTIVE" ? (
-              <div
-                style={{ marginTop: 16, borderTop: "1px solid var(--app-border)", paddingTop: 16 }}
-              >
-                <Title level={5}>มอบหมายใหม่ (เก็บประวัติเดิม)</Title>
-                <PersonnelAssignForm
-                  personnelId={personnel.id}
-                  departments={departments.map((department) => ({
-                    id: department.id,
-                    label: `${department.name} (${department.code})`,
-                  }))}
-                  positions={positions.map((position) => ({
-                    id: position.id,
-                    label: `${position.name} (${position.code})`,
-                  }))}
-                  action={assignPersonnelAction}
-                />
-              </div>
-            ) : null}
-          </SectionCard>
-
-          <div style={{ marginTop: 16 }}>
-            <SectionCard title={`ประวัติการดำรงตำแหน่ง (${personnel.assignments.length})`}>
-              <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9 }}>
-                {personnel.assignments.map((assignment) => (
-                  <li key={assignment.id}>
-                    <strong>{assignment.department.name}</strong>
-                    {assignment.position ? ` · ${assignment.position.name}` : ""}
+          <div className={styles.stack}>
+            <SectionCard title="การดำรงตำแหน่งปัจจุบัน">
+              {currentAssignment ? (
+                <>
+                  <Paragraph>
+                    <strong>{currentAssignment.department.name}</strong>
                     <br />
-                    <Text type="secondary" style={{ fontSize: 12 }}>
-                      {formatThaiDate(assignment.startDate)} –{" "}
-                      {assignment.endDate ? formatThaiDate(assignment.endDate) : "ปัจจุบัน"}
-                      {assignment.note ? ` · ${assignment.note}` : ""}
-                    </Text>
-                  </li>
-                ))}
-                {personnel.assignments.length === 0 ? (
-                  <li>
-                    <Text type="secondary">ยังไม่มีประวัติ</Text>
-                  </li>
-                ) : null}
-              </ul>
-            </SectionCard>
-          </div>
+                    {currentAssignment.position?.name ?? "ไม่ระบุตำแหน่ง"}
+                    <br />
+                    <Text type="secondary">ตั้งแต่ {formatThaiDate(currentAssignment.startDate)}</Text>
+                  </Paragraph>
+                </>
+              ) : (
+                <Text type="secondary">ไม่มีตำแหน่งปัจจุบัน</Text>
+              )}
 
-          <div style={{ marginTop: 16 }}>
+              {canAssign && personnel.status === "ACTIVE" ? (
+                <div className={styles.section}>
+                  <Title level={5}>มอบหมายใหม่ (เก็บประวัติเดิม)</Title>
+                  <PersonnelAssignForm
+                    personnelId={personnel.id}
+                    departments={departments.map((department) => ({
+                      id: department.id,
+                      label: `${department.name} (${department.code})`,
+                    }))}
+                    positions={positions.map((position) => ({
+                      id: position.id,
+                      label: `${position.name} (${position.code})`,
+                    }))}
+                    action={assignPersonnelAction}
+                  />
+                </div>
+              ) : null}
+            </SectionCard>
+
+            <SectionCard title={`ประวัติการดำรงตำแหน่ง (${personnel.assignments.length})`}>
+              <RecordList
+                emptyText="ยังไม่มีประวัติ"
+                entries={personnel.assignments.map((assignment) => ({
+                  id: assignment.id,
+                  title: (
+                    <>
+                      <strong>{assignment.department.name}</strong>
+                      {assignment.position ? ` · ${assignment.position.name}` : ""}
+                    </>
+                  ),
+                  at: `${formatThaiDate(assignment.startDate)} – ${
+                    assignment.endDate ? formatThaiDate(assignment.endDate) : "ปัจจุบัน"
+                  }`,
+                  body: assignment.note,
+                }))}
+              />
+            </SectionCard>
+
             <SectionCard title={`ประวัติทีม (${personnel.teamMemberships.length})`}>
-              <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9 }}>
-                {personnel.teamMemberships.map((membership) => (
-                  <li key={membership.id}>
+              <RecordList
+                emptyText="ยังไม่มีประวัติทีม"
+                entries={personnel.teamMemberships.map((membership) => ({
+                  id: membership.id,
+                  title: (
                     <Link href={`/organization/teams/${membership.team.id}`}>
                       {membership.team.name}
-                    </Link>{" "}
-                    <Text type="secondary" style={{ fontSize: 12 }}>
-                      {membership.role === "LEADER" ? "หัวหน้าทีม" : "สมาชิก"}
-                      {" · "}
-                      {formatThaiDate(membership.startDate)} –{" "}
-                      {membership.endDate ? formatThaiDate(membership.endDate) : "ปัจจุบัน"}
-                    </Text>
-                  </li>
-                ))}
-                {personnel.teamMemberships.length === 0 ? (
-                  <li>
-                    <Text type="secondary">ยังไม่มีประวัติทีม</Text>
-                  </li>
-                ) : null}
-              </ul>
+                    </Link>
+                  ),
+                  by: membership.role === "LEADER" ? "หัวหน้าทีม" : "สมาชิก",
+                  at: `${formatThaiDate(membership.startDate)} – ${
+                    membership.endDate ? formatThaiDate(membership.endDate) : "ปัจจุบัน"
+                  }`,
+                }))}
+              />
             </SectionCard>
           </div>
         </Col>

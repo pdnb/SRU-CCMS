@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Alert, Button, Col, Descriptions, Row, Space, Tag } from "antd";
 import { Paragraph, Text, Title } from "@/components/common/antd";
 import { PageHeader } from "@/components/common/PageHeader";
+import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
 import { formatThaiDateTime } from "@/lib/datetime/format";
 import { requirePagePermission } from "@/lib/auth/page-guard";
@@ -91,120 +92,113 @@ export default async function UserDetailPage({ params, searchParams }: UserDetai
         />
       ) : null}
 
-      <Row gutter={[16, 16]}>
-        <Col xs={24} xl={13}>
-          <SectionCard title="ข้อมูลผู้ใช้งาน">
-            <Descriptions
-              column={1}
-              items={[
-                { key: "email", label: "อีเมล", children: user.email ?? "—" },
-                {
-                  key: "createdAt",
-                  label: "สร้างเมื่อ",
-                  children: formatThaiDateTime(user.createdAt),
-                },
-                {
-                  key: "lastLogin",
-                  label: "เข้าสู่ระบบล่าสุด",
-                  children: user.lastLoginAt
-                    ? formatThaiDateTime(user.lastLoginAt)
-                    : "ยังไม่เคยเข้าสู่ระบบ",
-                },
-                {
-                  key: "auth",
-                  label: "บัญชีที่ผูก",
-                  children:
-                    user.accounts.length > 0 ? (
-                      <Space wrap>
-                        {user.accounts.map((account) => (
-                          <Tag key={account.id} color="purple">
-                            {account.provider === "google" ? "Google" : account.provider}
-                          </Tag>
-                        ))}
-                      </Space>
-                    ) : (
-                      "บัญชีภายใน (Credentials)"
-                    ),
-                },
-              ]}
-            />
+      <div className={styles.stack}>
+        <Row gutter={[16, 16]}>
+          <Col xs={24} xl={13}>
+            <div className={styles.stack}>
+              <SectionCard title="ข้อมูลผู้ใช้งาน">
+                <Descriptions
+                  column={{ xs: 1, md: 2 }}
+                  size="small"
+                  items={[
+                    { key: "email", label: "อีเมล", children: user.email ?? "—" },
+                    {
+                      key: "createdAt",
+                      label: "สร้างเมื่อ",
+                      children: formatThaiDateTime(user.createdAt),
+                    },
+                    {
+                      key: "lastLogin",
+                      label: "เข้าสู่ระบบล่าสุด",
+                      children: user.lastLoginAt
+                        ? formatThaiDateTime(user.lastLoginAt)
+                        : "ยังไม่เคยเข้าสู่ระบบ",
+                    },
+                    {
+                      key: "auth",
+                      label: "บัญชีที่ผูก",
+                      children:
+                        user.accounts.length > 0 ? (
+                          <Space wrap>
+                            {user.accounts.map((account) => (
+                              <Tag key={account.id} color="purple">
+                                {account.provider === "google" ? "Google" : account.provider}
+                              </Tag>
+                            ))}
+                          </Space>
+                        ) : (
+                          "บัญชีภายใน (Credentials)"
+                        ),
+                    },
+                  ]}
+                />
 
-            {hasPermission(access.permissions, "system.users.update") ? (
-              <div
-                style={{ marginTop: 16, borderTop: "1px solid var(--app-border)", paddingTop: 16 }}
-              >
-                <Title level={5}>แก้ไขข้อมูล</Title>
-                <UserEditDataForm user={user} />
-              </div>
-            ) : null}
-          </SectionCard>
-        </Col>
-
-        <Col xs={24} xl={11}>
-          <SectionCard title="บทบาทและขอบเขตข้อมูล">
-            {hasPermission(access.permissions, "system.users.assign_roles") ? (
-              <RoleAssignmentForm
-                userId={user.id}
-                roles={roles}
-                assigned={user.roles.map((assignment) => ({
-                  roleId: assignment.roleId,
-                  scope: assignment.scope,
-                }))}
-              />
-            ) : (
-              <Space wrap>
-                {user.roles.length > 0 ? (
-                  user.roles.map((assignment) => (
-                    <Tag key={assignment.roleId} color="blue">
-                      {assignment.role.name}
-                    </Tag>
-                  ))
-                ) : (
-                  <Text type="secondary">ยังไม่ได้รับบทบาท</Text>
-                )}
-              </Space>
-            )}
-          </SectionCard>
-
-          {hasPermission(access.permissions, "system.users.update") ? (
-            <div style={{ marginTop: 16 }}>
-              <SectionCard title="จัดการบัญชี">
-                <Space wrap>
-                  {!isSelf ? (
-                    <ToggleStatusForm userId={user.id} currentStatus={user.status} />
-                  ) : null}
-                  {locked ? <UnlockUserForm userId={user.id} /> : null}
-                  <ForceSignOutForm userId={user.id} />
-                </Space>
-                {isSelf ? (
-                  <Paragraph type="secondary" style={{ fontSize: 12, marginTop: 8 }}>
-                    ไม่สามารถปิดใช้งานบัญชีของตนเองได้
-                  </Paragraph>
+                {hasPermission(access.permissions, "system.users.update") ? (
+                  <div className={styles.section}>
+                    <Title level={5}>แก้ไขข้อมูล</Title>
+                    <UserEditDataForm user={user} />
+                  </div>
                 ) : null}
               </SectionCard>
             </div>
-          ) : null}
+          </Col>
 
-          {hasPermission(access.permissions, "system.users.reset_password") ? (
-            <div style={{ marginTop: 16 }}>
-              <SectionCard title="รหัสผ่าน">
-                <AdminResetPasswordForm userId={user.id} />
-                <div
-                  style={{
-                    marginTop: 16,
-                    borderTop: "1px solid var(--app-border)",
-                    paddingTop: 16,
-                  }}
-                >
-                  <GenerateResetLinkForm userId={user.id} />
-                </div>
+          <Col xs={24} xl={11}>
+            <div className={styles.stack}>
+              <SectionCard title="บทบาทและขอบเขตข้อมูล">
+                {hasPermission(access.permissions, "system.users.assign_roles") ? (
+                  <RoleAssignmentForm
+                    userId={user.id}
+                    roles={roles}
+                    assigned={user.roles.map((assignment) => ({
+                      roleId: assignment.roleId,
+                      scope: assignment.scope,
+                    }))}
+                  />
+                ) : (
+                  <Space wrap>
+                    {user.roles.length > 0 ? (
+                      user.roles.map((assignment) => (
+                        <Tag key={assignment.roleId} color="blue">
+                          {assignment.role.name}
+                        </Tag>
+                      ))
+                    ) : (
+                      <Text type="secondary">ยังไม่ได้รับบทบาท</Text>
+                    )}
+                  </Space>
+                )}
               </SectionCard>
-            </div>
-          ) : null}
-        </Col>
-      </Row>
 
-      <div style={{ marginTop: 16 }}>
+              {hasPermission(access.permissions, "system.users.update") ? (
+                <SectionCard title="จัดการบัญชี">
+                  <Space wrap>
+                    {!isSelf ? (
+                      <ToggleStatusForm userId={user.id} currentStatus={user.status} />
+                    ) : null}
+                    {locked ? <UnlockUserForm userId={user.id} /> : null}
+                    <ForceSignOutForm userId={user.id} />
+                  </Space>
+                  {isSelf ? (
+                    <Paragraph type="secondary" className={styles.hint}>
+                      ไม่สามารถปิดใช้งานบัญชีของตนเองได้
+                    </Paragraph>
+                  ) : null}
+                </SectionCard>
+              ) : null}
+
+              {hasPermission(access.permissions, "system.users.reset_password") ? (
+                <SectionCard title="รหัสผ่าน">
+                  <AdminResetPasswordForm userId={user.id} />
+                  <div className={styles.section}>
+                    <GenerateResetLinkForm userId={user.id} />
+                  </div>
+                </SectionCard>
+              ) : null}
+            </div>
+          </Col>
+        </Row>
+
         <SectionCard title="ประวัติการเข้าสู่ระบบล่าสุด">
           <LoginHistoryTable rows={loginHistoryRows} />
         </SectionCard>

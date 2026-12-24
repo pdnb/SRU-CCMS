@@ -3,6 +3,7 @@ import { Tag } from "antd";
 import { ActionForm } from "@/components/common/ActionForm";
 import { CheckField, TextField } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
+import { RecordList } from "@/components/common/RecordList";
 import styles from "@/components/common/records.module.css";
 import { SectionCard } from "@/components/common/SectionCard";
 import {
@@ -85,28 +86,50 @@ export default async function AssetSettingsPage() {
       <PageHeader title="หมวดและสถานที่ทรัพย์สิน" />
       <div className={styles.stack}>
         <SectionCard title={`หมวดหมู่ทรัพย์สิน (${categories.length})`}>
-          <div className={styles.stack}>
-            {categories.map((row) => (
-              <details key={row.id} className={styles.disclosure}>
-                <summary>
-                  {row.code} · {row.name} {row.isActive ? null : <Tag>ปิดใช้งาน</Tag>}
-                </summary>
-                <CategoryForm row={row} />
-              </details>
-            ))}
+          <RecordList
+            entries={categories.map((row) => ({
+              id: row.id,
+              title: (
+                <>
+                  <strong>{row.name}</strong> · {row.code}{" "}
+                  {row.isActive ? null : <Tag>ปิดใช้งาน</Tag>}
+                </>
+              ),
+
+              extra: (
+                <details className={styles.disclosure}>
+                  <summary>แก้ไข {row.name}</summary>
+                  <CategoryForm row={row} />
+                </details>
+              ),
+            }))}
+          />
+          <div className={styles.section}>
+            <strong>เพิ่มหมวดหมู่</strong>
             <CategoryForm />
           </div>
         </SectionCard>
         <SectionCard title={`สถานที่ (${locations.length})`}>
-          <div className={styles.stack}>
-            {locations.map((row) => (
-              <details key={row.id} className={styles.disclosure}>
-                <summary>
-                  {row.code} · {row.name} {row.isActive ? null : <Tag>ปิดใช้งาน</Tag>}
-                </summary>
-                <LocationForm row={row} />
-              </details>
-            ))}
+          <RecordList
+            entries={locations.map((row) => ({
+              id: row.id,
+              title: (
+                <>
+                  <strong>{row.name}</strong> · {row.code}{" "}
+                  {row.isActive ? null : <Tag>ปิดใช้งาน</Tag>}
+                </>
+              ),
+
+              extra: (
+                <details className={styles.disclosure}>
+                  <summary>แก้ไข {row.name}</summary>
+                  <LocationForm row={row} />
+                </details>
+              ),
+            }))}
+          />
+          <div className={styles.section}>
+            <strong>เพิ่มสถานที่</strong>
             <LocationForm />
           </div>
         </SectionCard>

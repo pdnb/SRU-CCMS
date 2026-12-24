@@ -1,16 +1,15 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { Checkbox, Input, Typography } from "antd";
-import { FormFeedback } from "@/components/common/FormFeedback";
-import { SubmitButton } from "@/components/common/SubmitButton";
-import { initialActionState } from "@/modules/identity/action-state";
+import { useState } from "react";
+import { Checkbox, Typography } from "antd";
+import { ActionForm } from "@/components/common/ActionForm";
+import { TextField } from "@/components/common/fields";
 import {
   createRoleAction,
   setRolePermissionsAction,
   updateRoleAction,
 } from "@/modules/identity/actions/role-actions";
-import styles from "./auth-forms.module.css";
+import styles from "@/components/common/records.module.css";
 
 export interface PermissionOption {
   id: string;
@@ -55,15 +54,13 @@ function PermissionChecklist({
   };
 
   return (
-    <div>
+    <div className={styles.form}>
       {selected.map((code) => (
         <input key={code} type="hidden" name={name} value={code} />
       ))}
       {groups.map((group) => (
         <div key={group.module} className={styles.field}>
-          <Typography.Text strong style={{ fontSize: 13 }}>
-            {group.module}
-          </Typography.Text>
+          <span className={styles.label}>{group.module}</span>
           <div
             style={{
               display: "grid",
@@ -89,46 +86,28 @@ function PermissionChecklist({
 }
 
 export function RoleCreateForm({ permissions }: { permissions: PermissionOption[] }) {
-  const [state, formAction] = useActionState(createRoleAction, initialActionState);
   const [selected, setSelected] = useState<string[]>([]);
 
   return (
-    <div style={{ maxWidth: 860 }}>
-      <FormFeedback state={state} />
-
-      <form action={formAction} className={styles.form}>
-        <div className={styles.gridTwo}>
-          <div className={styles.field}>
-            <label htmlFor="rc-code" className={styles.label}>
-              รหัสบทบาท <span style={{ color: "#ff4d4f" }}>*</span>
-            </label>
-            <Input id="rc-code" name="code" placeholder="เช่น IT_OFFICER" required />
-          </div>
-          <div className={styles.field}>
-            <label htmlFor="rc-name" className={styles.label}>
-              ชื่อบทบาท <span style={{ color: "#ff4d4f" }}>*</span>
-            </label>
-            <Input id="rc-name" name="name" placeholder="เช่น เจ้าหน้าที่ไอที" required />
-          </div>
-        </div>
-
-        <div className={styles.field}>
-          <label htmlFor="rc-description" className={styles.label}>
-            คำอธิบาย
-          </label>
-          <Input id="rc-description" name="description" />
-        </div>
-
-        <PermissionChecklist
-          permissions={permissions}
-          selected={selected}
-          onChange={setSelected}
-          name="permissionCodes"
+    <ActionForm action={createRoleAction} submitLabel="สร้างบทบาท" className={styles.form}>
+      <div className={styles.grid}>
+        <TextField
+          id="rc-code"
+          name="code"
+          label="รหัสบทบาท"
+          placeholder="เช่น IT_OFFICER"
+          required
         />
-
-        <SubmitButton>สร้างบทบาท</SubmitButton>
-      </form>
-    </div>
+        <TextField id="rc-name" name="name" label="ชื่อบทบาท" placeholder="เช่น เจ้าหน้าที่ไอที" required />
+      </div>
+      <TextField id="rc-description" name="description" label="คำอธิบาย" />
+      <PermissionChecklist
+        permissions={permissions}
+        selected={selected}
+        onChange={setSelected}
+        name="permissionCodes"
+      />
+    </ActionForm>
   );
 }
 
@@ -141,28 +120,21 @@ export function RoleEditForm({
   name: string;
   description: string;
 }) {
-  const [state, formAction] = useActionState(updateRoleAction, initialActionState);
-
   return (
-    <div>
-      <FormFeedback state={state} />
-      <form action={formAction} className={styles.form}>
-        <input type="hidden" name="roleId" value={roleId} />
-        <div className={styles.field}>
-          <label htmlFor="re-name" className={styles.label}>
-            ชื่อบทบาท
-          </label>
-          <Input id="re-name" name="name" defaultValue={name} required />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="re-description" className={styles.label}>
-            คำอธิบาย
-          </label>
-          <Input id="re-description" name="description" defaultValue={description} />
-        </div>
-        <SubmitButton block={false}>บันทึกข้อมูล</SubmitButton>
-      </form>
-    </div>
+    <ActionForm
+      action={updateRoleAction}
+      fields={{ roleId }}
+      submitLabel="บันทึกข้อมูล"
+      className={styles.form}
+    >
+      <TextField id="re-name" name="name" label="ชื่อบทบาท" defaultValue={name} required />
+      <TextField
+        id="re-description"
+        name="description"
+        label="คำอธิบาย"
+        defaultValue={description}
+      />
+    </ActionForm>
   );
 }
 
@@ -177,31 +149,37 @@ export function RolePermissionsForm({
   permissions: PermissionOption[];
   currentCodes: string[];
 }) {
-  const [state, formAction] = useActionState(setRolePermissionsAction, initialActionState);
   const [selected, setSelected] = useState<string[]>(currentCodes);
   const isSuperAdmin = roleCode === "SUPER_ADMIN";
+  const checklist = (
+    <PermissionChecklist
+      permissions={permissions}
+      selected={selected}
+      onChange={setSelected}
+      name="permissionCodes"
+      disabled={isSuperAdmin}
+    />
+  );
+
+  if (isSuperAdmin) {
+    return (
+      <div className={styles.form}>
+        <Typography.Text type="warning">
+          บทบาทผู้ดูแลระบบสูงสุดต้องมีสิทธิ์ครบทุกอย่างและแก้ไขไม่ได้
+        </Typography.Text>
+        {checklist}
+      </div>
+    );
+  }
 
   return (
-    <div>
-      {isSuperAdmin ? (
-        <Typography.Paragraph type="warning" style={{ fontSize: 13 }}>
-          บทบาทผู้ดูแลระบบสูงสุดต้องมีสิทธิ์ครบทุกอย่างและแก้ไขไม่ได้
-        </Typography.Paragraph>
-      ) : null}
-
-      <FormFeedback state={state} />
-
-      <form action={formAction} className={styles.form}>
-        <input type="hidden" name="roleId" value={roleId} />
-        <PermissionChecklist
-          permissions={permissions}
-          selected={selected}
-          onChange={setSelected}
-          name="permissionCodes"
-          disabled={isSuperAdmin}
-        />
-        {!isSuperAdmin ? <SubmitButton>บันทึกสิทธิ์</SubmitButton> : null}
-      </form>
-    </div>
+    <ActionForm
+      action={setRolePermissionsAction}
+      fields={{ roleId }}
+      submitLabel="บันทึกสิทธิ์"
+      className={styles.form}
+    >
+      {checklist}
+    </ActionForm>
   );
 }

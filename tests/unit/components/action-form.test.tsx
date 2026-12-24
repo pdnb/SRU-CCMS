@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Input } from "antd";
 import { describe, expect, it, vi } from "vitest";
 import { ActionForm } from "@/components/common/ActionForm";
 import type { ActionState } from "@/modules/identity/action-state";
@@ -74,6 +75,22 @@ describe("ActionForm", () => {
     await userEvent.click(screen.getByRole("button", { name: /บันทึก/ }));
 
     await waitFor(() => expect(note().value).toBe(""));
+  });
+
+  // `form.reset()` does not clear this one, so a password stayed on screen.
+  it("clears an Ant Design password input after success", async () => {
+    const action = async (): Promise<ActionState> => ({ status: "success", message: "สำเร็จ" });
+    render(
+      <ActionForm action={action} submitLabel="ตั้งรหัสผ่าน" resetOnSuccess>
+        <Input.Password aria-label="รหัสผ่าน" name="password" />
+      </ActionForm>,
+    );
+
+    await userEvent.type(screen.getByLabelText("รหัสผ่าน"), "temporary");
+    await userEvent.click(screen.getByRole("button", { name: "ตั้งรหัสผ่าน" }));
+
+    await screen.findByText("สำเร็จ");
+    await waitFor(() => expect(screen.getByLabelText("รหัสผ่าน")).toHaveValue(""));
   });
 
   it("asks for confirmation and does nothing when declined", async () => {

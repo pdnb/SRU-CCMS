@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Progress, Space, Table, Tag } from "antd";
+import { Progress, Space, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
+import { RecordTable } from "@/components/common/RecordTable";
 import type {
   ProjectStatus,
   TaskPriority,
@@ -98,14 +99,11 @@ export function TaskTable({
   emptyText?: string;
 }) {
   return (
-    <Table<TaskTableRow>
-      rowKey="id"
+    <RecordTable<TaskTableRow>
       columns={taskColumns}
       dataSource={rows}
-      pagination={false}
-      size="middle"
-      scroll={{ x: 950 }}
-      locale={{ emptyText }}
+      minWidth={950}
+      emptyText={emptyText}
     />
   );
 }
@@ -149,13 +147,11 @@ const planColumns: ColumnsType<PlanTableRow> = [
 
 export function PlanTable({ rows }: { rows: PlanTableRow[] }) {
   return (
-    <Table<PlanTableRow>
-      rowKey="id"
+    <RecordTable<PlanTableRow>
       columns={planColumns}
       dataSource={rows}
-      pagination={false}
-      scroll={{ x: 800 }}
-      locale={{ emptyText: "ไม่พบแผนงาน" }}
+      minWidth={800}
+      emptyText="ไม่พบแผนงาน"
     />
   );
 }
@@ -220,13 +216,11 @@ const projectColumns: ColumnsType<ProjectTableRow> = [
 
 export function ProjectTable({ rows }: { rows: ProjectTableRow[] }) {
   return (
-    <Table<ProjectTableRow>
-      rowKey="id"
+    <RecordTable<ProjectTableRow>
       columns={projectColumns}
       dataSource={rows}
-      pagination={false}
-      scroll={{ x: 950 }}
-      locale={{ emptyText: "ไม่พบโครงการ" }}
+      minWidth={950}
+      emptyText="ไม่พบโครงการ"
     />
   );
 }
